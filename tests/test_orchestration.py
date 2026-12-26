@@ -175,9 +175,13 @@ def test_timeouts_and_cancellation_kill_the_command(tmp_path, monkeypatch):
     plan = plan_tools(root, [("write_scripts", {"part": "demo"}), ("render_chapters", {"part": "demo"})])
     job = submit_job(root, plan, approve=plan.digest, launcher=threaded)
     deadline = time.monotonic() + 10
-    while job_status(root, job.job_id).steps[0].status != "running" and time.monotonic() < deadline:
+    # A running step can still be preparing the command. Observe the actual child before testing cancellation.
+    while True:
+        data = json.loads((job.folder / "job.json").read_text(encoding="utf-8"))
+        if data.get("child_pid") and data["steps"][0]["status"] == "running":
+            break
+        assert time.monotonic() < deadline, "The background command did not start"
         time.sleep(0.1)
-    data = json.loads((job.folder / "job.json").read_text(encoding="utf-8"))
     other = plan_tools(root, [("write_scripts", {})])
     with pytest.raises(JobError, match="is running on this course"):
         submit_job(root, other, approve=other.digest, launcher=inline)
