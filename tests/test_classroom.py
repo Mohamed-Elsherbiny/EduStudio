@@ -113,14 +113,14 @@ def test_snapshot_survives_failed_save(monkeypatch, tmp_path):
     learner = Identity("issuer", "student")
     controls = ui.SubmissionControls(room, learner)
     args = (None, SimpleNamespace(part_id="part", id="S01"), {"id": "task"})
-    controls.editor(*args, labels={})
+    controls.editor(*args, labels={}, storage_key="editor", key="widget", code="starter")
     import sqlite3
 
     with pytest.raises(sqlite3.OperationalError):
         controls.exercise(*args)
     room.database.migrate()
     controls.exercise(*args)
-    controls.editor(*args, labels={})
+    controls.editor(*args, labels={}, storage_key="editor", key="widget", code="starter")
     controls.exercise(*args)
     assert [row[3] for row in room.mine(learner)] == [event["code"]]
 
@@ -295,3 +295,20 @@ def test_full_submission_export(tmp_path):
     assert set(rows) == {"a1", "a2"}
     assert rows["a1"]["answer"] == source and rows["a1"]["feedback"] == "Correct, reviewed"
     assert rows["a2"]["answer"] == "'=SUM(1,2)"
+
+
+def test_private_draft_revision(database):
+    database.migrate()
+    room = Classroom(database, "one")
+    alice, bob = Identity("provider", "a"), Identity("provider", "b")
+    assert room.save_draft(alice, "x", "answer", 0) == 1
+    assert room.save_draft(alice, "x", "edited", 1) == 2
+    for stale in (0, 1):
+        with pytest.raises(ValueError, match="newer draft"):
+            room.save_draft(alice, "x", "old", stale)
+    assert room.draft(alice, "x") == ("edited", 2)
+    assert room.draft(bob, "x") == ("", 0)
+    assert Classroom(database, "two").draft(alice, "x") == ("", 0)
+    assert not room.mine(alice)
+    with pytest.raises(PermissionError):
+        room.draft(None, "x")

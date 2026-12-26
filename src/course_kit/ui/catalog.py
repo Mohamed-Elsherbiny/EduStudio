@@ -7,9 +7,9 @@ from typing import Literal
 
 import streamlit as st
 
-from course_kit.classroom.service import Identity
+from course_kit.classroom.service import Classroom, Database, Identity
 from course_kit.classroom.ui import classroom_hooks, classroom_session, reviewers
-from course_kit.registry import course_context, load_course
+from course_kit.registry import course_context, load_course, load_part
 from course_kit.ui.app import run
 
 
@@ -31,7 +31,7 @@ def _allowed(access, course_id, config, viewer):
     return any(Identity(row["issuer"], row["subject"]) == viewer for row in students)
 
 
-def _switch(course_id=None, viewer=None):
+def _switch(course_id=None, viewer=None, destination=None):
     # Reusing a chapter ID must never revive another course's editor, progress or review state.
     state = st.session_state
     session = state.get("_email_session")
@@ -41,6 +41,10 @@ def _switch(course_id=None, viewer=None):
     if course_id is not None:
         state["_catalog_course"] = course_id
         state["_catalog_viewer"] = viewer
+        if destination:
+            part, chapter = destination
+            state["nav_part"] = part
+            state[f"nav_page_{part}"] = chapter
 
 
 def run_catalog(courses: Iterable[Course], *, title: str = "Course catalog") -> None:
@@ -79,7 +83,26 @@ def run_catalog(courses: Iterable[Course], *, title: str = "Course catalog") -> 
         with st.container(border=True):
             st.subheader(spec.title)
             st.caption(" · ".join(spec.parts.values()))
-            st.button("Open course", key=f"catalog_open_{key}", on_click=_switch, args=(key, viewer))
+            label, destination = "Open course", None
+            if viewer and viewer in reviewers(config.get("reviewers", {}), key):
+                label = "Review submissions"
+            elif viewer and config.get("courses", {}).get(key, {}).get("save_progress"):
+                room = Classroom(Database(config["database_url"]), key)
+                saved = room.progress(viewer)
+                with course_context(spec.root):
+                    chapters = [ch for part in spec.parts for ch in load_part(part).chapters]
+                remaining = [ch for ch in chapters if not saved.get(ch.completion_key)]
+                done = len(chapters) - len(remaining)
+                if chapters:
+                    st.progress(done / len(chapters), text=f"{done} of {len(chapters)} chapters complete")
+                if remaining:
+                    target = remaining[0]
+                    destination = (target.part_id, target.id)
+                    label = "Continue learning" if done else "Start learning"
+                    st.write(target.title)
+                else:
+                    label = "Review course"
+            st.button(label, key=f"catalog_open_{key}", on_click=_switch, args=(key, viewer, destination))
 
 
 def load_catalog(path: str | Path):

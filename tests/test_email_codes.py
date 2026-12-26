@@ -19,10 +19,14 @@ def test_email_provider_rejects_bad_settings():
 
 
 def test_email_signin(course_root, monkeypatch):
+    from course_kit.classroom.service import Database
+
+    database = Database(course_root / "signin.sqlite")
+    database.migrate()
     course = load_course(course_root).course_id
     config = {
         "email_codes": {"project": PROJECT, "publishable_key": KEY},
-        "database_url": "unused",
+        "database_url": str(database.location),
         "reviewers": {course: [{"issuer": ISSUER, "subject": "teacher"}]},
     }
     monkeypatch.setattr(st, "secrets", {"classroom": config})

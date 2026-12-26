@@ -1,5 +1,13 @@
 # Optional classroom setup
 
+## Connected classroom navigation and drafts
+
+Connected classrooms now determine the teaching view from verified reviewer grants. Instructors land in review with counts for students, attempts and unanswered submissions. Learners can return to the first incomplete chapter in a progress-enabled catalog. Standalone preview retains the role switch.
+
+Use the existing classroom course settings for each course. Set `save_progress = true` for completion and `save_drafts = true` for draft storage after applying database migration 4. Both options default to off for existing deployments. New Quick settings enable both. Reflections save when the field commits an edit. Code saves when an editor event reaches the server, including Run, Check and submission preview. Unsent keystrokes can be lost when closing a tab. A draft never counts as a submission. Conflicting saves prompt the learner to copy changes before reloading. Include drafts in privacy, retention and backup procedures.
+
+Use the Instructor review checkbox to return to teaching material. Removing a reviewer grant resets the connected view on rerun. Course access still depends on catalog enrollment or provider restrictions. A public standalone preview exposes teaching materials.
+
 ## Publish my course
 
 After generation choose **Publish my course → Classroom**. For an existing course open **Share → Classroom** with editing enabled.

@@ -89,6 +89,9 @@ def test_switch_enrollment_work_and_feedback(pair, tmp_path, monkeypatch):
     app = _app(pair)
     app.button(key="catalog_open_demo").click().run()
     assert any(c.label == "Instructor review" for c in app.checkbox)
+    assert app.title[0].value == "Instructor review"
+    assert not any(r.key == "course_role" for r in app.radio)
+    app.checkbox(key="review_home").uncheck().run()
     app.checkbox(key="mine_demo").check().run()
     assert [c.value for c in app.code] == ["demo answer"]
     assert "demo comment" in app.text[0].value
@@ -158,3 +161,53 @@ def test_email_session_survives_switch(pair, monkeypatch):
     app.run()
     assert not app.exception and app.title[0].value == "Course catalog"
     assert "_email_session" not in app.session_state
+
+
+def test_continue_with_private_progress(pair, tmp_path, monkeypatch):
+    db = Database(tmp_path / "resume.sqlite")
+    db.migrate()
+    student = Identity("issuer", "s")
+    with course_context(pair[0]):
+        Classroom(db, "demo").save_progress(student, load_part("demo").chapter("D01").completion_key, True)
+    config = {"database_url": str(db.location), "courses": {"demo": {"save_progress": True}}}
+    monkeypatch.setattr(st, "secrets", {"classroom": config, "auth": {}})
+    monkeypatch.setattr(st, "user", SimpleNamespace(to_dict=lambda: dict(iss="issuer", sub="s", is_logged_in=True)))
+    app = _app(pair, "signed_in")
+    assert app.button(key="catalog_open_demo").label == "Continue learning"
+    app.button(key="catalog_open_demo").click().run()
+    assert not app.exception
+    assert "demo DA02" in [t.value for t in app.text]
+    app.session_state["course_role"] = "teacher"
+    app.run()
+    assert app.session_state["course_role"] == "learner"
+    assert not any(r.key == "course_role" for r in app.radio)
+
+
+def test_restore_reflection_across_logins(pair, tmp_path, monkeypatch):
+    db = Database(tmp_path / "drafts.sqlite")
+    db.migrate()
+    (pair[0] / "content/submissions.json").write_text(
+        json.dumps({"chapters": {"D01": {"prompt": "Interpret the result"}}})
+    )
+    config = {"database_url": str(db.location), "courses": {"demo": {"save_drafts": True}}}
+    monkeypatch.setattr(st, "secrets", {"classroom": config, "auth": {}})
+    claims = dict(iss="issuer", sub="s", is_logged_in=True)
+    monkeypatch.setattr(st, "user", SimpleNamespace(to_dict=lambda: claims))
+
+    def open_chapter():
+        app = _app(pair, "signed_in")
+        app.button(key="catalog_open_demo").click().run()
+        app.sidebar.radio(key="nav_page_demo").set_value("D01").run()
+        assert not app.exception
+        return app
+
+    def reflection(app):
+        return next(t for t in app.text_area if t.label == "Interpret the result")
+
+    app = open_chapter()
+    reflection(app).set_value("private reflection").run()
+    assert reflection(open_chapter()).value == "private reflection"
+    claims["sub"] = "other"
+    app.run()
+    assert not app.text_area
+    assert reflection(open_chapter()).value == ""

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0rc2 · Classroom preview
+
+Connected classrooms now determine the teaching view from verified reviewer grants. Instructors land in review with counts for students, attempts and unanswered submissions. Learners can return to the first incomplete chapter in a progress-enabled catalog. Standalone preview retains the role switch. See [upgrade steps](docs/preview.md).
+
+## 1.1.0rc1 · GitHub preview
+
+Try Guided Studio with manual chat mode, reusable illustrations, scene duplication and undo, caption previews and recording review. Explore the learning cards and practice prompts. The source archive includes read-only checks for migration, publication, offline narration and external media. See [installation and limitations](docs/preview.md).
+
 ## 1.0.0 · Stable core on GitHub
 
 - Pin newly generated courses to the GitHub release. See [installation and migration](docs/v1.md).

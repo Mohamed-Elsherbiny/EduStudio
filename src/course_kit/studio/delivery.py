@@ -154,7 +154,8 @@ issuer = "{issuer}"
 subject = "REPLACE_WITH_INSTRUCTOR_SUBJECT"
 
 [classroom.courses.{cid}]
-save_progress = true''',
+save_progress = true
+save_drafts = true''',
         language="toml",
     )
     st.warning(

@@ -10,6 +10,11 @@ def instructor_page(room, viewer):
     rows = room.review(viewer)
     history = room.feedback(viewer, all_students=True)
     st.title("Instructor review")
+    st.caption(f"Course · {room.course}")
+    active, submitted, waiting = st.columns(3)
+    active.metric("Students who submitted", len({(row[0], row[1]) for row in rows}))
+    submitted.metric("Attempts", len(rows))
+    waiting.metric("Awaiting feedback", sum(not history.get((Identity(a, b), work)) for a, b, work, *_ in rows))
     st.download_button("Download all grades", room.gradebook(viewer), "gradebook.csv", "text/csv")
     with st.expander("Export submitted work"):
         st.caption("Includes all submitted answers and feedback for this course. Store the file privately.")

@@ -27,7 +27,9 @@ def account_page(room: Classroom, course, *, provider=None, viewer=None) -> bool
     else:
         st.sidebar.caption(f"Signed in as {room.role(viewer)}")
         st.sidebar.button("Sign out", on_click=provider.logout if provider else st.logout)
-        if room.role(viewer) == "instructor" and st.sidebar.checkbox("Instructor review"):
+        if room.role(viewer) == "instructor" and st.sidebar.checkbox(
+            "Instructor review", value=True, key="review_home"
+        ):
             instructor_page(room, viewer)
             return True
         if st.sidebar.checkbox("My submissions", key=f"mine_{course.course_id}"):
@@ -99,10 +101,12 @@ def classroom_hooks(course, *, session=None, suggestions=None):
         suggestions or {},
     )
     account = partial(account_page, room, provider=provider, viewer=viewer)
+    access = (course.course_id, viewer, room.role(viewer))
     if viewer is None:
-        return AppHooks(account_page=account)
-    controls = SubmissionControls(room, viewer)
+        return AppHooks(account_page=account, classroom_access=access)
+    controls = SubmissionControls(room, viewer, save_drafts=policy.get("save_drafts", False))
     return AppHooks(
+        classroom_access=access,
         account_page=account,
         editor=controls.editor,
         after_exercise=controls.exercise,
@@ -112,7 +116,8 @@ def classroom_hooks(course, *, session=None, suggestions=None):
 
 
 class SubmissionControls:
-    def __init__(self, room, viewer):
+    def __init__(self, room, viewer, *, save_drafts=False):
+        self.save_drafts = save_drafts
         self.room = room
         self.viewer = viewer
 
@@ -135,6 +140,34 @@ class SubmissionControls:
 
     def key(self, item):
         return f"work:{self.room.course}:{self.viewer.issuer}:{self.viewer.subject}:{item}"
+
+    def restore(self, item, default=""):
+        if not self.save_drafts:
+            return default
+        key = self.key(item) + ":saved"
+        if key not in st.session_state:
+            st.session_state[key] = self.room.draft(self.viewer, item)
+        body, revision = st.session_state[key]
+        return body if revision else default
+
+    def autosave(self, item, body):
+        if not self.save_drafts:
+            return
+        key = self.key(item) + ":saved"
+        previous, revision = st.session_state[key]
+        if previous != body:
+            try:
+                revision = self.room.save_draft(self.viewer, item, body, revision)
+            except ValueError as error:
+                st.warning(str(error))
+                return
+            except Exception:
+                st.warning("Draft could not be saved. Keep this page open and retry.")
+                st.button("Retry save", key=self.key(item) + ":retry")
+                return
+            st.session_state[key] = (body, revision)
+        if revision:
+            st.caption("Draft saved · Separate from submitted work")
 
     def preview(self, item, question, answer):
         if not answer.strip():
@@ -159,15 +192,25 @@ class SubmissionControls:
                 st.warning(str(error))
                 return
             del st.session_state[key]
-            st.success("Submission saved.")
+            st.success("Submission saved. Find your answer and feedback in My submissions.")
         elif st.button("Cancel", key=f"cancel_{work_id}"):
             del st.session_state[key]
             st.rerun()
 
     def editor(self, course, ch, ex, **kwargs):
+        st.caption("Run tests to practice. Submit opens a preview. Only confirmation sends your code for review.")
         kwargs["labels"] = {**kwargs["labels"], "snapshot": "Submit"}
-        value = code_runner(**kwargs)
         item = f"{ch.part_id}/{ch.id}/code/{ex['id']}"
+        if deadline := self.room.deadlines.get(item):
+            st.caption(f"Due {deadline.isoformat(timespec='minutes')}")
+        # Never restore another account's sessionStorage after logout.
+        scope = st.session_state.setdefault("_editor_scope", str(uuid4()))
+        kwargs["storage_key"] = scope + ":" + kwargs["storage_key"]
+        kwargs["key"] = scope + ":" + kwargs["key"]
+        kwargs["code"] = self.restore(item, kwargs["code"])
+        value = code_runner(**kwargs)
+        if isinstance(value, dict) and value.get("event") and isinstance(value.get("code"), str):
+            self.autosave(item, value["code"])
         event_key = self.key(item) + ":event"
         if isinstance(value, dict) and value.get("action") == "submit" and value.get("event"):
             if value["event"] != st.session_state.get(event_key) and isinstance(value.get("code"), str):
@@ -189,9 +232,14 @@ class SubmissionControls:
             return
         item = f"{part.part_id}/{ch.id}/reflection"
         st.subheader("Written reflection")
+        if deadline := self.room.deadlines.get(item):
+            st.caption(f"Due {deadline.isoformat(timespec='minutes')}")
         for criterion in question.get("criteria", []):
             st.write(criterion)
-        answer = st.text_area(question["prompt"], key=self.key(item) + ":draft")
+        draft_key = self.key(item) + ":draft"
+        st.session_state.setdefault(draft_key, self.restore(item))
+        answer = st.text_area(question["prompt"], key=draft_key)
+        self.autosave(item, answer)
         if st.button("Preview reflection", key=self.key(item) + ":preview"):
             self.preview(item, question, answer)
         self.confirm(item)
