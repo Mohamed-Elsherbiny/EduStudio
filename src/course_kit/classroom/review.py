@@ -3,10 +3,11 @@
 import streamlit as st
 
 from .assessment import summary
+from .results import percentage, report
 from .service import Identity
 
 
-def instructor_page(room, viewer):
+def instructor_page(room, viewer, *, weights=None, threshold=70):
     rows = room.review(viewer)
     history = room.feedback(viewer, all_students=True)
     st.title("Instructor review")
@@ -15,6 +16,17 @@ def instructor_page(room, viewer):
     active.metric("Students who submitted", len({(row[0], row[1]) for row in rows}))
     submitted.metric("Attempts", len(rows))
     waiting.metric("Awaiting feedback", sum(not history.get((Identity(a, b), work)) for a, b, work, *_ in rows))
+    if weights:
+        metrics, export = report(room, viewer, weights)
+        st.download_button("Download weighted results", export, "results.csv", "text/csv")
+        if metrics:
+            st.table(metrics)
+            for metric in metrics:
+                if metric["Graded"] >= 5 and metric["Mean (%)"] < threshold:
+                    st.info(
+                        f"{metric['Activity']} · Mean below {threshold:g}% across {metric['Graded']} grades. "
+                        "Review common errors and consider adding a worked example before this activity."
+                    )
     st.download_button("Download all grades", room.gradebook(viewer), "gradebook.csv", "text/csv")
     with st.expander("Export submitted work"):
         st.caption("Includes all submitted answers and feedback for this course. Store the file privately.")
@@ -67,6 +79,8 @@ def instructor_page(room, viewer):
                 if st.form_submit_button("Save feedback"):
                     if not confirmed:
                         st.warning("Review the suggestion first.")
+                    elif weights and item in weights and percentage(grade) is None:
+                        st.warning("Use a percentage from 0 to 100 for this activity.")
                     elif comment.strip():
                         room.add_feedback(viewer, owner, work, grade, comment)
                         st.rerun()

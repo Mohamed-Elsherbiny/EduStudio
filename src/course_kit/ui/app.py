@@ -303,6 +303,15 @@ def overview(part: PartSpec) -> None:
 
 
 def _video(ch: ChapterSpec) -> None:
+    from course_kit.hosting import remote
+
+    hosted = remote(load_course().root, ch)
+    if hosted:
+        subtitles = {t("caption_track"): str(ch.caption_path)} if ch.caption_path.exists() else None
+        if not interactive(ch, media_timing(ch) or {}, hosted):
+            st.video(hosted, subtitles=subtitles)
+        st.link_button("Open video separately", hosted)
+        return
     if ch.video_path.exists():
         subtitles = {t("caption_track"): str(ch.caption_path)} if ch.caption_path.exists() else None
         # A chapter-specific container forces a fresh <video> element, so caption tracks of

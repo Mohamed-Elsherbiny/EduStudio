@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**26 December · [2.0 classroom edition](v2.md).** The local reference import validated four chapters, 14 starter/solution pairs and 28 extra numerical reference probes. The Quick classroom rehearsal uses simulated users and SQLite. Live sign-in remains deferred. Continue with private migration, two-account hosted isolation and recovery before institutional rollout. Open platform issues include extension work beyond the release scope.
+
 **26 December · Classroom preview candidate.** Integrate #34 with role routing (#36), first-incomplete navigation and optional draft persistence (#37), submission guidance (#38), reviewer counts (#39), classroom runtime updates (#40) and due times (#41). See [preview](preview.md). SQLite and Streamlit tests use synthetic learners. Staging had zero accounts on inspection. Keep #11 and #17 open for live identity and rollback checks. The EKF pilot, verified grader, weighted marks, certificates and analytics suggestions remain outstanding.
 
 **Independent work on PR #6.** [Guided controls and publishing checks](independent-tools.md) can be tested separately from the PR #5 pilot. A local size-only trial with two sparse 3 GiB files returned 6,442,450,944 bytes and flagged both absent caption and timing pairs. No large files were uploaded. Synthetic ratings exercised the practice and group prompts. Rehearse a real course with rendered media before claiming synchronized classroom use. Keep the existing P0.3c sequence.

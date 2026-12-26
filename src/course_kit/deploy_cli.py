@@ -97,7 +97,10 @@ def profile(root: Path, action: str) -> list[str]:
                 problems.append("Run course-kit deploy prepare to refresh cloud/requirements.txt.")
     for part in available_parts(root):
         for chapter in load_part(part, root).chapters:
-            for path in (chapter.video_path, chapter.caption_path, chapter.timing_path):
+            from .hosting import remote
+
+            video = () if remote(root, chapter, check=True) else (chapter.video_path,)
+            for path in (*video, chapter.caption_path, chapter.timing_path):
                 if not path.is_file() or not path.stat().st_size:
                     problems.append(f"Missing or empty {path.relative_to(root)}. Render {part}/{chapter.id}.")
     return problems
@@ -184,6 +187,10 @@ subject = "REPLACE_WITH_INSTRUCTOR_SUBJECT"
                 path.relative_to(root).as_posix()
                 for path in (chapter.video_path, chapter.caption_path, chapter.timing_path)
             )
+    from .hosting import MANIFEST
+
+    if (root / MANIFEST).is_file():
+        required = [name for name in required if not name.endswith(".mp4")] + [MANIFEST]
     for name in required:
         if name not in committed and (root / name).is_file():
             problems.append(f"Missing from HEAD — {name}. Review ignored files and commit approved assets.")

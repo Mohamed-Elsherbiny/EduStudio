@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.0 · Classroom edition
+
+- Route connected courses by verified account. Add draft recovery, main-page navigation, grading rules, weighted CSV and printable completion records.
+- Introduce the EKF importer, isolated numerical grading pilot and public video hosting. See [setup, migration and limitations](docs/v2.md).
+
 ## 1.1.0rc2 · Classroom preview
 
 Connected classrooms now determine the teaching view from verified reviewer grants. Instructors land in review with counts for students, attempts and unanswered submissions. Learners can return to the first incomplete chapter in a progress-enabled catalog. Standalone preview retains the role switch. See [upgrade steps](docs/preview.md).

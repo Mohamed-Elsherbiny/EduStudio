@@ -142,6 +142,8 @@ class Classroom:
 
     suggestions: Mapping[str, Callable[[str], str]] = field(default_factory=dict)
 
+    attempt_limits: Mapping[str, int] = field(default_factory=dict)
+
     def role(self, viewer: Identity | None) -> str:
         if viewer is None:
             return "anonymous"
@@ -179,6 +181,28 @@ class Classroom:
         snapshot = (item, version, answer)
         db = self.database
         with db.transaction() as conn:
+            limit = self.attempt_limits.get(item)
+            if limit is not None:
+                if type(limit) is not int or limit < 1:
+                    raise ValueError("Attempt limits must be positive integers.")
+                if db.postgres:
+                    conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (str((*key[:3], item)),))
+                else:
+                    conn.execute("BEGIN IMMEDIATE")
+                previous = db.execute(
+                    conn,
+                    "SELECT item,version,answer FROM kit_work WHERE course=? AND issuer=? AND subject=? AND work_id=?",
+                    key,
+                ).fetchone()
+                if previous == snapshot:
+                    return False
+                count = db.execute(
+                    conn,
+                    "SELECT COUNT(*) FROM kit_work WHERE course=? AND issuer=? AND subject=? AND item=?",
+                    (*key[:3], item),
+                ).fetchone()[0]
+                if count >= limit:
+                    raise TimeoutError("All submission attempts used. You can still practice.")
             deadline = self.deadlines.get(item)
             if deadline and datetime.now(UTC) > deadline:
                 previous = db.execute(

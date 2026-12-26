@@ -95,6 +95,13 @@ def add_parsers(sub) -> None:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     msub = media.add_subparsers(dest="media_command", required=True)
+    from .hosting import command
+
+    host = msub.add_parser("host", help="Publish public MP4s using the AWS CLI and verify the CDN")
+    host.add_argument("--bucket", required=True)
+    host.add_argument("--base", required=True, help="Public HTTPS URL for the bucket root")
+    host.add_argument("--apply", action="store_true")
+    host.set_defaults(func=command)
 
     def options(p):
         p.add_argument("--part", action="append", help="part id (repeatable); default: every part")

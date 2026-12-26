@@ -10,11 +10,13 @@ import streamlit as st
 
 from course_kit.ui.code_runner import code_runner
 
+from .results import certificate, results
+from .results import policy as grade_policy
 from .review import instructor_page
 from .service import Classroom, Identity, identity
 
 
-def account_page(room: Classroom, course, *, provider=None, viewer=None) -> bool:
+def account_page(room: Classroom, course, *, provider=None, viewer=None, settings=None) -> bool:
     if room.course != course.course_id:
         raise ValueError("Classroom configuration belongs to a different course.")
     if provider is None:
@@ -25,12 +27,43 @@ def account_page(room: Classroom, course, *, provider=None, viewer=None) -> bool
         else:
             st.sidebar.button("Sign in", on_click=st.login)
     else:
+        settings = settings or {}
+        weights, threshold = grade_policy(settings)
         st.sidebar.caption(f"Signed in as {room.role(viewer)}")
         st.sidebar.button("Sign out", on_click=provider.logout if provider else st.logout)
         if room.role(viewer) == "instructor" and st.sidebar.checkbox(
             "Instructor review", value=True, key="review_home"
         ):
-            instructor_page(room, viewer)
+            instructor_page(room, viewer, weights=weights, threshold=threshold)
+            return True
+        if settings.get("navigation_bar"):
+
+            def select(destination):
+                st.session_state[f"mine_{course.course_id}"] = destination == "feedback"
+                if weights:
+                    st.session_state[f"grades_{course.course_id}"] = destination == "grades"
+
+            columns = st.columns(3 if weights else 2)
+            columns[0].button("Lesson", on_click=select, args=("lesson",), width="stretch")
+            columns[1].button("Feedback", on_click=select, args=("feedback",), width="stretch")
+            if weights:
+                columns[2].button("Grades", on_click=select, args=("grades",), width="stretch")
+        if weights and st.sidebar.checkbox("Grades and completion", key=f"grades_{course.course_id}"):
+            st.title("Grades and completion")
+            rows, total = results(viewer, room.mine(viewer), room.feedback(viewer), weights)
+            for row in rows:
+                due = room.deadlines.get(row["Activity"])
+                row["Due"] = due.isoformat(timespec="minutes") if due else "Open"
+            st.table(rows)
+            st.caption(f"Your latest attempt counts. Complete every graded activity and earn {threshold:g}% overall.")
+            if total is None:
+                st.info("Your final grade will appear once every activity has a numeric grade.")
+            else:
+                st.metric("Course grade", f"{total:.2f}%")
+                if total >= threshold:
+                    st.success("Course completed")
+                    record = certificate(room, viewer, course.title, settings.get("edition", "1"), weights, threshold)
+                    st.download_button("Download completion record", record, "completion.html", "text/html")
             return True
         if st.sidebar.checkbox("My submissions", key=f"mine_{course.course_id}"):
             st.title("My submissions")
@@ -67,8 +100,10 @@ def classroom_session():
         from .email_codes import EmailCodes
 
         settings = config["email_codes"]
-        provider = EmailCodes(settings["project"], settings["publishable_key"])
-    if not config or (not provider and "auth" not in st.secrets):
+        provider = EmailCodes(settings["project"], settings["publishable_key"], settings.get("allow_signup", False))
+    if config and not provider and "auth" not in st.secrets:
+        raise ValueError("Classroom sign-in settings are incomplete.")
+    if not config:
         return {}, None, None
     viewer = provider.viewer() if provider else identity(st.user.to_dict())
     return config, provider, viewer
@@ -89,6 +124,9 @@ def classroom_hooks(course, *, session=None, suggestions=None):
     policy = config.get("courses", {}).get(course.course_id, {})
     cohorts = {Identity(row["issuer"], row["subject"]): row["cohort"] for row in policy.get("students", [])}
     deadlines = {item: datetime.fromisoformat(value) for item, value in policy.get("deadlines", {}).items()}
+    if viewer in cohorts:
+        extensions = policy.get("cohort_deadlines", {}).get(cohorts[viewer], {})
+        deadlines.update({item: datetime.fromisoformat(value) for item, value in extensions.items()})
     if any(deadline.tzinfo is None for deadline in deadlines.values()):
         raise ValueError("Classroom deadlines require a time zone.")
     room = Classroom(
@@ -99,8 +137,9 @@ def classroom_hooks(course, *, session=None, suggestions=None):
         deadlines,
         policy.get("rubrics", {}),
         suggestions or {},
+        policy.get("attempt_limits", {}),
     )
-    account = partial(account_page, room, provider=provider, viewer=viewer)
+    account = partial(account_page, room, provider=provider, viewer=viewer, settings=policy)
     access = (course.course_id, viewer, room.role(viewer))
     if viewer is None:
         return AppHooks(account_page=account, classroom_access=access)
@@ -131,6 +170,20 @@ class SubmissionControls:
         saved = st.session_state[cache]
         for part in course.parts:
             for chapter in load_part(part).chapters:
+                if (
+                    self.save_drafts
+                    and st.session_state.get("nav_part") == part
+                    and st.session_state.get(f"nav_page_{part}") == chapter.id
+                    and self.room.role(self.viewer) == "learner"
+                ):
+                    location = f"{part}/{chapter.id}"
+                    if st.session_state.get(self.key("@last")) != location:
+                        _, revision = self.room.draft(self.viewer, "@last")
+                        try:
+                            self.room.save_draft(self.viewer, "@last", location, revision)
+                            st.session_state[self.key("@last")] = location
+                        except ValueError:
+                            pass
                 key = chapter.completion_key
                 state.init(key, saved.get(key, False))
                 done = st.session_state[key]
@@ -183,6 +236,9 @@ class SubmissionControls:
         if not pending:
             return
         work_id, version, answer = pending
+        if limit := self.room.attempt_limits.get(item):
+            used = sum(row[1] == item for row in self.room.mine(self.viewer))
+            st.caption(f"{max(0, limit - used)} of {limit} submission attempts left")
         st.caption("Review the exact answer that will be saved.")
         st.code(answer, language=None)
         if st.button("Confirm submission", key=f"confirm_{work_id}"):

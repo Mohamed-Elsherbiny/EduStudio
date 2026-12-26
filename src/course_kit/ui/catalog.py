@@ -60,7 +60,7 @@ def run_catalog(courses: Iterable[Course], *, title: str = "Course catalog") -> 
             hooks = classroom_hooks(spec, session=session)
 
             def account(course):
-                st.sidebar.button("All courses", key="catalog_home", on_click=_switch)
+                st.button("All courses", key="catalog_home", on_click=_switch, icon=":material/school:")
                 st.sidebar.caption("Switching clears unsaved work.")
                 return bool(hooks.account_page and hooks.account_page(course))
 
@@ -96,9 +96,11 @@ def run_catalog(courses: Iterable[Course], *, title: str = "Course catalog") -> 
                 if chapters:
                     st.progress(done / len(chapters), text=f"{done} of {len(chapters)} chapters complete")
                 if remaining:
-                    target = remaining[0]
+                    policy = config.get("courses", {}).get(key, {})
+                    last = room.draft(viewer, "@last")[0] if policy.get("save_drafts") else ""
+                    target = next((ch for ch in remaining if f"{ch.part_id}/{ch.id}" == last), remaining[0])
                     destination = (target.part_id, target.id)
-                    label = "Continue learning" if done else "Start learning"
+                    label = "Continue learning" if done or last else "Start learning"
                     st.write(target.title)
                 else:
                     label = "Review course"
