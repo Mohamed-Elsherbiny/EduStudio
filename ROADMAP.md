@@ -185,6 +185,22 @@ Retain the original IDs for continuity. Verify each integration before promoting
 
 - [ ] 16.1 Add a storyboard and timeline for moving scenes, adjusting cue timing and previewing synchronized narration, captions and artwork. Support undo and preserve hand-written Manim code. Verify that a single cue edit rebuilds only affected outputs.
 
+## 2.0 · Streamlit learning platform
+
+Keep standalone courses usable offline, offer a single-course classroom and extend the [shared catalog](docs/catalog.md) for trusted teaching teams. Build on [classroom storage](docs/classroom.md) and [exercise hooks](docs/ui-hooks.md). This track can proceed independently of the editor evaluation. Existing hosted checks #11 and #17 still apply.
+
+- [ ] LP.1 Adapt the EKF labs as a staging reference course [#35](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/35)
+- [ ] LP.2 Unify sign-in, enrollment and course roles [#36](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/36)
+- [ ] LP.3 Save drafts and resume learning across courses [#37](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/37)
+- [ ] LP.4 Generate Python labs and verify grades in isolation [#38](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/38)
+- [ ] LP.5 Build a course-scoped instructor dashboard [#39](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/39)
+- [ ] LP.6 Publish courses and external media from Studio [#40](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/40)
+- [ ] LP.7 Configure assignments, deadlines and weighted grades [#41](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/41)
+- [ ] LP.8 Issue certificates from completion rules [#42](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/42)
+- [ ] LP.9 Suggest teaching improvements from learning analytics [#43](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/43)
+
+**First integrated milestone.** Publish the [EKF reference](https://github.com/Mohamed-Elsherbiny/ekf_streamlit_app_cu) and a second course in staging after LP.1–LP.6. Demonstrate all four sessions, 14 exercises, narrated playback, restored work, verified results and instructor analytics. Switch courses under one login and prove enrollment and grades stay separate. Use synthetic learners and leave production untouched.
+
 ## 2.0 · Evaluate a dedicated web Studio
 
 The [local prototype and browser measurements](experiments/studio/README.md) cover scene editing,
@@ -221,4 +237,13 @@ This index includes pending work from PRs #4–#6. CI success alone does not mea
 | [#29](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/29) | P2 | UX.6 | Bundle reusable examples. Base editor decisions on #18 and #19. |
 | [#20](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/20) | P3 | ED.4 ED.4a ED.7 | Begin with synthetic events after PR #6. Require privacy review, calibration and transfer evidence before wider use. |
 | [#21](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/21) | P3 | ED.6 | Needs reviewed materials, study approval and participants. |
+| [#35](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/35) | P0 | LP.1 | Planned. Inventory four sessions and 14 exercises with stable IDs and expected results. Keep subject code and data in the reference project. |
+| [#36](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/36) | P0 | LP.2 | Planned. Extend catalog and classroom settings with self-registration, verification, resend, recovery and cohort enrollment. Preserve existing Google identities. |
+| [#37](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/37) | P0 | LP.3 | Planned. Show enrolled courses, completion, grades, feedback and next activity on a personal dashboard. |
+| [#38](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/38) | P0 | LP.4 | Planned. Import notebook or lecture exercises into a reusable schema with starter code, numerical checks, points, thresholds and attempt limits. Require teacher review of solutions and tests. |
+| [#39](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/39) | P1 | LP.5 | Planned. Extend classroom review with cohort filters, active students, completion, pass rates, attempts, difficult exercises and verification coverage. Derive totals from course definitions. |
+| [#40](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/40) | P1 | LP.6 | Planned. Extend Share and the catalog publisher with preview, access settings, reviewed package validation, database readiness checks and a student link. Coordinate with #17 and #28. |
+| [#41](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/41) | P1 | LP.7 | Planned. Add cohort schedules, time zones, extensions, attempt policies and assessment weights with validation and student previews. |
+| [#42](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/42) | P2 | LP.8 | Planned. Let instructors configure required activities, verified score thresholds and completion rules per course version. |
+| [#43](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/43) | P2 | LP.9 | Planned. Use aggregate exercise outcomes to identify difficult concepts and link evidence to lesson revisions in Studio. Coordinate with #20 and #21. |
 | [#30](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/30) | Archive | P0.1 P0.2 P0.3a P0.3b UX.1 UX.4 04.1 04.2 04.3 04.4 04.5 04.6 05.1 05.3 05.4 05.5 05.6 06.1 06.3 06.4 06.5 07.1 07.2 07.3 07.4 07.5 08.1 08.2 08.3 08.4 10.1 10.2 10.3 12.3 13.1 14.2 15.1 | All 40 checked items on main at d33e5c3. The closed import preserves scope and does not certify later rollout. |
