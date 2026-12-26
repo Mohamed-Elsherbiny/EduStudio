@@ -1,1 +1,0 @@
-manim-course-kit[classroom] @ git+https://github.com/Mohamed-Elsherbiny/manim-course-kit.git@301a1c881e317ce0d93d099b737f6dbc3e202d39
