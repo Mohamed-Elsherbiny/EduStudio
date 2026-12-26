@@ -67,10 +67,10 @@ def player_html(deck: dict) -> str:
     return template.replace("__DECK__", payload)
 
 
-def render_slides(ch: ChapterSpec, timing: dict) -> None:
+def render_slides(ch: ChapterSpec, timing: dict, *, hosted: str | None = None) -> None:
     slides = slide_deck(timing)
     deck = {
-        "url": _media_url(ch.video_path, f"teacher_slides.{ch.part_id}.{ch.id}"),
+        "url": hosted or _media_url(ch.video_path, f"teacher_slides.{ch.part_id}.{ch.id}"),
         "chapter": ch.id,
         "title": ch.title,
         "slides": slides,

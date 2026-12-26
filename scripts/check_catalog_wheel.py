@@ -36,7 +36,7 @@ def check():
         for name in ("estimation", "control"):
             app.button(key=f"catalog_open_{name}").click().run(timeout=20)
             assert not app.exception
-            app.radio[1].set_value("S01").run(timeout=20)
+            app.radio(key="nav_page_part01").set_value("S01").run(timeout=20)
             assert not app.exception
             app.button(key="catalog_home").click().run(timeout=20)
             assert not app.exception

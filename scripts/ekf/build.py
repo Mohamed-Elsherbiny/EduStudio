@@ -201,7 +201,7 @@ def build(source, parent):
         (root / "animations/part01.py").write_text(SCENE + "\n" + "\n".join(scene))
         shutil.copy(Path(__file__).with_name("player.py"), root / "streamlit_app.py")
         (root / "requirements.txt").write_text(
-            "manim-course-kit[classroom] @ git+https://github.com/Mohamed-Elsherbiny/manim-course-kit.git@v2.0.0\n"
+            "manim-course-kit[classroom] @ git+https://github.com/Mohamed-Elsherbiny/manim-course-kit.git@v2.0.1\n"
         )
         errors = list(validate_course(root))
         for chapter in load_part("part01", root).chapters:

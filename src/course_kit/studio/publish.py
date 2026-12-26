@@ -49,6 +49,11 @@ def panel(root: Path, editing: bool):
     mode = st.radio(
         "Where will learners study?", ["Personal", "Guest course", "Classroom", "Static website"], key=f"publish_{root}"
     )
+    if mode in ("Guest course", "Classroom") and (root / "content/part01/lesson.json").is_file():
+        from course_kit.studio.delivery import package_panel
+
+        if not st.session_state.get("quick_done"):
+            package_panel(root)
     if mode == "Static website":
         from course_kit.studio.guided import share
 

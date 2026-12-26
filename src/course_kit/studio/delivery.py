@@ -11,7 +11,7 @@ from pathlib import Path
 import streamlit as st
 
 from course_kit.registry import load_course
-from course_kit.studio.class_setup import APP
+from course_kit.studio.class_setup import APP, PLAYER
 
 FILES = (
     "cloud/requirements.txt",
@@ -36,7 +36,15 @@ def destination(repo):
 
 
 def snapshot(root, repo):
+    data = _files(root)
     digest = hashlib.sha256(destination(repo).encode())
+    for name, value in data.items():
+        digest.update(name.encode())
+        digest.update(hashlib.sha256(value).digest())
+    return digest.hexdigest(), data
+
+
+def _files(root, *, portable=False):
     data = {}
     from course_kit.hosting import MANIFEST, remote
     from course_kit.registry import load_part
@@ -45,6 +53,18 @@ def snapshot(root, repo):
     if (root / MANIFEST).is_file():
         remote(root, load_part("part01", root).chapter("S01"), check=True)
         names = tuple(name for name in FILES if not name.endswith(".mp4")) + (MANIFEST,)
+    if portable:
+        if not (root / "streamlit_app.py").is_file() or (root / "streamlit_app.py").is_symlink():
+            raise ValueError("Select a standard Quick lesson.")
+        if (root / "streamlit_app.py").read_text(encoding="utf-8") not in (APP, PLAYER):
+            raise ValueError("Custom course players require the full deployment guide.")
+        names = tuple(name for name in names if not name.startswith("cloud/") and name != "streamlit_app.py")
+        if not (root / "content/submissions.json").exists():
+            names = tuple(name for name in names if name != "content/submissions.json")
+        if not (root / MANIFEST).exists() and not any(
+            (root / name).exists() for name in names if name.startswith("assets/")
+        ):
+            names = tuple(name for name in names if not name.startswith("assets/"))
     for name in names:
         path = root / name
         if not path.is_file() or path.resolve() != root.resolve() / name or not path.stat().st_size:
@@ -59,11 +79,119 @@ def snapshot(root, repo):
         ):
             raise ValueError(f"Check {name} for credentials before publication.")
         data[name] = content
-        digest.update(hashlib.sha256(content).digest())
+
     lesson = json.loads(data["content/course.json"])
     if list(lesson["parts"]) != ["part01"] or len(json.loads(data["content/part01/lesson.json"])["chapters"]) != 1:
         raise ValueError("Use the full publication guide for multi-lesson courses.")
-    return digest.hexdigest(), data
+    return data
+
+
+def _lesson_files(root):
+    data = _files(root, portable=True)
+    lesson = json.loads(data["content/part01/lesson.json"])
+    chapter = lesson["chapters"][0]
+    if chapter["id"] != "S01" or chapter.get("exercises"):
+        raise ValueError("Use the full deployment guide for custom activities and coding exercises.")
+    if "content/submissions.json" not in data:
+        prompt = chapter["reflection"]["question"] + " Explain your reasoning."
+        data["content/submissions.json"] = json.dumps({"chapters": {"S01": {"prompt": prompt}}}).encode()
+    return data
+
+
+CATALOG_ENTRY = """from pathlib import Path
+
+import streamlit as st
+from course_kit.ui.catalog import Course, run_catalog
+
+
+def activity(activity_id):
+    st.text_area("Write your reasoning", key="notes_" + activity_id)
+
+
+base = Path(__file__).resolve().parents[1] / "courses"
+courses = [Course(p, activity, access=ACCESS) for p in sorted(base.glob("lesson-*")) if p.is_dir()]
+run_catalog(courses, title="My courses")
+"""
+
+
+def write_package(roots, output, access="guest"):
+    """Write one allowlisted course at a time. Never include a teacher's private settings."""
+    from zipfile import ZIP_DEFLATED, ZipFile
+
+    from course_kit.deploy_cli import ENTRY
+
+    if not roots or access not in ("guest", "signed_in", "enrolled"):
+        raise ValueError("Choose at least one lesson and a valid access level.")
+    catalog = len(roots) > 1 or access != "guest"
+    seen = set()
+    with ZipFile(output, "w", compression=ZIP_DEFLATED, compresslevel=1) as archive:
+        for index, root in enumerate(roots, 1):
+            data = _lesson_files(root.resolve())
+            cid = json.loads(data["content/course.json"])["course_id"]
+            if not isinstance(cid, str) or not cid.strip() or cid in seen:
+                raise ValueError("Each course must have a distinct course ID.")
+            seen.add(cid)
+            prefix = f"courses/lesson-{index:04}/" if catalog else ""
+            for name, value in data.items():
+                archive.writestr(prefix + name, value)
+            del data
+        if catalog:
+            archive.writestr("cloud/streamlit_app.py", CATALOG_ENTRY.replace("ACCESS", repr(access)))
+        else:
+            archive.writestr("cloud/streamlit_app.py", ENTRY)
+            archive.writestr("streamlit_app.py", APP)
+        archive.writestr(
+            "cloud/requirements.txt",
+            "manim-course-kit[classroom] @ git+https://github.com/Mohamed-Elsherbiny/manim-course-kit.git@v2.0.1\n",
+        )
+        archive.writestr(
+            "README.md",
+            "# Streamlit course\n\nExtract this archive into a private repository. "
+            "Select cloud/streamlit_app.py and Python 3.12. The files include answer keys.\n\n"
+            f"Access mode is {access}. Guest access allows anonymous practice. "
+            "Signed-in or enrolled access needs a configured identity provider and classroom database. "
+            "Use the following IDs in the private classroom settings.\n\n"
+            + "\n".join(f"- {cid}" for cid in sorted(seen))
+            + "\n\n[Classroom setup](https://github.com/Mohamed-Elsherbiny/manim-course-kit/blob/v2.0.1/docs/classroom.md)"
+            + " · [Enrollment](https://github.com/Mohamed-Elsherbiny/manim-course-kit/blob/v2.0.1/docs/catalog.md)",
+        )
+        archive.writestr(".gitignore", ".streamlit/\n.env*\n*.sqlite*\n*.db*\n.venv/\n__pycache__/\n")
+
+
+def package(root, access="guest"):
+    import io
+
+    buf = io.BytesIO()
+    write_package([root], buf, access)
+    return buf.getvalue()
+
+
+def package_panel(root):
+    with st.expander("Download a Streamlit app"):
+        st.caption("Includes the lesson and answer keys. Keep restricted material in a private repository.")
+        if st.checkbox("Prepare Streamlit ZIP", key="portable_" + str(root)):
+            access = st.selectbox(
+                "Who can open the lesson?",
+                ["guest", "signed_in", "enrolled"],
+                format_func={
+                    "guest": "Anyone with the link",
+                    "signed_in": "Signed-in users",
+                    "enrolled": "Enrolled learners and reviewers",
+                }.get,
+                key="zip_access_" + str(root),
+            )
+            try:
+                payload = package(root, access)
+            except (OSError, ValueError, KeyError, TypeError):
+                st.warning("Check the Quick lesson structure and media. Use external hosting for MP4s over 100 MB.")
+                return
+            st.download_button("Download Streamlit app", payload, "streamlit-course.zip", "application/zip")
+            st.write("Extract to a repository root. In Community Cloud select Python 3.12 and this file.")
+            st.code("cloud/streamlit_app.py")
+            if access == "guest":
+                st.caption("Leave Secrets empty for guest practice. Configure Classroom to save submissions.")
+            else:
+                st.caption("Configure sign-in and classroom storage before opening the app. See the included README.")
 
 
 def git(cwd, *args):

@@ -58,6 +58,8 @@ def run_catalog(courses: Iterable[Course], *, title: str = "Course catalog") -> 
         spec, entry = visible[selected]
         with course_context(spec.root):
             hooks = classroom_hooks(spec, session=session)
+            if not config:
+                hooks = replace(hooks, classroom_access=(spec.course_id, None, "anonymous"))
 
             def account(course):
                 st.button("All courses", key="catalog_home", on_click=_switch, icon=":material/school:")
@@ -76,9 +78,16 @@ def run_catalog(courses: Iterable[Course], *, title: str = "Course catalog") -> 
         elif provider:
             provider.login()
         else:
-            st.sidebar.button("Sign in", on_click=st.login)
+            st.button("Sign in", on_click=st.login, type="primary")
     if not visible:
-        st.info("No courses available. Sign in or check enrollment with your instructor.")
+        if viewer:
+            st.info(
+                "This account has no courses yet. Ask your instructor to add you, or sign out to use another account."
+            )
+        elif config:
+            st.info("Sign in to see your courses and saved work.")
+        else:
+            st.info("This classroom requires sign-in. Ask the instructor to finish setting up access.")
     for key, (spec, _entry) in visible.items():
         with st.container(border=True):
             st.subheader(spec.title)
@@ -104,7 +113,14 @@ def run_catalog(courses: Iterable[Course], *, title: str = "Course catalog") -> 
                     st.write(target.title)
                 else:
                     label = "Review course"
-            st.button(label, key=f"catalog_open_{key}", on_click=_switch, args=(key, viewer, destination))
+            st.button(
+                label,
+                key=f"catalog_open_{key}",
+                on_click=_switch,
+                args=(key, viewer, destination),
+                type="primary",
+                icon=":material/arrow_forward:",
+            )
 
 
 def load_catalog(path: str | Path):

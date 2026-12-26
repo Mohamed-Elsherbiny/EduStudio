@@ -118,7 +118,10 @@ def result():
     else:
         st.warning("The editable course was saved. You can finish it in Build or return to your draft.")
     from course_kit.studio.class_setup import panel
+    from course_kit.studio.delivery import package_panel
 
+    if ss.get("quick_done"):
+        package_panel(root)
     if st.toggle("Publish my course", key="publish_now_" + str(root)):
         from course_kit.studio.publish import panel as publish_panel
 

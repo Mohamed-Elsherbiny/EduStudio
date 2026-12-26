@@ -18,7 +18,7 @@ name = "classroom-lesson"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-  "manim-course-kit[classroom] @ git+https://github.com/Mohamed-Elsherbiny/manim-course-kit.git@v2.0.0"
+  "manim-course-kit[classroom] @ git+https://github.com/Mohamed-Elsherbiny/manim-course-kit.git@v2.0.1"
 ]
 """
 APP = PLAYER.replace(
@@ -26,7 +26,13 @@ APP = PLAYER.replace(
     """from course_kit.classroom.ui import classroom_hooks
 from course_kit.registry import load_course
 
-run(activity, hooks=classroom_hooks(load_course()))""",
+from course_kit.ui.extensions import AppHooks
+
+course = load_course()
+hooks = classroom_hooks(course)
+if hooks.classroom_access is None:
+    hooks = AppHooks(classroom_access=(course.course_id, None, "anonymous"))
+run(activity, hooks=hooks)""",
 )
 IGNORE = """.streamlit/
 .env*

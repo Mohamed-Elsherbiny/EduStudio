@@ -66,16 +66,22 @@ class EmailCodes:
 
     def login(self):
         if st.session_state.pop("_expired", False):
-            st.sidebar.warning("Session unavailable. Sign in again.")
+            st.warning("Session unavailable. Sign in again.")
         email = st.session_state.get("_pending_email")
-        with st.sidebar.form("email_login", clear_on_submit=True):
+        if email:
+            st.caption("Enter the code from your email to continue.")
+        elif self.allow_signup:
+            st.caption("Sign in or create an account with an email code.")
+        else:
+            st.caption("Use the email address registered by your instructor.")
+        with st.form("email_login", clear_on_submit=True):
             if email:
                 code = st.text_input("Email code", type="password")
                 submit = st.form_submit_button("Verify code")
             else:
                 address = st.text_input("Email address")
                 submit = st.form_submit_button("Send code")
-        if email and st.sidebar.button("Use another address or resend"):
+        if email and st.button("Use another address or resend"):
             st.session_state.pop("_pending_email", None)
             st.rerun()
         if not submit:
@@ -96,7 +102,7 @@ class EmailCodes:
                 st.session_state["_pending_email"] = address
             st.rerun()
         except LoginError:
-            st.sidebar.error("Sign-in failed. Check your email and code or try again later.")
+            st.error("Sign-in failed. Check your email and code or try again later.")
 
     def logout(self):
         session = st.session_state.get("_email_session")
