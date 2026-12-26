@@ -27,6 +27,11 @@ MIGRATIONS = (
         chapter TEXT NOT NULL, done INTEGER NOT NULL,
         PRIMARY KEY(course,issuer,subject,chapter)
     )""",
+    """CREATE TABLE kit_drafts (
+        course TEXT NOT NULL, issuer TEXT NOT NULL, subject TEXT NOT NULL,
+        item TEXT NOT NULL, body TEXT NOT NULL, revision INTEGER NOT NULL,
+        PRIMARY KEY(course,issuer,subject,item)
+    )""",
 )
 
 
@@ -119,6 +124,7 @@ class Database:
                 conn.execute("ALTER TABLE kit_work ENABLE ROW LEVEL SECURITY")
                 conn.execute("ALTER TABLE kit_feedback ENABLE ROW LEVEL SECURITY")
                 conn.execute("ALTER TABLE kit_progress ENABLE ROW LEVEL SECURITY")
+                conn.execute("ALTER TABLE kit_drafts ENABLE ROW LEVEL SECURITY")
 
     def execute(self, conn, sql, params):
         return conn.execute(sql.replace("?", "%s") if self.postgres else sql, params)
@@ -135,6 +141,8 @@ class Classroom:
     rubrics: Mapping[str, list[str]] = field(default_factory=dict)
 
     suggestions: Mapping[str, Callable[[str], str]] = field(default_factory=dict)
+
+    attempt_limits: Mapping[str, int] = field(default_factory=dict)
 
     def role(self, viewer: Identity | None) -> str:
         if viewer is None:
@@ -173,6 +181,28 @@ class Classroom:
         snapshot = (item, version, answer)
         db = self.database
         with db.transaction() as conn:
+            limit = self.attempt_limits.get(item)
+            if limit is not None:
+                if type(limit) is not int or limit < 1:
+                    raise ValueError("Attempt limits must be positive integers.")
+                if db.postgres:
+                    conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (str((*key[:3], item)),))
+                else:
+                    conn.execute("BEGIN IMMEDIATE")
+                previous = db.execute(
+                    conn,
+                    "SELECT item,version,answer FROM kit_work WHERE course=? AND issuer=? AND subject=? AND work_id=?",
+                    key,
+                ).fetchone()
+                if previous == snapshot:
+                    return False
+                count = db.execute(
+                    conn,
+                    "SELECT COUNT(*) FROM kit_work WHERE course=? AND issuer=? AND subject=? AND item=?",
+                    (*key[:3], item),
+                ).fetchone()[0]
+                if count >= limit:
+                    raise TimeoutError("All submission attempts used. You can still practice.")
             deadline = self.deadlines.get(item)
             if deadline and datetime.now(UTC) > deadline:
                 previous = db.execute(
@@ -258,6 +288,37 @@ class Classroom:
                 ]
             )
         return output.getvalue()
+
+    def draft(self, viewer, item):
+        if viewer is None:
+            raise PermissionError("Sign in to restore drafts.")
+        with self.database.transaction() as conn:
+            return self.database.execute(
+                conn,
+                "SELECT body,revision FROM kit_drafts WHERE course=? AND issuer=? AND subject=? AND item=?",
+                (self.course, viewer.issuer, viewer.subject, item),
+            ).fetchone() or ("", 0)
+
+    def save_draft(self, viewer, item, body, revision):
+        """Reject a stale editor instead of overwriting work from a second tab."""
+        if viewer is None:
+            raise PermissionError("Sign in to save drafts.")
+        key = (self.course, viewer.issuer, viewer.subject, item)
+        with self.database.transaction() as conn:
+            if revision == 0:
+                result = self.database.execute(
+                    conn, "INSERT INTO kit_drafts VALUES(?,?,?,?,?,1) ON CONFLICT DO NOTHING", (*key, body)
+                )
+            else:
+                result = self.database.execute(
+                    conn,
+                    "UPDATE kit_drafts SET body=?, revision=revision+1 "
+                    "WHERE course=? AND issuer=? AND subject=? AND item=? AND revision=?",
+                    (body, *key, revision),
+                )
+            if not result.rowcount:
+                raise ValueError("A newer draft exists. Copy your edits before reloading.")
+            return revision + 1
 
     def progress(self, viewer):
         if viewer is None:

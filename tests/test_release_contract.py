@@ -54,7 +54,7 @@ def test_extension_surface(course_root):
         assert callable(parser.parse_args(argv.split()).func)
 
 
-@pytest.mark.parametrize("version", ["1.0.0rc1", "1.0.0"])
+@pytest.mark.parametrize("version", ["1.0.0rc1", "1.0.0", "2.0.0"])
 def test_installed_github_release_pins_matching_git_tag(tmp_path, monkeypatch, version):
     import tomllib
 

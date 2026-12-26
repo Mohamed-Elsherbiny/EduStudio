@@ -18,7 +18,7 @@ name = "classroom-lesson"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-  "manim-course-kit[classroom] @ git+https://github.com/Mohamed-Elsherbiny/manim-course-kit.git@86d54bf1cdd1963563189a0ffb8bca13e00052fa"
+  "manim-course-kit[classroom] @ git+https://github.com/Mohamed-Elsherbiny/manim-course-kit.git@v2.0.0"
 ]
 """
 APP = PLAYER.replace(

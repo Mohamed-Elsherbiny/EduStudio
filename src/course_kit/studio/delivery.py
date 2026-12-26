@@ -38,7 +38,14 @@ def destination(repo):
 def snapshot(root, repo):
     digest = hashlib.sha256(destination(repo).encode())
     data = {}
-    for name in FILES:
+    from course_kit.hosting import MANIFEST, remote
+    from course_kit.registry import load_part
+
+    names = FILES
+    if (root / MANIFEST).is_file():
+        remote(root, load_part("part01", root).chapter("S01"), check=True)
+        names = tuple(name for name in FILES if not name.endswith(".mp4")) + (MANIFEST,)
+    for name in names:
         path = root / name
         if not path.is_file() or path.resolve() != root.resolve() / name or not path.stat().st_size:
             raise ValueError(f"Prepare cloud files and render the lesson first. Check {name}.")
@@ -87,7 +94,7 @@ def upload(root, repo, approval):
             path = folder / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(value)
-        git(folder, "add", "-f", "--", *FILES)
+        git(folder, "add", "-f", "--", *data)
         git(
             folder,
             "-c",
@@ -154,7 +161,14 @@ issuer = "{issuer}"
 subject = "REPLACE_WITH_INSTRUCTOR_SUBJECT"
 
 [classroom.courses.{cid}]
-save_progress = true''',
+save_progress = true
+save_drafts = true
+navigation_bar = true
+pass_percent = 70
+edition = "1"
+
+[classroom.courses.{cid}.weights]
+"part01/S01/reflection" = 100''',
         language="toml",
     )
     st.warning(
@@ -164,6 +178,10 @@ save_progress = true''',
 
 def deliver(root, url):
     st.subheader("4 · Publish and verify")
+    with st.expander("Host large public videos separately"):
+        st.caption("Use the AWS CLI on your computer. Video URLs are public. Keep restricted media private.")
+        st.code("course-kit media host --bucket YOUR_BUCKET --base https://your-cdn.example --apply")
+        st.caption("Run from the course folder. The verified manifest replaces the MP4 in the first upload.")
     st.markdown(
         "For a first Quick classroom, [create an empty GitHub repository](https://github.com/new). "
         "Check its visibility and sign in to Git locally. For updates use the [connected branch guide]"

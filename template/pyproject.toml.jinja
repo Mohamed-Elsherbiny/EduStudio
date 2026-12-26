@@ -8,7 +8,8 @@ dependencies = [
     "manim-course-kit{{ (course_kit_version_spec | default('')) if course_kit_source == 'pypi' else '' }}",
     "numpy>=1.26",
     "scipy>=1.12",
-    "streamlit>=1.40",
+    "streamlit[auth]>=1.45",
+    "psycopg[binary]>=3.2",
     "plotly>=5.20",
 ]
 

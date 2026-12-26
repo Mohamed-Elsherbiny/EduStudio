@@ -163,8 +163,9 @@ def sidebar() -> tuple[PartSpec, str]:
     if ss["nav_part"] not in parts:
         ss["nav_part"] = next(iter(parts))
     sb.selectbox(t("course_part"), list(parts), format_func=parts.get, key="nav_part")
-    state.init("course_role", "learner")
-    sb.radio(t("role_label"), ROLES, format_func=lambda r: t(f"role_{r}"), key="course_role", horizontal=True)
+    if _hooks.get().classroom_access is None:
+        state.init("course_role", "learner")
+        sb.radio(t("role_label"), ROLES, format_func=lambda r: t(f"role_{r}"), key="course_role", horizontal=True)
     teacher = state.teacher_mode()
     part = load_part(ss["nav_part"])
     extra = [PROJECT] if has_project(part) else []
@@ -302,6 +303,15 @@ def overview(part: PartSpec) -> None:
 
 
 def _video(ch: ChapterSpec) -> None:
+    from course_kit.hosting import remote
+
+    hosted = remote(load_course().root, ch)
+    if hosted:
+        subtitles = {t("caption_track"): str(ch.caption_path)} if ch.caption_path.exists() else None
+        if not interactive(ch, media_timing(ch) or {}, hosted):
+            st.video(hosted, subtitles=subtitles)
+        st.link_button("Open video separately", hosted)
+        return
     if ch.video_path.exists():
         subtitles = {t("caption_track"): str(ch.caption_path)} if ch.caption_path.exists() else None
         # A chapter-specific container forces a fresh <video> element, so caption tracks of
@@ -745,6 +755,19 @@ def run(render_lab: Callable[[str], None], *, hooks: AppHooks | None = None) -> 
 def _render_app(hooks: AppHooks) -> None:
     course = load_course()
     st.set_page_config(page_title=course.page_title, page_icon=course.page_icon, layout="wide")
+    access = hooks.classroom_access
+    if ss.get("_classroom_access") != access:
+        # Never reuse another account's widgets, draft answers or review filters.
+        keep = {
+            key: ss[key] for key in ("_email_session", "_catalog_viewer", "_catalog_course", "_expired") if key in ss
+        }
+        if "_classroom_access" not in ss and "_catalog_course" in ss:
+            keep.update({k: ss[k] for k in ss if k.startswith("nav_")})
+        ss.clear()
+        ss.update(keep)
+        ss["_classroom_access"] = access
+    if access is not None:
+        ss["course_role"] = "teacher" if access[2] == "instructor" else "learner"
     state.keep_widget_state()
     if hooks.progress:
         hooks.progress(course)

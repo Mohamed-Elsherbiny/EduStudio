@@ -335,7 +335,7 @@ def _exercise(course, ch: ChapterSpec, ex: dict) -> None:
     if ex.get("hints"):
         with st.expander(t("code_hints", n=len(ex["hints"])), icon=":material/tips_and_updates:"):
             st.markdown("\n".join(f"{i}. {h}" for i, h in enumerate(ex["hints"], start=1)))
-    if attempts or state.teacher_mode():
+    if state.teacher_mode() or (attempts and hooks.classroom_access is None):
         with st.expander(t("code_solution"), icon=":material/key:"):
             st.code(ex["solution"], language="python")
     else:

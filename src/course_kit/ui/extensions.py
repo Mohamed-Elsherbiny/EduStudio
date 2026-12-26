@@ -17,6 +17,8 @@ class AppHooks:
     after_chapter runs after the steps of an accessible chapter, before completion controls.
     """
 
+    # None preserves standalone preview. Connected roles come from the server on each run.
+    classroom_access: tuple[str, object, str] | None = None
     progress: Callable[[CourseSpec], None] | None = None
     account_page: Callable[[CourseSpec], bool] | None = None
     editor: Callable[..., dict | None] | None = None

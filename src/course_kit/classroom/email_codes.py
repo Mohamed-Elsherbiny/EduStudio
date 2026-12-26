@@ -19,6 +19,8 @@ class EmailCodes:
     project: str
     key: str = field(repr=False)
 
+    allow_signup: bool = False
+
     def __post_init__(self):
         if not re.fullmatch(r"[a-z0-9]{20}", self.project) or not re.fullmatch(r"sb_publishable_[\w-]+", self.key):
             raise ValueError("Check Supabase project reference and publishable key.")
@@ -90,7 +92,7 @@ class EmailCodes:
                 address = address.strip()
                 if not re.fullmatch(r"[^@\s]+@[^@\s]+", address):
                     raise LoginError
-                self.request("otp", {"email": address, "create_user": False})
+                self.request("otp", {"email": address, "create_user": self.allow_signup is True})
                 st.session_state["_pending_email"] = address
             st.rerun()
         except LoginError:

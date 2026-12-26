@@ -48,11 +48,11 @@ def player(url, rows, captions):
     return Path(__file__).with_name("prediction.html").read_text(encoding="utf-8").replace("__DATA__", payload)
 
 
-def interactive(ch, timing):
+def interactive(ch, timing, hosted=None):
     rows = evidence(ch, timing)
     if not any(r.get("prompt") and r["start"] is not None for r in rows):
         return False
-    url = _media_url(ch.video_path, f"prediction.{ch.part_id}.{ch.id}")
+    url = hosted or _media_url(ch.video_path, f"prediction.{ch.part_id}.{ch.id}")
     captions = ch.caption_path.read_text(encoding="utf-8") if ch.caption_path.is_file() else ""
     st.iframe(player(url, rows, captions), height="content")
     return True
