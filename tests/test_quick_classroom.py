@@ -66,6 +66,9 @@ def test_quick_classroom(monkeypatch):
             return app
 
         a = login("a")
+        next(b for b in a.button if b.label == "Grades").click().run()
+        a.button(key="assignment_part01/S01/reflection").click().run()
+        assert a.radio(key="nav_page_part01").value == "S01" and not a.exception
         a.text_area[-1].set_value("first answer").run()
         next(b for b in a.button if b.label == "Preview reflection").click().run()
         next(b for b in a.button if b.label == "Confirm submission").click().run()

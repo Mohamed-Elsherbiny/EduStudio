@@ -10,7 +10,7 @@ Open **Quick course** in Studio. Draft locally with Ollama or write the lesson y
 
 [Development roadmap](ROADMAP.md) · [Current checkpoint](docs/progress.md) · [Upgrade and release guide](docs/release.md)
 
-**Classroom edition 2.0.0** · [GitHub download](https://github.com/Mohamed-Elsherbiny/manim-course-kit/releases/tag/v2.0.0) · [Install, deploy and upgrade](docs/v2.md). Includes signed-in navigation, optional drafts, weighted results and completion records. See the release guide for the experimental importer, grading worker and external media workflow.
+**Classroom edition 2.0.1** · [GitHub download](https://github.com/Mohamed-Elsherbiny/manim-course-kit/releases/tag/v2.0.1) · [Install, deploy and upgrade](docs/v2.md). Includes signed-in navigation, optional drafts, weighted results and completion records. See the release guide for the experimental importer, grading worker and external media workflow.
 
 The shared engine behind narrated **Manim + Streamlit** courses. A course built with it consists of:
 
@@ -343,7 +343,7 @@ example course only; build the parts with Copilot Chat and the skills (`add-cour
 
 ## Installation
 
-For v2.0.0 follow the [GitHub installation steps](docs/v2.md). The following commands target the earlier PyPI channel.
+For v2.0.1 follow the [GitHub installation steps](docs/v2.md). The following commands target the earlier PyPI channel.
 
 course-kit is published on PyPI as **`manim-course-kit`** (the import name stays `course_kit`
 and the command stays `course-kit`); the source is at
@@ -371,7 +371,7 @@ GitHub.Copilot`), Git, and for videos a LaTeX distribution with `latex` and `dvi
 (MiKTeX or TeX Live). Each course has its own environment that depends on `manim-course-kit`
 from PyPI, from a checkout by path (editable), or from a Git URL (`course_kit_source` in the
 template: `pypi`, `path` or `git`). `course-kit new` uses the path of an editable checkout, and
-the GitHub tag for 1.0.0, 2.0.0 and RC wheels, and otherwise the PyPI release that is installed (`>=` its version).
+the GitHub tag for 1.0.0, 2.0.0, 2.0.1 and RC wheels, and otherwise the PyPI release that is installed (`>=` its version).
 
 Courses created before 0.2.0 name the dependency `course-kit`. Because uv checks that a path or Git
 source has the same name as its package, rename it to `manim-course-kit` in the course's
@@ -874,7 +874,7 @@ uv run python scripts/check_downstream.py ..\sysID_course --candidate D:\worktre
 
 ### Releasing
 
-Versions 1.0.0 and 2.0.0 are GitHub-only. Other releases are built and published by `.github/workflows/release.yml` with PyPI trusted publishing
+Versions 1.0.0, 2.0.0 and 2.0.1 are GitHub-only. Other releases are built and published by `.github/workflows/release.yml` with PyPI trusted publishing
 (no API tokens). Bump `version` in `pyproject.toml`, add a `CHANGELOG.md` entry, then:
 
 ```bash

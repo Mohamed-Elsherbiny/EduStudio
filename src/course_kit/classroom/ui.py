@@ -3,7 +3,7 @@
 import hashlib
 import json
 from collections import Counter
-from datetime import datetime
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import streamlit as st
@@ -16,6 +16,56 @@ from .review import instructor_page
 from .service import Classroom, Identity, identity
 
 
+def _activities(course):
+    from course_kit.registry import load_part
+
+    catalog = {}
+    for part in course.parts:
+        for ch in load_part(part, course.root).chapters:
+            base = f"{part}/{ch.id}"
+            catalog[base + "/reflection"] = (part, ch.id, ch.title + " · Reflection")
+            for ex in ch.exercises:
+                catalog[base + "/code/" + ex["id"]] = (part, ch.id, ch.title + " · " + ex["title"])
+    return catalog
+
+
+def _open_task(course_id, part, chapter):
+    st.session_state["nav_part"] = part
+    st.session_state[f"nav_page_{part}"] = chapter
+    st.session_state[f"grades_{course_id}"] = False
+    st.session_state[f"mine_{course_id}"] = False
+
+
+def _schedule(course, room, rows):
+    activities = _activities(course)
+    last = datetime.max.replace(tzinfo=UTC)
+    rows.sort(key=lambda row: room.deadlines.get(row["Activity"], last))
+    upcoming = []
+    for row in rows:
+        item = row["Activity"]
+        due = room.deadlines.get(item)
+        row["Due"] = due.isoformat(timespec="minutes") if due else "Open"
+        if item in activities:
+            part, cid, title = activities[item]
+            row["Activity"] = title
+            if row["Status"] == "Missing":
+                if due and due < datetime.now(UTC):
+                    row["Status"] = "Overdue"
+                else:
+                    upcoming.append((part, cid, title, item))
+    if upcoming:
+        st.subheader("To do")
+        for part, cid, title, item in upcoming:
+            st.button(
+                title,
+                key=f"assignment_{item}",
+                on_click=_open_task,
+                args=(course.course_id, part, cid),
+                icon=":material/arrow_forward:",
+            )
+    st.table(rows)
+
+
 def account_page(room: Classroom, course, *, provider=None, viewer=None, settings=None) -> bool:
     if room.course != course.course_id:
         raise ValueError("Classroom configuration belongs to a different course.")
@@ -25,7 +75,7 @@ def account_page(room: Classroom, course, *, provider=None, viewer=None, setting
         if provider:
             provider.login()
         else:
-            st.sidebar.button("Sign in", on_click=st.login)
+            st.button("Sign in", on_click=st.login, type="primary")
     else:
         settings = settings or {}
         weights, threshold = grade_policy(settings)
@@ -51,10 +101,7 @@ def account_page(room: Classroom, course, *, provider=None, viewer=None, setting
         if weights and st.sidebar.checkbox("Grades and completion", key=f"grades_{course.course_id}"):
             st.title("Grades and completion")
             rows, total = results(viewer, room.mine(viewer), room.feedback(viewer), weights)
-            for row in rows:
-                due = room.deadlines.get(row["Activity"])
-                row["Due"] = due.isoformat(timespec="minutes") if due else "Open"
-            st.table(rows)
+            _schedule(course, room, rows)
             st.caption(f"Your latest attempt counts. Complete every graded activity and earn {threshold:g}% overall.")
             if total is None:
                 st.info("Your final grade will appear once every activity has a numeric grade.")
@@ -70,14 +117,18 @@ def account_page(room: Classroom, course, *, provider=None, viewer=None, setting
             rows = room.mine(viewer)
             history = room.feedback(viewer)
             attempts = Counter(row[1] for row in rows)
+            activities = _activities(course) if hasattr(course, "parts") else {}
             if not rows:
                 st.info("No submissions yet.")
             for work, item, version, answer, created in rows:
-                st.subheader(f"{item} · Attempt {attempts[item]}")
+                name = activities[item][2] if item in activities else item
+                st.subheader(f"{name} · Attempt {attempts[item]}")
                 attempts[item] -= 1
                 st.caption(f"{created} · Version {version[:10]}")
                 st.code(answer, language=None)
-                for grade, comment, date in history.get((viewer, work), []):
+                if not history.get((viewer, work)):
+                    st.caption("Submitted · Awaiting instructor feedback")
+                for grade, comment, date in reversed(history.get((viewer, work), [])):
                     st.text(f"{date} · {grade}\n{comment}")
             return True
     return False

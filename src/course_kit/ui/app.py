@@ -57,7 +57,9 @@ def _read_timing(path: str, mtime: float) -> dict:
 
 def media_timing(ch: ChapterSpec) -> dict | None:
     """Measured timing of the packaged video (duration, narration sources), if it exists."""
-    if not (ch.video_path.exists() and ch.timing_path.exists()):
+    from course_kit.hosting import remote
+
+    if not ch.timing_path.exists() or (not ch.video_path.exists() and not remote(load_course().root, ch)):
         return None
     try:
         return _read_timing(str(ch.timing_path), ch.timing_path.stat().st_mtime)
@@ -71,9 +73,11 @@ def video_seconds(ch: ChapterSpec) -> float:
 
 
 def _reset_all() -> None:
+    # A practice reset must not sign the learner out, switch courses or flush shared caches.
+    keep = {"_email_session", "_catalog_viewer", "_catalog_course", "_classroom_access"}
     for key in list(ss.keys()):
-        del ss[key]
-    st.cache_data.clear()
+        if key not in keep:
+            del ss[key]
 
 
 def _reset_chapter(ch: ChapterSpec) -> None:
@@ -353,7 +357,9 @@ def _slides(ch: ChapterSpec) -> None:
         with st.expander(t("transcript"), icon=":material/notes:"):
             st.markdown("\n\n".join(cue.text for cue in ch.narration))
         return
-    render_slides(ch, timing)
+    from course_kit.hosting import remote
+
+    render_slides(ch, timing, hosted=remote(load_course().root, ch))
     st.caption(t("slides_caption"))
 
 

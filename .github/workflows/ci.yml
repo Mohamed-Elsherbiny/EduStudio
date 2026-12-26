@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "release/v2.0.0"]
+    branches: [main, "release/v2.0.1"]
   pull_request:
 
 permissions:
@@ -61,21 +61,21 @@ jobs:
           image=$(docker build -q scripts/grader)
           KIT_GRADER_IMAGE="$image" .wheel-test/bin/python -m pytest tests/test_platform.py
       - name: Collect tested release files
-        if: github.event_name == 'push' && github.ref == 'refs/heads/release/v2.0.0'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/release/v2.0.1'
         run: |
-          test "$(uv version --short)" = "2.0.0"
+          test "$(uv version --short)" = "2.0.1"
           cd dist
-          sha256sum manim_course_kit-2.0.0-py3-none-any.whl manim_course_kit-2.0.0.tar.gz > SHA256SUMS
+          sha256sum manim_course_kit-2.0.1-py3-none-any.whl manim_course_kit-2.0.1.tar.gz > SHA256SUMS
           cp ../docs/v2.md .
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'push' && github.ref == 'refs/heads/release/v2.0.0'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/release/v2.0.1'
         with:
           name: release-files
           path: dist/
           if-no-files-found: error
 
   publish-stable:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/release/v2.0.0' && github.repository == 'Mohamed-Elsherbiny/manim-course-kit'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release/v2.0.1' && github.repository == 'Mohamed-Elsherbiny/manim-course-kit'
     needs: [test, build, teaching-review, upgrade-render, moodle-import, email-staging]
     runs-on: ubuntu-latest
     permissions:
@@ -90,11 +90,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           sha256sum --check SHA256SUMS
-          test "$(gh api "repos/$GH_REPO/git/ref/heads/release/v2.0.0" --jq .object.sha)" = "$GITHUB_SHA"
-          gh release create v2.0.0 --target "$GITHUB_SHA" \
-            --title "Manim Course Kit 2.0.0" --notes-file v2.md \
-            manim_course_kit-2.0.0-py3-none-any.whl manim_course_kit-2.0.0.tar.gz SHA256SUMS
-          gh release view v2.0.0 --json url,isPrerelease,assets,targetCommitish
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/release/v2.0.1" --jq .object.sha)" = "$GITHUB_SHA"
+          gh release create v2.0.1 --target "$GITHUB_SHA" \
+            --title "Manim Course Kit 2.0.1" --notes-file v2.md \
+            manim_course_kit-2.0.1-py3-none-any.whl manim_course_kit-2.0.1.tar.gz SHA256SUMS
+          gh release view v2.0.1 --json url,isPrerelease,assets,targetCommitish
 
   teaching-review:
     runs-on: ubuntu-latest
@@ -123,6 +123,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends libcairo2-dev libpango1.0-dev pkg-config ffmpeg \
             texlive-latex-extra texlive-fonts-recommended texlive-science dvisvgm
       - run: uv run --locked --extra render python scripts/check_upgrade.py --render
+      - run: uv run --locked --extra render python scripts/check_quick_deployment.py
 
   moodle-import:
     runs-on: ubuntu-24.04

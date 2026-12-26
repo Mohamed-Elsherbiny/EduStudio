@@ -106,6 +106,7 @@ def axes_box(
     x_label: str = "t [s]",
     y_label: str = "",
     label_size: float = 22,
+    tick_size: float = 20,
 ) -> VGroup:
     ax = Axes(
         x_range=x_range,
@@ -113,7 +114,7 @@ def axes_box(
         x_length=width,
         y_length=height,
         tips=False,
-        axis_config={"color": MUTED, "stroke_width": 2, "include_numbers": True, "font_size": 20},
+        axis_config={"color": MUTED, "stroke_width": 2, "include_numbers": True, "font_size": tick_size},
     )
     xl = prose(x_label, label_size, MUTED).next_to(ax.x_axis, DOWN, buff=0.3).align_to(ax, RIGHT)
     yl = prose(y_label, label_size, MUTED).next_to(ax, UP, buff=0.1).align_to(ax, LEFT)

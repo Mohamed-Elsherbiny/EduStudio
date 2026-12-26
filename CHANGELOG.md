@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.1 · Streamlit deployment
+
+- Download a ready-to-extract Quick lesson app in Studio or combine several courses with `course-kit deploy package`.
+- Restrict guest catalog navigation to learner activities. Keep sign-in and assignment shortcuts in the main view.
+- Retain timing and instructor slides for external videos. Keep the current identity and course when resetting practice.
+- [Setup and migration](docs/v2.md).
+
 ## 2.0.0 · Classroom edition
 
 - Route connected courses by verified account. Add draft recovery, main-page navigation, grading rules, weighted CSV and printable completion records.
