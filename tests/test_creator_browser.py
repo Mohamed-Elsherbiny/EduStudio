@@ -115,7 +115,9 @@ def test_integrated_studio(tmp_path):
             with page.expect_download() as download:
                 page.click("#exerciseDownload")
             offline = browser.new_page()
-            offline.goto(download.value.path().as_uri())
+            saved = tmp_path / "exercise.html"
+            download.value.save_as(saved)
+            offline.goto(saved.as_uri())
             offline.click("summary")
             assert "10 m <script>" in offline.inner_text("details")
             assert offline.locator("script").count() == 0
