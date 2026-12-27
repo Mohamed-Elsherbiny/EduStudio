@@ -11,6 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from course_kit import lesson_builder, quick_course
+from course_kit.studio.course_tools import CourseTools
 
 ASSETS = {
     "/": ("creator.html", "text/html"),
@@ -34,6 +35,7 @@ def describe(root):
 
 class Workspace:
     def __init__(self, courses, edit, parent):
+        self.tools = CourseTools(courses) if edit else None
         self.info = dict(courses=[describe(c) for c in courses], edit=edit, voices=list(quick_course.VOICES))
         self.parent = parent
         self.token = secrets.token_urlsafe()
@@ -42,6 +44,8 @@ class Workspace:
         self.lock = threading.Lock()
 
     def action(self, path, data):
+        if path == "/tools" and self.tools:
+            return self.tools.open()
         if path == "/models":
             return dict(
                 models=[m for m in lesson_builder.local_models() if not m.lower().endswith((":cloud", "-cloud"))]
@@ -103,9 +107,12 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(size))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        tools = self.server.workspace.tools
+        frames = tools.origin if tools else "'none'"
         self.send_header(
             "Content-Security-Policy",
-            "default-src 'self'; media-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+            f"frame-src {frames}; default-src 'self'; media-src 'self' data:; frame-ancestors 'none'; "
+            "base-uri 'none'; form-action 'none'",
         )
         self.end_headers()
 
@@ -177,4 +184,7 @@ def serve(courses, edit, port, no_browser):
             server.serve_forever()
         except KeyboardInterrupt:
             pass
+        finally:
+            if server.workspace.tools:
+                server.workspace.tools.close()
     return 0

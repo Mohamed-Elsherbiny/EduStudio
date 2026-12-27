@@ -87,3 +87,47 @@ def test_creator_walkthrough(width):
         assert page.is_hidden("#reader")
         assert not errors
         browser.close()
+
+
+def test_integrated_studio(tmp_path):
+    import threading
+    from http.server import ThreadingHTTPServer
+
+    from course_kit.studio.web import Handler, Workspace
+
+    playwright = pytest.importorskip("playwright.sync_api")
+    with playwright.sync_playwright() as pw, ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        channel = os.environ.get("KIT_BROWSER_CHANNEL")
+        if not channel and not Path(pw.chromium.executable_path).exists():
+            pytest.skip("Install Chromium with playwright install chromium")
+        server.workspace = Workspace([], True, tmp_path)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            browser = pw.chromium.launch(channel=channel or "chromium")
+            page = browser.new_page()
+            page.goto(f"http://127.0.0.1:{server.server_port}/")
+            page.click("#example")
+            page.click("#exerciseSpace")
+            page.fill("#exerciseTitle", "Distance")
+            page.fill("#promptText", "How far in five seconds at 2 m/s?")
+            page.fill("#solution", "10 m <script>bad()</script>")
+            with page.expect_download() as download:
+                page.click("#exerciseDownload")
+            offline = browser.new_page()
+            saved = tmp_path / "exercise.html"
+            download.value.save_as(saved)
+            offline.goto(saved.as_uri())
+            offline.click("summary")
+            assert "10 m <script>" in offline.inner_text("details")
+            assert offline.locator("script").count() == 0
+            page.click("#courseSpace")
+            frame = page.frame_locator("#courseFrame")
+            frame.get_by_text("Open a course folder", exact=True).first.wait_for(timeout=45000)
+            page.click("#lessonSpace")
+            assert page.input_value("#title") == "How far does a robot travel?"
+            browser.close()
+        finally:
+            server.shutdown()
+            server.workspace.tools.close()
+            thread.join()
