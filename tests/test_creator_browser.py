@@ -86,6 +86,7 @@ def test_creator_walkthrough(width):
         page.keyboard.press("Escape")
         assert page.is_hidden("#reader")
         page.click("#sendLesson")
+        assert page.is_disabled("#guideReview")
         page.fill("#bookTitle", "Motion")
         fit()
         page.once("dialog", lambda dialog: dialog.accept())
@@ -97,6 +98,38 @@ def test_creator_walkthrough(width):
         assert page.inner_text("#bookCount") == "1 lesson"
         assert "Renamed lesson" in page.inner_text("#bookPreview")
         assert "Unsaved" in page.inner_text("#bookState")
+        page.click("#guideReview")
+        page.click("#guidePages #contents a")
+        assert "Renamed lesson" in page.inner_text("#guidePages article")
+        assert page.is_hidden("#guidePages details strong")
+        page.click("#guidePages summary")
+        assert page.inner_text("#guidePages details strong") == "12 m"
+        page.click("#guidePages article a")
+        assert page.url.endswith("/")
+        fit()
+        with page.expect_download() as guide:
+            page.click("#guideDownload")
+        assert "Renamed lesson" in guide.value.path().read_text(encoding="utf-8")
+        page.click("#closeGuide")
+        page.click("#guideReview")
+        assert page.is_hidden("#guidePages details strong")
+        page.keyboard.press("Escape")
+        assert page.is_hidden("#guideDialog")
+        page.click("#bookBack")
+        page.fill("#title", "Second lesson")
+        page.click("#source summary")
+        page.fill("#notes", "Private planning notes")
+        page.click("#sendLesson")
+        page.click("#guideReview")
+        page.click('#guidePages a[href="#lesson-2"]')
+        assert page.locator("#lesson-2:focus").count() == 1
+        assert "Private planning notes" not in page.inner_text("#guidePages")
+        with page.expect_download() as complete:
+            page.click("#guideDownload")
+        html = complete.value.path().read_text(encoding="utf-8")
+        assert html.index("Renamed lesson") < html.index("Second lesson")
+        assert "Private planning notes" not in html
+        page.click("#closeGuide")
         page.once("dialog", lambda dialog: dialog.accept())
         page.click("#newLesson")
         assert page.input_value("#title") == ""
@@ -104,7 +137,7 @@ def test_creator_walkthrough(width):
         page.click("#sendLesson")
         assert page.is_visible("#error")
         page.click("#courseSpace")
-        assert page.inner_text("#bookCount") == "1 lesson"
+        assert page.inner_text("#bookCount") == "2 lessons"
         assert not errors
         browser.close()
 

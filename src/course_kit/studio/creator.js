@@ -669,7 +669,15 @@ function refreshTitle() {
   const title = $("bookTitle").value.trim();
   $("bookState").textContent = bookDirty ? "Unsaved course changes" : "Continue later";
   $("bookHeading").textContent = title || "Student preview";
-  $("bookExport").disabled = !title || !book.length;
+  $("guideHint").textContent = !title
+    ? "Enter a course title to continue."
+    : !book.length
+      ? "Add or import a lesson to unlock preview and download."
+      : editingLesson
+        ? "The guide uses the previous version of “" + editingLesson.title +
+          "”. Choose Update lesson in course to include your edits."
+        : "Review the lesson order and check each answer before sharing.";
+  $("guideReview").disabled = $("bookExport").disabled = !title || !book.length;
   $("bookSave").disabled = !title || !book.length;
 }
 $("bookTitle").oninput = () => {
@@ -764,7 +772,7 @@ $("bookSave").onclick = () => {
   refreshTitle();
   $("bookMessage").textContent = "Open course restores this JSON copy. Share the HTML file with students.";
 };
-$("bookExport").onclick = () => {
+function studentGuide() {
   const title = $("bookTitle").value.trim();
   const doc = document.implementation.createHTMLDocument(title);
   doc.documentElement.lang = "en";
@@ -791,5 +799,29 @@ $("bookExport").onclick = () => {
     block.append(back);
     doc.body.append(block);
   });
+  return doc;
+}
+
+$("guideReview").onclick = () => {
+  const pages = $("guidePages");
+  const doc = studentGuide();
+  pages.replaceChildren(...doc.body.children);
+  $("guideDialog").showModal();
+  pages.scrollTop = 0;
+};
+$("closeGuide").onclick = () => $("guideDialog").close();
+$("guideDialog").onclose = () => $("guidePages").replaceChildren();
+// Keep contents navigation inside the preview without changing Studio's URL.
+$("guidePages").onclick = (event) => {
+  const link = event.target.closest("a");
+  if (!link) return;
+  event.preventDefault();
+  const target = $("guidePages").querySelector(link.getAttribute("href"));
+  target.tabIndex = -1;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "start" });
+};
+$("guideDownload").onclick = $("bookExport").onclick = () => {
+  const doc = studentGuide();
   downloadBook("student-guide.html", new Blob(["<!doctype html>", doc.documentElement.outerHTML], { type: "text/html" }));
 };

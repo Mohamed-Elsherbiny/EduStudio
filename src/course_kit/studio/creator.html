@@ -58,6 +58,8 @@
             <small>3 · REVIEW &amp; SHARE</small>
             <h2 id="bookHeading">Student preview</h2>
             <div id="bookPreview"></div>
+            <p id="guideHint" role="status"></p>
+            <button id="guideReview" disabled>Preview full guide</button>
             <p>Students get the text and answers. Private notes, video and audio stay out of this file.</p>
             <button id="bookExport" class="primary" disabled>Download student guide (.html)</button>
             <hr />
@@ -244,6 +246,16 @@
       </div>
       <p id="message" role="status"></p>
     </main>
+    <dialog id="guideDialog" aria-labelledby="guideLabel">
+      <div class="row">
+        <small id="guideLabel">STUDENT GUIDE PREVIEW</small>
+        <button id="closeGuide" autofocus>Back to course</button>
+      </div>
+      <div id="guidePages" tabindex="0" role="region" aria-label="Student guide"></div>
+      <footer>
+        <button id="guideDownload" class="primary">Download student guide (.html)</button>
+      </footer>
+    </dialog>
     <dialog id="reader" aria-labelledby="readerTitle">
       <div class="row">
         <small>LESSON WALKTHROUGH</small>

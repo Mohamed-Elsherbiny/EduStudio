@@ -378,3 +378,43 @@ main:has(#advancedCourse[open]) {
 }
 .guideAction > div { flex: 1 1 260px; min-width: 0; }
 #bookState { color: #493db0; }
+
+#guideHint {
+  margin: 16px 0 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f2f1ff;
+  color: #393080;
+}
+#guideReview { width: 100%; margin-bottom: 6px; }
+#guideDialog {
+  width: min(800px, 94vw);
+  padding: clamp(12px, 3vw, 24px);
+}
+#guideDialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: 92dvh;
+  gap: 14px;
+}
+#guideDialog footer { margin: 0; justify-content: flex-end; }
+#guidePages {
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: 0 12px;
+  border-block: 1px solid #dfe4ec;
+  font: 18px/1.65 system-ui;
+}
+#guidePages article {
+  border: 0;
+  border-top: 1px solid #ccd3de;
+  border-radius: 0;
+  padding: 0;
+  margin: 2rem 0;
+}
+#guidePages h1 { font-size: 1.8em; }
+#guidePages h3 { font-size: 1.45rem; }
+#guidePages p { white-space: pre-wrap; color: inherit; }
+#guidePages a, #guidePages summary { color: #493db0; }
+#guidePages details { background: #f4f6fa; padding: 1rem; margin-bottom: 1rem; }
