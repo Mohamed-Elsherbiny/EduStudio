@@ -331,7 +331,7 @@ cohort = "Lab A"''',
         )
     else:
         st.warning(
-            "Standard Quick classrooms allow signed-in learners. Restrict access at the provider before inviting students."
+            "Quick classrooms allow signed-in learners. Restrict provider access before inviting students."
         )
 
 
