@@ -122,10 +122,42 @@ def test_integrated_studio(tmp_path):
             assert "10 m <script>" in offline.inner_text("details")
             assert offline.locator("script").count() == 0
             page.click("#courseSpace")
+            assert not page.get_attribute("#courseFrame", "src")
+            page.fill("#bookTitle", "Motion <script>bad()</script>")
+            page.click("#bookAdd")
+            page.click("#bookBack")
+            page.click("#source summary")
+            page.fill("#notes", "Private planning notes")
+            page.fill("#title", "Second lesson")
+            page.click("#courseSpace")
+            page.click("#bookAdd")
+            page.get_by_text("Move up", exact=True).last.click()
+            assert "Second lesson" in page.inner_text("#bookPreview")
+            with page.expect_download() as course:
+                page.click("#bookSave")
+            draft = tmp_path / "guide.json"
+            course.value.save_as(draft)
+            assert "Private planning notes" not in draft.read_text(encoding="utf-8")
+            page.fill("#bookTitle", "Temporary")
+            page.once("dialog", lambda dialog: dialog.accept())
+            page.set_input_files("#bookFile", draft)
+            page.get_by_text("Course opened.", exact=True).wait_for()
+            with page.expect_download() as guide:
+                page.click("#bookExport")
+            student = tmp_path / "student.html"
+            guide.value.save_as(student)
+            offline.goto(student.as_uri())
+            assert offline.locator("script").count() == 0
+            assert "Private planning notes" not in offline.content()
+            assert "Second lesson" in offline.inner_text("#lesson-1")
+            offline.click("#lesson-2 summary")
+            assert "12 m" in offline.inner_text("#lesson-2 details")
+            page.click("#advancedCourse summary")
+            page.click("#retryTools")
             frame = page.frame_locator("#courseFrame")
             frame.get_by_text("Open a course folder", exact=True).first.wait_for(timeout=45000)
             page.click("#lessonSpace")
-            assert page.input_value("#title") == "How far does a robot travel?"
+            assert page.input_value("#title") == "Second lesson"
             browser.close()
         finally:
             server.shutdown()
