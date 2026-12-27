@@ -28,8 +28,9 @@ factory, approval cards and job worker; it is not a second course generator.
    preview migrations and confirm the exact isolated database target before applying.
    Use the rollback-only storage check. Never include a database URI in the package.
 5. For classroom access, choose Enrolled (default) or Signed in; set reviewer and
-   student identities in the private settings. Configure grading weights for the actual
-   required work IDs and use [classroom configuration](classroom.md) for certificates.
+   student identities in the private settings. Expand **Configure grades and completion records** to select actual submit-enabled
+   work, adjust weights, set the passing grade and edition, and copy the private policy.
+   See [classroom configuration](classroom.md) for additional options.
    External graders still need their own trusted worker and private grading plan.
 6. Preview the managed cloud profile from the course's `uv.lock`. If it refers to a local
    editable dependency, change it to a released package or accessible Git revision,

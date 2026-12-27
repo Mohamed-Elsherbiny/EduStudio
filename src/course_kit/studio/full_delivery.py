@@ -57,15 +57,37 @@ def chapters(root):
         raise ValueError("Duplicate chapter IDs within a part.")
     if (root / "docs/course_outline.json").exists():
         outline = _json(root, "docs/course_outline.json")
-        planned = [
-            (_identity(part["id"]), _identity(ch["id"]))
-            for part in outline["parts"]
-            for ch in part["chapters"]
-        ]
+        planned = [(_identity(part["id"]), _identity(ch["id"])) for part in outline["parts"] for ch in part["chapters"]]
         if planned != built:
             raise ValueError("The course outline is incomplete or changed. Build the remaining chapters first.")
     return built
 
+
+def assessment_items(root):
+    """Only real, submit-enabled activities; practice quizzes are not graded submissions."""
+    root = Path(root).resolve()
+    reflections = {}
+    if (root / "content/submissions.json").exists():
+        reflections = _json(root, "content/submissions.json")["chapters"]
+    items = {}
+    for part in _json(root, "content/course.json")["parts"]:
+        for ch in _json(root, f"content/{_identity(part)}/lesson.json")["chapters"]:
+            chapter = _identity(ch["id"])
+            base = f"{part}/{chapter}"
+            title = ch.get("title", chapter)
+            if reflections.get(chapter, {}).get("prompt"):
+                items[base + "/reflection"] = title + " · Reflection"
+            for ex in ch.get("exercises", []):
+                items[base + "/code/" + _identity(ex["id"])] = title + " · " + ex.get("title", ex["id"])
+    return items
+
+
+def equal_weights(items):
+    """Distribute 10000 basis points without a rounding remainder."""
+    if not items or len(items) > 10000 or len(set(items)) != len(items):
+        raise ValueError("Select distinct assessed activities.")
+    weight, remainder = divmod(10000, len(items))
+    return {item: (weight + (index < remainder)) / 100 for index, item in enumerate(items)}
 
 def renderer(root):
     """Recognize the generated template; never import or rewrite arbitrary custom apps."""
@@ -91,9 +113,11 @@ def renderer(root):
         "run(render_lab)",
         "run(render_lab, hooks=classroom_hooks(load_course()))",
     )
-    if len(modules) != 1 or not body or ast.dump(body[-1]) not in {
-        ast.dump(ast.parse(call).body[0]) for call in accepted
-    }:
+    if (
+        len(modules) != 1
+        or not body
+        or ast.dump(body[-1]) not in {ast.dump(ast.parse(call).body[0]) for call in accepted}
+    ):
         raise ValueError("Use the standard generated course entry point or advanced deployment guide.")
     _regular(root, "src/" + modules[0].replace(".", "/") + ".py")
     return modules[0]

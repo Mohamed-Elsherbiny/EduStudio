@@ -223,7 +223,10 @@ def upload_reviewed(repo, data, *, require_private=False):
         try:
             result = subprocess.run(
                 ["gh", "repo", "view", repo, "--json", "visibility,nameWithOwner"],
-                capture_output=True, check=True, text=True, timeout=30,
+                capture_output=True,
+                check=True,
+                text=True,
+                timeout=30,
             )
             identity = json.loads(result.stdout)
         except (OSError, ValueError, subprocess.SubprocessError):
@@ -314,9 +317,9 @@ edition = "1"'''
         + (
             ""
             if full
-            else f'''\n
+            else f"""\n
 [classroom.courses.{cid}.weights]
-"part01/S01/reflection" = 100'''
+"part01/S01/reflection" = 100"""
         ),
         language="toml",
     )
@@ -329,9 +332,61 @@ subject = "REPLACE_WITH_LEARNER_SUBJECT"
 cohort = "Lab A"''',
             language="toml",
         )
+        grading_panel(root, cid)
     else:
-        st.warning(
-            "Quick classrooms allow signed-in learners. Restrict provider access before inviting students."
+        st.warning("Quick classrooms allow signed-in learners. Restrict provider access before inviting students.")
+
+
+def grading_panel(root, cid):
+    """Generate an explicit private grading policy; never treat practice quizzes as assessment."""
+    from course_kit.classroom.results import policy
+    from course_kit.studio.full_delivery import assessment_items, equal_weights
+
+    with st.expander("Configure grades and completion records"):
+        try:
+            items = assessment_items(root)
+        except (ValueError, KeyError, OSError, TypeError):
+            st.info("Finish building the course before choosing graded activities.")
+            return
+        if not items:
+            st.info("Add written submissions or coding exercises to enable grading and completion records.")
+            return
+        selected = st.multiselect(
+            "Required graded activities", list(items), format_func=items.get, key=f"assess_{root}"
+        )
+        if not selected:
+            st.caption("No graded activities selected. Learners can still practice and receive feedback.")
+            return
+        identity = hashlib.sha256(json.dumps([str(root), selected]).encode()).hexdigest()
+        weights = {}
+        for item, initial in equal_weights(selected).items():
+            weights[item] = st.number_input(
+                items[item] + " · weight (%)",
+                min_value=0.01,
+                max_value=100.0,
+                value=initial,
+                step=0.01,
+                key=f"weight_{identity}_{item}",
+            )
+        threshold = st.slider("Passing grade (%)", 0, 100, 70, key=f"pass_{root}")
+        edition = st.text_input("Certificate edition", "1", key=f"edition_{root}").strip()
+        try:
+            policy({"weights": weights, "pass_percent": threshold})
+            if not edition:
+                raise ValueError("Enter a nonempty certificate edition.")
+        except ValueError as exc:
+            st.warning(str(exc))
+            return
+        st.caption("Replace pass_percent and edition in the course settings above. Append this weights table once.")
+        st.code(f"pass_percent = {threshold}\nedition = {json.dumps(edition)}", language="toml")
+        st.code(
+            f"[classroom.courses.{cid}.weights]\n"
+            + "\n".join(f"{json.dumps(item)} = {weight:.2f}" for item, weight in weights.items()),
+            language="toml",
+        )
+        st.caption(
+            "A learner receives a printable completion record only after all required items have numeric grades "
+            "and the passing threshold is met. This is not a public certificate verification registry."
         )
 
 
