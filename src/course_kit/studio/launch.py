@@ -76,5 +76,7 @@ def add_parsers(sub) -> None:
     p.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"default {DEFAULT_PORT} (course apps use 8501)")
     p.add_argument("--edit", action="store_true", help="allow creating new projects")
     p.add_argument("--no-browser", action="store_true", help="do not open a browser window")
-    p.add_argument("--legacy", action="store_true", help="open advanced Streamlit tools")
+    p.add_argument(
+        "--full", "--legacy", dest="legacy", action="store_true", help="open full course creation and deployment Studio"
+    )
     p.set_defaults(func=cmd_studio)

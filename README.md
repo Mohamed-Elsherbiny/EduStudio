@@ -10,6 +10,8 @@
 
 [Development roadmap](ROADMAP.md) · [Current checkpoint](docs/progress.md) · [Upgrade and release guide](docs/release.md)
 
+**Full Course Studio (development)** · [Build and deploy a complete multi-chapter course](docs/full-course-studio.md). Use the dedicated Windows/macOS launcher for the guided factory and classroom workflow.
+
 **Classroom edition 2.0.1** · [GitHub download](https://github.com/Mohamed-Elsherbiny/manim-course-kit/releases/tag/v2.0.1) · [Install, deploy and upgrade](docs/v2.md). Includes signed-in navigation, optional drafts, weighted results and completion records. See the release guide for the experimental importer, grading worker and external media workflow.
 
 The shared engine behind narrated **Manim + Streamlit** courses. A course built with it consists of:
@@ -895,3 +897,4 @@ The tag must match the version in `pyproject.toml`; the workflow checks it.
 
 What courses may rely on is listed in `docs/COMPATIBILITY_CONTRACT.md`; the architecture snapshot,
 roadmap and progress of the Course Studio work are in `docs/`.
+

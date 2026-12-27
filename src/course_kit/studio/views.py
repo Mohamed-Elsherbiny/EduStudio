@@ -710,6 +710,25 @@ def _assistant_result(root: str):
 def panel_build(root: str, chapter_id: str, part_id: str) -> None:
     from course_kit.orchestration import PlanError, plan_tools
 
+    if (Path(root) / "docs/course_outline.json").is_file():
+        with st.container(border=True):
+            st.subheader("Complete the course outline")
+            st.caption(
+                "Build every remaining chapter and part using the saved factory settings. "
+                "Review agent and rendering costs before approving. Interrupted builds can resume."
+            )
+            if st.button("Prepare full course build", key="complete_course_" + _slug(root), disabled=not editing(root)):
+                try:
+                    ss["full_build_plan"] = plan_tools(root, [("factory_build", {"quality": "draft"})],
+                                                      title="Generate every remaining course chapter")  # fmt: skip
+                except PlanError as exc:
+                    ss["studio_message"] = ("error", str(exc))
+                st.rerun()
+            pending = ss.get("full_build_plan")
+            if pending is not None and str(pending.root) == root:
+                if _approval_card(root, pending, "full_build_plan"):
+                    _submit(root, pending, "full_build_plan")
+    st.subheader("Build lesson media")
     scope = st.radio("Scope", ["chapter", "part", "course"], horizontal=True, key="b_scope")
     quality = st.selectbox("Quality", ["recorded", "draft", "final"], key="b_quality")
     unverified = st.checkbox("Also re-render videos of unknown freshness", key="b_unverified")

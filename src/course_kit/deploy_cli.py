@@ -66,7 +66,7 @@ def _write(path: Path, content: str) -> None:
         temp.unlink(missing_ok=True)
 
 
-def profile(root: Path, action: str) -> list[str]:
+def profile(root: Path, action: str, *, allow_text=False) -> list[str]:
     cloud = root / "cloud"
     if not (root / "streamlit_app.py").is_file():
         return ["Missing streamlit_app.py at the course root."]
@@ -103,6 +103,12 @@ def profile(root: Path, action: str) -> list[str]:
             from .hosting import remote
 
             video = () if remote(root, chapter, check=True) else (chapter.video_path,)
+            if (
+                allow_text
+                and video
+                and not any(p.exists() for p in (*video, chapter.caption_path, chapter.timing_path))
+            ):
+                continue
             for path in (*video, chapter.caption_path, chapter.timing_path):
                 if not path.is_file() or not path.stat().st_size:
                     problems.append(f"Missing or empty {path.relative_to(root)}. Render {part}/{chapter.id}.")
