@@ -165,6 +165,18 @@ def panel(root: Path, editing: bool):
     finally:
         if url:
             deliver(root, url)
+        elif mode == "Guest course":
+            from course_kit.studio.delivery import destination, verification_panel
+
+            with st.expander("Verify your guest deployment"):
+                guest_url = st.text_input("Deployed app URL", key="guest_url_" + str(root)).strip()
+                guest_repo = st.text_input("GitHub repository", key="guest_repo_" + str(root)).strip()
+                if guest_url and guest_repo:
+                    try:
+                        destination(guest_repo)
+                        verification_panel(root, deploy.app_url(guest_url), guest_repo, access="guest")
+                    except (ValueError, argparse.ArgumentTypeError):
+                        st.warning("Enter a Streamlit Community Cloud URL and an owner/repository name.")
 
 
 def database_panel(root, url):
@@ -180,7 +192,17 @@ def database_panel(root, url):
                 st.warning("Could not initialize Git.")
             else:
                 st.rerun()
-    if not st.checkbox("Check database connection and pending changes", key="db" + str(root) + url):
+    target = st.text_input(
+        "Confirm database target (Supabase project ref or dedicated PostgreSQL hostname)",
+        value=st.session_state.get("provider_" + str(root), ""),
+        key="db_target_" + str(root) + url,
+    ).strip()
+    if not target or not st.checkbox(
+        "This is the intended isolated classroom database, not an existing production course",
+        key="isolated_" + str(root) + url + target,
+    ):
+        return
+    if not st.checkbox("Check database connection and pending changes", key="db" + str(root) + url + target):
         return
     try:
         path = root / ".streamlit/secrets.toml"
@@ -194,15 +216,32 @@ def database_panel(root, url):
             return
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         db = settings(root, url)
-        from urllib.parse import urlsplit
+        import tomllib
 
+        from course_kit.deployment_wizard import PROJECT, database_target
         from course_kit.studio.delivery import verify_storage
 
-        st.text("Database host · " + urlsplit(str(db.location)).hostname)
+        config = tomllib.loads(path.read_text(encoding="utf-8"))
+        email = config["classroom"].get("email_codes")
+        if email and (not PROJECT.fullmatch(target) or email.get("project") != target):
+            st.warning("Use the same Supabase project for email codes and the confirmed database target.")
+            return
+        try:
+            confirmed = database_target(str(db.location), target)
+        except ValueError as exc:
+            st.warning(str(exc))
+            return
+        if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            st.warning("Private settings changed. Check the target again.")
+            return
+        st.text("Confirmed database target · " + confirmed)
         pending = db.pending()
         if not pending:
             st.success("Schema current. Test hosted login, submission and feedback separately.")
             if st.button("Test submission, feedback and progress (roll back test data)", key="probe" + digest):
+                if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+                    st.warning("Private settings changed. Check the target again.")
+                    return
                 verify_storage(db)
                 st.success("Test records were written, read and rolled back.")
             return
@@ -211,10 +250,13 @@ def database_panel(root, url):
         if st.checkbox(
             "I verified the target and have a backup or an empty database", key="backup" + key
         ) and st.button("Apply pending database changes", key="apply" + key):
-            if db.pending() != pending:
+            if hashlib.sha256(path.read_bytes()).hexdigest() != digest or db.pending() != pending:
                 st.warning("Schema changed. Check again.")
             else:
                 db.migrate()
-                st.rerun()
+                if db.pending():
+                    st.warning("Migration ledger is not current. Inspect the database before retrying.")
+                else:
+                    st.rerun()
     except Exception:
         st.error("Check private settings, callback, reviewer, PostgreSQL driver and database permissions.")
