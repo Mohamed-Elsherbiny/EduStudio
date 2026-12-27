@@ -10,6 +10,7 @@ const fields = [
 ];
 const sections = [...document.querySelectorAll("section")];
 const steps = [...document.querySelectorAll("nav button")];
+let exerciseDirty = false;
 let page = 0,
   index = 0,
   lines = [""],
@@ -405,7 +406,7 @@ $("file").onchange = () =>
     replace(data?.draft, data?.notes);
   });
 window.onbeforeunload = (e) => {
-  if (dirty) {
+  if (dirty || exerciseDirty) {
     e.preventDefault();
     e.returnValue = true;
   }
@@ -498,11 +499,66 @@ run("Opening Studio…", async () => {
     $("library").append(
       node(
         "p",
-        "New lessons are saved separately. For changes to existing projects use course-kit studio --legacy --edit.",
+        "New lessons are saved separately. Select Courses & publishing to edit existing projects.",
       ),
     );
   info.voices.forEach((v) => $("voice").append(node("option", v)));
+  $("spaces").hidden = false;
   $("editor").hidden = false;
   scenes();
   show(0);
 });
+
+const workspaces = { lessonSpace: "editor", exerciseSpace: "exercise", courseSpace: "courses" };
+async function switchSpace(id) {
+  error();
+  $("audio").pause();
+  for (const [key, pane] of Object.entries(workspaces)) {
+    $(key).setAttribute("aria-pressed", String(key === id));
+    $(pane).hidden = key !== id;
+  }
+  $("library").hidden = id !== "lessonSpace";
+  if (id !== "courseSpace" || $("courseFrame").hasAttribute("src")) return;
+  $("spaces").inert = true;
+  $("retryTools").hidden = true;
+  await run("Opening course tools…", async () => {
+    const { url } = await request("tools");
+    $("courseFrame").src = url;
+    $("courseFrame").hidden = false;
+  });
+  $("retryTools").hidden = !$("courseFrame").hidden;
+  $("spaces").inert = false;
+}
+for (const id of Object.keys(workspaces)) $(id).onclick = () => switchSpace(id);
+$("retryTools").onclick = () => switchSpace("courseSpace");
+$("exercise").oninput = () => { exerciseDirty = true; };
+$("exerciseDownload").onclick = () => {
+  const [title, notes, prompt, solution] =
+    ["exerciseTitle", "context", "promptText", "solution"].map(id => $(id).value.trim());
+  if (!title || !prompt || !solution)
+    return error("Add a title, question and worked solution before downloading.");
+  error();
+  const doc = document.implementation.createHTMLDocument(title);
+  doc.documentElement.lang = "en";
+  const viewport = node("meta", "");
+  viewport.name = "viewport";
+  viewport.content = "width=device-width, initial-scale=1";
+  doc.head.prepend(viewport);
+  const charset = node("meta", "");
+  charset.setAttribute("charset", "utf-8");
+  doc.head.prepend(charset);
+  doc.head.append(node("style", "body{max-width:42rem;margin:3rem auto;padding:1rem;font:18px/1.6 system-ui;color:#192742;overflow-wrap:anywhere}p{white-space:pre-wrap}textarea{display:block;width:100%;font:inherit;margin:1rem 0}summary{cursor:pointer;color:#493db0}"));
+  const label = node("label", "Your response (not saved)");
+  const response = node("textarea", "");
+  response.rows = 6;
+  label.append(response);
+  const reveal = node("details", "");
+  reveal.append(node("summary", "Show worked solution"), node("p", solution));
+  doc.body.append(node("h1", title), node("p", notes), node("h2", "Question"), node("p", prompt), label, reveal);
+  const link = node("a", "");
+  link.href = URL.createObjectURL(new Blob(["<!doctype html>", doc.documentElement.outerHTML], {type: "text/html"}));
+  link.download = "exercise.html";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  exerciseDirty = false;
+};

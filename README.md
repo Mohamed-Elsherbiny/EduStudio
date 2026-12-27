@@ -774,10 +774,14 @@ You can also run `uv run --locked --no-dev --extra factory course-kit studio --e
 
 Use **Save draft** to download a JSON file with your notes and lesson text. **Open draft** restores it. Keep the notes private. Drafts are not automatically saved. Studio serves only this computer at http://127.0.0.1:8601. Without `--edit`, Studio only shows summaries of courses supplied with `--course DIR` or found in the current directory.
 
-### Advanced tools in the legacy Studio
+### Courses and publishing in Studio
 
-For editing existing course folders, multi-part courses, illustrations and classroom publishing, run
-`uv run --locked --extra factory --extra classroom course-kit studio --legacy --edit`. The following Studio instructions describe that interface.
+Select **Offline exercise** to download a standalone practice page, or **Courses & publishing**
+to open existing folders, create multi-part courses, illustrate lessons, run builds and publish.
+Switch workspaces without closing the tab to keep your draft. Save before closing.
+The course panel runs locally using Streamlit on demand. For classroom tools launch with
+`uv run --locked --extra factory --extra classroom course-kit studio --edit`.
+The following instructions apply to the course panel. The separate `--legacy` launcher remains available.
 
 - **[Guided course](docs/guided.md)** creates a lesson from your own notes or a local model. Edit scenes,
   choose artwork and download a static website. Full course generation remains available below.

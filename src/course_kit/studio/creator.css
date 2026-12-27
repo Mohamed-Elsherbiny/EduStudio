@@ -325,3 +325,24 @@ footer {
     padding: 10px 12px;
   }
 }
+
+#spaces {
+  justify-content: flex-start;
+  margin-bottom: 20px;
+}
+#spaces [aria-pressed="true"] {
+  color: white;
+  background: #493db0;
+  border-color: #493db0;
+}
+main:has(#courses:not([hidden])) {
+  width: 96%;
+}
+#courseFrame {
+  display: block;
+  width: 100%;
+  height: max(650px, 80vh);
+  border: 1px solid #dfe4ec;
+  border-radius: 14px;
+  background: white;
+}

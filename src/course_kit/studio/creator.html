@@ -14,8 +14,30 @@
       ><small id="status">Connecting…</small>
     </header>
     <main>
+      <div id="spaces" class="row" role="group" aria-label="Studio workspace" hidden>
+        <button id="lessonSpace" aria-pressed="true">Lesson editor</button>
+        <button id="exerciseSpace" aria-pressed="false">Offline exercise</button>
+        <button id="courseSpace" aria-pressed="false">Courses &amp; publishing</button>
+      </div>
       <div id="library"></div>
       <p id="error" role="alert" hidden></p>
+      <article id="exercise" hidden>
+        <small>SELF-PACED PRACTICE</small>
+        <h1>Make a standalone exercise</h1>
+        <p>Students can write a response and reveal your solution offline. Answers stay on their device.
+          The downloaded file includes the solution, so use it for practice only.</p>
+        <label>Exercise title<input id="exerciseTitle" maxlength="200" /></label>
+        <label>Background or notes<textarea id="context" rows="3"></textarea></label>
+        <label>Question<textarea id="promptText" rows="3"></textarea></label>
+        <label>Worked solution<textarea id="solution" rows="5"></textarea></label>
+        <button id="exerciseDownload" class="primary">Download exercise (.html)</button>
+      </article>
+      <div id="courses" hidden>
+        <p>Open a trusted folder in the sidebar or create a course from files, illustrations or Copilot.
+          Choose a chapter to edit, build, review jobs or publish. Switch back to Lesson editor to resume your draft.</p>
+        <button id="retryTools" hidden>Retry course tools</button>
+        <iframe id="courseFrame" title="Course editing, builds and publishing" hidden></iframe>
+      </div>
       <div id="editor" hidden>
         <div class="row tools">
           <div>
