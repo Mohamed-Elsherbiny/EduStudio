@@ -11,10 +11,9 @@ import tempfile
 from importlib.util import find_spec
 from pathlib import Path
 
-from course_kit.narration import kokoro_engine, tts
-
 from course_kit import lesson_builder as builder
 from course_kit import static_site
+from course_kit.narration import kokoro_engine, tts
 
 # LFS SHA-256 values for the same pinned revision as the English template.
 VOICES = {
