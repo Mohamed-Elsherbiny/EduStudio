@@ -17,6 +17,17 @@
       <div id="library"></div>
       <p id="error" role="alert" hidden></p>
       <div id="editor" hidden>
+        <div class="row tools">
+          <div>
+            <strong>Lesson workspace</strong>
+            <p>Save a private copy with your notes before closing this tab.</p>
+          </div>
+          <div class="row">
+            <button id="save">Save draft</button>
+            <button id="open">Open draft</button
+            ><input id="file" type="file" accept=".json" hidden />
+          </div>
+        </div>
         <nav aria-label="Lesson steps">
           <button>1　Lesson</button><button>2　Scenes</button
           ><button>3　Practice</button><button>4　Export</button>
@@ -61,6 +72,7 @@
                     maxlength="24000"
                   ></textarea>
                 </label>
+                <p id="noteCount" role="status"></p>
                 <button id="split">Use one line per scene</button>
                 <p>
                   Optional drafting sends these notes to a downloaded Ollama
@@ -118,6 +130,10 @@
                 Each export saves a new editable project in your home folder
                 under Course Kit. Share the student website ZIP with learners.
               </p>
+              <div id="review"></div>
+              <button id="rehearse">Preview complete lesson</button>
+              <h2>Student website (.zip)</h2>
+              <p>Includes the lesson and practice question. Extract the ZIP and open index.html to try it.</p>
               <label class="choice"
                 ><input type="checkbox" id="video" /> Include narrated MP4 and
                 English captions</label
@@ -155,18 +171,23 @@
               ><button id="forward" aria-label="Next scene">→</button>
             </div>
             <div id="quiz"></div>
-            <hr />
-            <button id="save">Save draft</button>
-            <button id="open">Open draft</button
-            ><input id="file" type="file" accept=".json" hidden />
-            <p>
-              Save a draft to keep editing after closing this tab. The draft
-              includes your notes.
-            </p>
           </aside>
         </div>
       </div>
       <p id="message" role="status"></p>
     </main>
+    <dialog id="reader" aria-labelledby="readerTitle">
+      <div class="row">
+        <small>LESSON WALKTHROUGH</small>
+        <button id="closeReader" autofocus>Return to editor</button>
+      </div>
+      <h2 id="readerTitle"></h2>
+      <p id="readerGoal"></p>
+      <div id="reading" aria-live="polite"></div>
+      <footer>
+        <button id="earlier">Previous</button>
+        <button id="later" class="primary">Next scene</button>
+      </footer>
+    </dialog>
   </body>
 </html>

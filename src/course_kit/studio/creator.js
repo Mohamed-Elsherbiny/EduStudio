@@ -72,6 +72,76 @@ function change() {
   error();
   preview();
 }
+function practice(container, d) {
+  const reply = node("p", "");
+  reply.setAttribute("role", "status");
+  container.append(node("h3", d.question));
+  for (const a of [d.answer, d.alternative].sort().filter(Boolean)) {
+    container.append(
+      button(
+        a,
+        () =>
+          (reply.textContent =
+            a === d.answer ? "Correct. " + d.feedback : "Try again."),
+      ),
+    );
+  }
+  container.append(reply);
+}
+
+function review(d) {
+  const summaries = [
+    ["Lesson", d.title],
+    ["Scenes", lines.length + (lines.length === 1 ? " scene · " : " scenes · ") + $("time").textContent],
+    ["Practice", d.question],
+  ];
+  $("review").replaceChildren(...summaries.map(([name, value], i) => {
+    const item = button("", () => show(i));
+    item.append(node("strong", name), node("span", value), node("span", "Edit"));
+    item.setAttribute("aria-label", "Edit " + name + " · " + value);
+    return item;
+  }));
+}
+
+let position = 0;
+function readScene() {
+  const reading = $("reading");
+  const quiz = position === lines.length;
+  reading.replaceChildren();
+  if (quiz) {
+    practice(reading, draft());
+  } else {
+    reading.append(
+      node("small", "SCENE " + (position + 1) + " / " + lines.length),
+      node("p", lines[position]),
+    );
+  }
+  $("earlier").disabled = position === 0;
+  $("later").textContent = quiz ? "Finish" :
+    position === lines.length - 1 ? "Try practice" : "Next scene";
+  $("reader").scrollTop = 0;
+}
+$("rehearse").onclick = () => {
+  if (!validate(3)) return;
+  $("audio").pause();
+  const d = draft();
+  $("readerTitle").textContent = d.title;
+  $("readerGoal").textContent = d.goal;
+  position = 0;
+  readScene();
+  $("reader").showModal();
+};
+$("closeReader").onclick = () => $("reader").close();
+$("earlier").onclick = () => {
+  position--;
+  readScene();
+};
+$("later").onclick = () => {
+  if (position === lines.length) return $("reader").close();
+  position++;
+  readScene();
+};
+
 function preview() {
   const d = draft();
   $("heading").textContent = d.title || "Your lesson title";
@@ -83,24 +153,22 @@ function preview() {
   const words = lines.join(" ").match(/\S+/g) || [];
   $("time").textContent =
     words.length + " words · ~" + Math.ceil(words.length / 2.15) + " sec";
+  if (page === 3) review(d);
+  const notes = $("notes").value.split(/\n/).map((s) => s.trim()).filter(Boolean);
+  const long = notes.findIndex((s) => s.length > 300);
+  $("noteCount").textContent = long >= 0
+    ? "Shorten passage " + (long + 1) + " to 300 characters or fewer."
+    : notes.length + " of 12 scenes · " +
+      (notes.length > 12 ? "Keep up to 12 passages." : "Use one line per scene, up to 300 characters.");
+  $("scenes").querySelectorAll("label").forEach((label, i) => {
+    label.classList.toggle("selected", index === i);
+  });
   const nums = (s) => (s.match(/\d+(?:[.,]\d+)?/g) || []).join("|");
   $("verify").hidden =
     !nums(d.answer) || nums(d.answer) !== nums(d.alternative);
   $("quiz").replaceChildren();
   if (page >= 2 && d.question) {
-    const reply = node("p", "");
-    $("quiz").append(node("h3", d.question));
-    for (const a of [d.answer, d.alternative].sort().filter(Boolean)) {
-      $("quiz").append(
-        button(
-          a,
-          () =>
-            (reply.textContent =
-              a === d.answer ? "Correct. " + d.feedback : "Try again."),
-        ),
-      );
-    }
-    $("quiz").append(reply);
+    practice($("quiz"), d);
   }
   $("speech").hidden = !$("video").checked;
   $("audio").hidden =
@@ -159,6 +227,8 @@ function show(i) {
     s.hidden = i !== j;
     steps[j].setAttribute("aria-current", i === j ? "step" : "false");
   });
+  sections[i].querySelector("h1").tabIndex = -1;
+  sections[i].querySelector("h1").focus({ preventScroll: true });
   $("back").disabled = !page;
   $("next").textContent = [
     "Continue to scenes →",
@@ -194,7 +264,7 @@ function validate(target) {
 }
 function replace(d, notes = "") {
   if (
-    !Array.isArray(d.cues) ||
+    !Array.isArray(d?.cues) ||
     !d.cues.length ||
     d.cues.length > 12 ||
     d.cues.some((c) => typeof c?.text !== "string" || c.text.length > 300) ||
@@ -248,13 +318,18 @@ $("add").onclick = () => {
   change();
   $("scenes").querySelector("label:last-of-type textarea").focus();
 };
+function followScene() {
+  preview();
+  if (page === 1 && window.matchMedia("(min-width: 821px)").matches)
+    $("scenes").querySelector(".selected").scrollIntoView({ block: "nearest" });
+}
 $("prev").onclick = () => {
   index--;
-  preview();
+  followScene();
 };
 $("forward").onclick = () => {
   index++;
-  preview();
+  followScene();
 };
 $("pdf").onchange = () =>
   run("Reading the PDF locally…", async () => {
@@ -321,8 +396,13 @@ $("file").onchange = () =>
     if (!f) return;
     $("file").value = "";
     if (f.size > 512000) throw Error("Choose a Studio draft under 500 KB.");
-    const data = JSON.parse(await f.text());
-    replace(data.draft, data.notes);
+    let data;
+    try {
+      data = JSON.parse(await f.text());
+    } catch {
+      throw Error("Open a JSON file downloaded with Save draft.");
+    }
+    replace(data?.draft, data?.notes);
   });
 window.onbeforeunload = (e) => {
   if (dirty) {

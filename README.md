@@ -770,7 +770,7 @@ You can also run `uv run --locked --no-dev --extra factory course-kit studio --e
 1. **Lesson** — write a title and goal, or expand **Start from notes or a PDF**. Import up to 20 pages (25 MB, 24,000 characters). Select one line per scene or draft with a downloaded Ollama model.
 2. **Scenes** — edit, move and preview up to twelve narration passages.
 3. **Practice** — write two answer choices and an explanation. Test the question in the preview.
-4. **Export** — create a website ZIP or preview a voice and include a narrated video and captions. Extract the ZIP and open `index.html`. Each export creates a new project under `~/Course Kit`.
+4. **Export** — select **Preview complete lesson** to step through the text and try the practice question. Use the review rows to edit any step. Then create a website ZIP or preview a voice and include a narrated video and captions. Extract the ZIP and open `index.html`. Each export creates a new project under `~/Course Kit`.
 
 Use **Save draft** to download a JSON file with your notes and lesson text. **Open draft** restores it. Keep the notes private. Drafts are not automatically saved. Studio serves only this computer at http://127.0.0.1:8601. Without `--edit`, Studio only shows summaries of courses supplied with `--course DIR` or found in the current directory.
 
