@@ -141,6 +141,15 @@ def exercise(values, key, probe):
 
 
 def build(source, parent):
+    # Check the literal registry before executing reviewed instructor solutions.
+    if __package__:
+        from .inventory import audit
+    else:
+        from inventory import audit
+
+    report = audit(source)
+    if report["errors"]:
+        raise ValueError("Reference inventory differs: " + "; ".join(report["errors"]))
     parent.mkdir(parents=True, exist_ok=True)
     dest = parent / "estimation"
     plans = parent / "grading-plan.json"

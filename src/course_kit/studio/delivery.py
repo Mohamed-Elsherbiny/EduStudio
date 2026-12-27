@@ -338,24 +338,56 @@ def deliver(root, url):
         st.code(base + "/blob/main/cloud/streamlit_app.py")
         st.link_button("Deploy on Streamlit", "https://share.streamlit.io/")
         if url:
-            st.link_button("Open student view", url)
-            st.caption("Manual checks for this session. A GitHub upload alone does not confirm deployment.")
-            checks = [
-                st.checkbox(label, key=str(root) + url + repo + label)
-                for label in (
-                    "New lesson plays with captions and seeking",
-                    "Learner A submits and sees saved work after restart",
-                    "Learner B cannot read A’s answers",
-                    "Reviewer returns feedback and A sees it",
-                )
-            ]
-            st.progress(sum(checks) / len(checks), text=f"{sum(checks)} of 4 checks confirmed by you")
+            verification_panel(root, url, repo)
     except (ValueError, OSError, subprocess.TimeoutExpired, KeyError) as exc:
         st.warning(
             str(exc)
             if isinstance(exc, ValueError) and not isinstance(exc, UnicodeError)
             else "Check local files and Git access."
         )
+
+
+def verification_panel(root, url, repo, *, access="classroom"):
+    """Owner-guided hosting handoff. No claim of automated hosting verification."""
+    from course_kit.deployment_wizard import CLASSROOM_CHECKS, GUEST_CHECKS, receipt
+
+    st.subheader("5 · Verify before sharing")
+    st.caption("Use the test link first. Confirm only checks you performed on the actual hosted revision.")
+    st.link_button("Open app for testing", url)
+    key = hashlib.sha256(f"{root.resolve()}|{url}|{repo}|{access}".encode()).hexdigest()
+    branch = st.text_input("Deployed GitHub branch", value="main", key="verify_branch_" + key)
+    expected = st.text_input("Expected GitHub commit SHA", key="expected_" + key).strip()
+    observed = st.text_input("Observed hosted commit SHA", key="observed_" + key).strip()
+    identity = hashlib.sha256(f"{key}|{branch}|{expected}|{observed}".encode()).hexdigest()
+    labels = GUEST_CHECKS + (CLASSROOM_CHECKS if access == "classroom" else ())
+    checks = {label: st.checkbox(label, key=identity + label) for label in labels}
+    if not expected or not observed:
+        st.info("Enter the full expected and observed Git SHA to prepare the verification receipt.")
+        return
+    try:
+        result = receipt(
+            access=access,
+            url=url,
+            repository=repo,
+            branch=branch,
+            expected_sha=expected,
+            observed_sha=observed,
+            checks=checks,
+        )
+    except ValueError as exc:
+        st.warning(str(exc))
+        return
+    st.download_button(
+        "Download redacted deployment receipt",
+        json.dumps(result, indent=2),
+        "deployment-receipt.json",
+        "application/json",
+    )
+    if result["status"] == "owner_confirmed":
+        st.success("All required hosting checks confirmed by you. Ready to share.")
+        st.link_button("Share student link", url)
+    else:
+        st.warning("Deployment verification pending. Resolve the revision or unchecked items before sharing.")
 
 
 def verify_storage(db):

@@ -223,6 +223,9 @@ Keep standalone courses usable offline, offer a single-course classroom and exte
 
 Source pointers for future implementation: kit `scripts/ekf/build.py`, `src/course_kit/classroom/service.py` (versioned kit_work/feedback/progress/drafts and server-mediated course scoping), `src/course_kit/classroom/ui.py`, `src/course_kit/classroom/grader.py`; EKF `core/auth_progress.py`, `core/regrade.py`, `core/sandbox.py` and `supabase/migrations/20261227002412_008_scoped_certificate_reads.sql`. Preserve the kit's immutable attempts and draft separation rather than copying the reference's mutable submission storage. Do not copy reference secrets, identity allowlists, production URLs or grading records.
 
+
+**Foundation development increment:** [pilot guide](docs/deployment-wizard-pilot.md) adds explicit database target confirmation, owner-attested hosted revision receipts and offline EKF inventory/official-grader baseline. Local focused tests passed; full Studio/hosted tests, numerical equivalence and publication resume remain pending.
+
 ### Delivery order and acceptance gates
 
 | Order | Priority / owner | Dependencies and measurable acceptance |
