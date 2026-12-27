@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="studio" content="__TOKEN__" />
+    <title>Course Studio</title>
+    <link rel="stylesheet" href="/creator.css" />
+    <script defer src="/creator.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong><span>▶</span> Course Studio</strong
+      ><small id="status">Connecting…</small>
+    </header>
+    <main>
+      <div id="library"></div>
+      <p id="error" role="alert" hidden></p>
+      <div id="editor" hidden>
+        <nav aria-label="Lesson steps">
+          <button>1　Lesson</button><button>2　Scenes</button
+          ><button>3　Practice</button><button>4　Export</button>
+        </nav>
+        <div class="layout">
+          <article>
+            <section>
+              <small>LESSON SETUP</small>
+              <h1>What will you teach?</h1>
+              <p>
+                Build one English lesson. Start with your own idea or
+                <button class="link" id="example">try a sample lesson</button>.
+              </p>
+              <label
+                >Lesson title<input
+                  id="title"
+                  maxlength="300"
+                  placeholder="How a robot measures distance"
+              /></label>
+              <label
+                >By the end, learners can…<input
+                  id="goal"
+                  maxlength="300"
+                  placeholder="Calculate distance from speed and time"
+              /></label>
+              <details id="source">
+                <summary>Start from notes or a PDF</summary>
+                <p>
+                  Import up to 20 pages of searchable text (25 MB). Review the
+                  first 24,000 characters below.
+                </p>
+                <label
+                  >Lecture PDF<input
+                    type="file"
+                    id="pdf"
+                    accept="application/pdf"
+                /></label>
+                <label
+                  >Source notes<textarea
+                    rows="6"
+                    id="notes"
+                    maxlength="24000"
+                  ></textarea>
+                </label>
+                <button id="split">Use one line per scene</button>
+                <p>
+                  Optional drafting sends these notes to a downloaded Ollama
+                  model on this computer.
+                </p>
+                <button id="models">Find local models</button
+                ><select id="model" aria-label="Local model" hidden></select
+                ><button id="outline" hidden>Draft lesson</button>
+              </details>
+            </section>
+            <section hidden>
+              <small>STORYBOARD</small>
+              <h1>Write your narration</h1>
+              <p>
+                Give each scene one idea. Write equations as you would say them.
+                Use up to 12 scenes.
+              </p>
+              <div id="scenes"></div>
+              <button id="add">＋ Add scene</button>
+            </section>
+            <section hidden>
+              <small>KNOWLEDGE CHECK</small>
+              <h1>Check understanding</h1>
+              <p>
+                Give learners two choices and explain the reasoning behind the
+                answer.
+              </p>
+              <label
+                >Practice question<textarea
+                  rows="2"
+                  id="question"
+                  maxlength="300"
+                ></textarea>
+              </label>
+              <label>Correct answer<input id="answer" maxlength="300" /></label>
+              <label
+                >Incorrect answer<input id="alternative" maxlength="300"
+              /></label>
+              <label
+                >Explanation<textarea
+                  rows="3"
+                  id="feedback"
+                  maxlength="300"
+                ></textarea>
+              </label>
+              <label id="verify" hidden
+                ><input type="checkbox" id="checked" /> These choices use the
+                same numbers. I checked their meanings differ.</label
+              >
+            </section>
+            <section hidden>
+              <small>DELIVERY</small>
+              <h1>Create your course</h1>
+              <p>
+                Each export saves a new editable project in your home folder
+                under Course Kit. Share the student website ZIP with learners.
+              </p>
+              <label class="choice"
+                ><input type="checkbox" id="video" /> Include narrated MP4 and
+                English captions</label
+              >
+              <div id="speech" hidden>
+                <label>US English voice<select id="voice"></select></label>
+                <label
+                  ><input type="checkbox" id="setup" /> Allow first-time
+                  downloads of video tools and voice files (several GB)</label
+                >
+                <button id="listen">Preview first scene</button
+                ><audio controls hidden id="audio"></audio>
+              </div>
+              <div id="result" hidden>
+                <h2>Course ready</h2>
+                <p id="folder"></p>
+                <div id="downloads"></div>
+              </div>
+            </section>
+            <footer>
+              <button id="back">Back</button
+              ><button id="next" class="primary">Continue to scenes →</button>
+            </footer>
+          </article>
+          <aside>
+            <small>LEARNER PREVIEW</small>
+            <div class="stage">
+              <small id="count"></small>
+              <h2 id="heading"></h2>
+              <p id="line"></p>
+            </div>
+            <div class="row">
+              <button id="prev" aria-label="Previous scene">←</button
+              ><span id="time"></span
+              ><button id="forward" aria-label="Next scene">→</button>
+            </div>
+            <div id="quiz"></div>
+            <hr />
+            <button id="save">Save draft</button>
+            <button id="open">Open draft</button
+            ><input id="file" type="file" accept=".json" hidden />
+            <p>
+              Save a draft to keep editing after closing this tab. The draft
+              includes your notes.
+            </p>
+          </aside>
+        </div>
+      </div>
+      <p id="message" role="status"></p>
+    </main>
+  </body>
+</html>

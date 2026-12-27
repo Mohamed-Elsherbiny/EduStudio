@@ -11,9 +11,10 @@ import tempfile
 from importlib.util import find_spec
 from pathlib import Path
 
+from course_kit.narration import kokoro_engine, tts
+
 from course_kit import lesson_builder as builder
 from course_kit import static_site
-from course_kit.narration import kokoro_engine, tts
 
 # LFS SHA-256 values for the same pinned revision as the English template.
 VOICES = {
@@ -26,13 +27,15 @@ VIDEO = "assets/video/part01/S01.mp4"
 CAPTIONS = "assets/captions/part01/S01.vtt"
 
 
-def pdf_text(data):
+def pdf_text(data, limit_mb=500):
     from pdfminer.high_level import extract_text
 
-    if len(data) > 25 * 1024**2:
-        raise ValueError("Choose a PDF under 25 MB.")
+    if (len(data) if isinstance(data, bytes) else data.size) > limit_mb * 1024**2:
+        raise ValueError(f"Choose a PDF up to {limit_mb} MB.")
     try:
-        text = extract_text(io.BytesIO(data), maxpages=20).replace("\x0c", "\n").strip()
+        stream = io.BytesIO(data) if isinstance(data, bytes) else data
+        stream.seek(0)
+        text = extract_text(stream, maxpages=20).replace("\x0c", "\n").strip()
     except Exception as exc:
         raise ValueError("Cannot read this PDF. Try an unlocked copy or paste your notes.") from exc
     if not text:

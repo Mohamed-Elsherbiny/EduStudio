@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**27 December · Browser Studio.** The default editor now creates a single English lesson from a draft, notes or a PDF. Use `--legacy` for the older workflows. The standalone [robot classroom deployment](https://github.com/Mohamed-Elsherbiny/manim-course-kit/tree/08e12b6014cc2e070cd0ecee5f541c9eb6f3bace) is retained in the merge history. Its deployment files must stay separate from the toolkit root.
+
 **27 December · 2.0.1** · #36, #37, #40 and #41. [Quick classroom packaging](v2.md) supports guest and restricted catalogs. The workflow checks fresh Manim output, captions and the extracted Streamlit player. Hosted sign-in remains deferred. Keep #11 and #17 open until the deployment and restoration checks have run.
 
 **26 December · [2.0 classroom edition](v2.md).** The local reference import validated four chapters, 14 starter/solution pairs and 28 extra numerical reference probes. The Quick classroom rehearsal uses simulated users and SQLite. Live sign-in remains deferred. Continue with private migration, two-account hosted isolation and recovery before institutional rollout. Open platform issues include extension work beyond the release scope.

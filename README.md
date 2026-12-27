@@ -4,7 +4,7 @@
 
 **[Quick course · PDF to narrated video](https://manim-course-kit-guide.mose-05.chatgpt.site/quick.html)** · [Download the latest Studio ZIP](https://github.com/Mohamed-Elsherbiny/manim-course-kit/archive/refs/heads/main.zip)
 
-Open **Quick course** in Studio. Draft locally with Ollama or write the lesson yourself. Review the script, preview a Kokoro voice and select **Generate course** for a draft MP4, captions and a student website. No Copilot subscription is required.
+**Start the new browser editor** with the Windows or macOS launcher, or run `uv run --locked --extra factory course-kit studio --edit`. Select **try a sample lesson** to see a complete example. The video guides above cover the legacy editor.
 
 [Create a lesson](https://manim-course-kit-guide.mose-05.chatgpt.site/create.html) · **[Watch Studio generate a video](https://manim-course-kit-guide.mose-05.chatgpt.site/render.html)** · [Publish with captions](https://manim-course-kit-guide.mose-05.chatgpt.site/publish.html)
 
@@ -218,7 +218,7 @@ course-kit new C:\path\to\materials C:\path\to\my_course --lang en --model claud
 
 # 3. Review it: the course app opens by itself; Course Studio shows content, media status and problems
 cd C:\path\to\my_course
-course-kit studio --edit                 # http://localhost:8601 (read-only until you enable editing)
+course-kit studio --edit                 # http://localhost:8601 (new lesson editor)
 
 # 4. Iterate on the preview, then build the rest
 course-kit revise "what to change"
@@ -767,8 +767,17 @@ Install [uv](https://docs.astral.sh/uv/) once. In a trusted checkout, double-cli
 **Course Studio.command** on macOS or **Course Studio.cmd** on Windows. The launcher
 downloads dependencies on first use and starts a local editing session. Keep its window open.
 You can also run `uv run --locked --no-dev --extra factory course-kit studio --edit`.
-If a course is already open,
-choose **Create a lesson** in the sidebar.
+1. **Lesson** — write a title and goal, or expand **Start from notes or a PDF**. Import up to 20 pages (25 MB, 24,000 characters). Select one line per scene or draft with a downloaded Ollama model.
+2. **Scenes** — edit, move and preview up to twelve narration passages.
+3. **Practice** — write two answer choices and an explanation. Test the question in the preview.
+4. **Export** — create a website ZIP or preview a voice and include a narrated video and captions. Extract the ZIP and open `index.html`. Each export creates a new project under `~/Course Kit`.
+
+Use **Save draft** to download a JSON file with your notes and lesson text. **Open draft** restores it. Keep the notes private. Drafts are not automatically saved. Studio serves only this computer at http://127.0.0.1:8601. Without `--edit`, Studio only shows summaries of courses supplied with `--course DIR` or found in the current directory.
+
+### Advanced tools in the legacy Studio
+
+For editing existing course folders, multi-part courses, illustrations and classroom publishing, run
+`uv run --locked --extra factory --extra classroom course-kit studio --legacy --edit`. The following Studio instructions describe that interface.
 
 - **[Guided course](docs/guided.md)** creates a lesson from your own notes or a local model. Edit scenes,
   choose artwork and download a static website. Full course generation remains available below.
@@ -787,8 +796,8 @@ choose **Create a lesson** in the sidebar.
 
 
 ```powershell
-uv run course-kit studio                                     # the current course, read-only, http://localhost:8601
-uv run course-kit studio --course ..\course_a --course ..\course_b --edit
+uv run course-kit studio --legacy                                     # the current course, read-only, http://localhost:8601
+uv run course-kit studio --legacy --course ..\course_a --course ..\course_b --edit
 ```
 
 A separate local app (it never replaces or changes the course's own `streamlit_app.py`, which keeps
