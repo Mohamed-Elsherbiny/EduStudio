@@ -72,19 +72,19 @@ and first failure for each trial in the [checkpoint](docs/progress.md). Omit ide
 
 ## Full Course Studio · deployment completion track (#35, #40)
 
-- [ ] **P0 — integrated local workflow.** Build the approved multi-part outline through Studio, review
+- [ ] **LP.6a — integrated local workflow.** Build the approved multi-part outline through Studio, review
   labs and render media, prepare the locked runtime profile, and export a private runtime-only
   snapshot. Acceptance: unpack a two-part course with at least two chapters and run its labs.
-- [ ] **P0 — isolated classroom setup.** Depends on runtime profile and database target confirmation.
+- [ ] **LP.6b — isolated classroom setup.** Depends on runtime profile and database target confirmation.
   Verify provider identities, enrollment, persistence, grading and certificates with synthetic users.
   Never reuse the EKF production target.
-- [ ] **P0 — GitHub and Community Cloud.** Depends on a reviewed runtime snapshot and (for classroom)
+- [ ] **LP.6c — GitHub and Community Cloud.** Depends on a reviewed runtime snapshot and (for classroom)
   isolated storage. Verify private empty repository, explicit access policy, hosted revision,
   playback/captions, sign-in isolation and owner receipt; test restart and rollback.
-- [ ] **P1 — repeatable publishing.** Persist nonsecret wizard targets, publish controlled updates
+- [ ] **LP.6d — repeatable publishing.** Persist nonsecret wizard targets, publish controlled updates
   to an existing course branch, support external grading worker setup and surface actionable failures.
   Acceptance: revise one chapter, preserve existing learner records and roll back the runtime.
-- [ ] **Release gate.** Clean Windows/macOS setup and end-to-end hosted instructor rehearsal, including
+- [ ] **LP.6e — Release gate.** Clean Windows/macOS setup and end-to-end hosted instructor rehearsal, including
   two synthetic learners and one reviewer. Do not equate unit tests or an owner receipt with a
   verified live provider run. See [Full Course Studio](docs/full-course-studio.md).
 
@@ -308,9 +308,8 @@ This index includes pending work from PRs #4–#6. CI success alone does not mea
 | [#37](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/37) | P0 | LP.3 | [2.0 scope](docs/v2.md) · Full acceptance pending. Show enrolled courses, completion, grades, feedback and next activity on a personal dashboard. |
 | [#38](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/38) | P0 | LP.4 | [2.0 scope](docs/v2.md) · Full acceptance pending. Import notebook or lecture exercises into a reusable schema with starter code, numerical checks, points, thresholds and attempt limits. Require teacher review of solutions and tests. |
 | [#39](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/39) | P1 | LP.5 | [2.0 scope](docs/v2.md) · Full acceptance pending. Extend classroom review with cohort filters, active students, completion, pass rates, attempts, difficult exercises and verification coverage. Derive totals from course definitions. |
-| [#40](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/40) | P0 core / P1 media | LP.6 | Unified wizard: Supabase migration/auth readiness → reviewed GitHub publication → Streamlit handoff/verification. Core first; #11 #17 hosted gate, #18 instructor trial; external media later. See post-v2.0.1 plan. |
+| [#40](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/40) | P0 core / P1 media | LP.6 LP.6a LP.6b LP.6c LP.6d LP.6e | Unified wizard: Supabase migration/auth readiness → reviewed GitHub publication → Streamlit handoff/verification. Core first; #11 #17 hosted gate, #18 instructor trial; external media later. See post-v2.0.1 plan. |
 | [#41](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/41) | P1 | LP.7 | [2.0 scope](docs/v2.md) · Full acceptance pending. Add cohort schedules, time zones, extensions, attempt policies and assessment weights with validation and student previews. |
 | [#42](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/42) | P1 | LP.8 | Private completion record shipped; scoped explicit awards, PDF, consent, exact-ID verification, revocation and LinkedIn after #36 #38 #39 #41. |
 | [#43](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/43) | P2 | LP.9 | [2.0 scope](docs/v2.md) · Full acceptance pending. Use aggregate exercise outcomes to identify difficult concepts and link evidence to lesson revisions in Studio. Coordinate with #20 and #21. |
 | [#30](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/30) | Archive | P0.1 P0.2 P0.3a P0.3b UX.1 UX.4 04.1 04.2 04.3 04.4 04.5 04.6 05.1 05.3 05.4 05.5 05.6 06.1 06.3 06.4 06.5 07.1 07.2 07.3 07.4 07.5 08.1 08.2 08.3 08.4 10.1 10.2 10.3 12.3 13.1 14.2 15.1 | All 40 checked items on main at d33e5c3. The closed import preserves scope and does not certify later rollout. |
-
