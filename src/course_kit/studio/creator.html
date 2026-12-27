@@ -33,10 +33,47 @@
         <button id="exerciseDownload" class="primary">Download exercise (.html)</button>
       </article>
       <div id="courses" hidden>
-        <p>Open a trusted folder in the sidebar or create a course from files, illustrations or Copilot.
-          Choose a chapter to edit, build, review jobs or publish. Switch back to Lesson editor to resume your draft.</p>
-        <button id="retryTools" hidden>Retry course tools</button>
-        <iframe id="courseFrame" title="Course editing, builds and publishing" hidden></iframe>
+        <div class="layout">
+          <article>
+            <small>1 · PLAN</small>
+            <h1>Build an offline course</h1>
+            <p>Combine lessons into one self-paced reading guide with practice questions.</p>
+            <label>Course title<input id="bookTitle" maxlength="160" placeholder="Introduction to motion" /></label>
+            <div class="row">
+              <small>2 · ARRANGE LESSONS</small>
+              <span id="bookCount"></span>
+            </div>
+            <div id="bookList"></div>
+            <div class="row">
+              <button id="bookAdd" class="primary">Add current lesson</button>
+              <button id="bookImport">Import lesson drafts</button>
+              <input id="bookFiles" type="file" accept=".json" multiple hidden />
+            </div>
+            <p id="bookMessage" role="status"></p>
+            <button id="bookBack">Back to lesson editor</button>
+          </article>
+          <aside>
+            <small>3 · REVIEW &amp; SHARE</small>
+            <h2 id="bookHeading">Student preview</h2>
+            <div id="bookPreview"></div>
+            <p>Students get the text and answers. Private notes, video and audio stay out of this file.</p>
+            <button id="bookExport" class="primary" disabled>Download student guide (.html)</button>
+            <hr />
+            <strong>Continue later</strong>
+            <p>Save an editable copy before closing. Changes in the lesson editor need to be added again.</p>
+            <div class="row">
+              <button id="bookSave">Save course</button>
+              <button id="bookOpen">Open course</button>
+              <input id="bookFile" type="file" accept=".json" hidden />
+            </div>
+          </aside>
+        </div>
+        <details id="advancedCourse">
+          <summary>Advanced · Course folders, video builds and cloud publishing</summary>
+          <p>Open the optional Streamlit tools to work on a factory project. Offline guides are separate.</p>
+          <button id="retryTools">Open advanced tools</button>
+          <iframe id="courseFrame" title="Course editing, builds and publishing" hidden></iframe>
+        </details>
       </div>
       <div id="editor" hidden>
         <div class="row tools">

@@ -6,6 +6,15 @@
 
 **Start the new browser editor** with the Windows or macOS launcher, or run `uv run --locked --extra factory course-kit studio --edit`. Select **try a sample lesson** to see a complete example. The video guides above cover the legacy editor.
 
+**Make an offline course without Streamlit** — In **Courses & publishing**, name your course
+and select **Add current lesson** or **Import lesson drafts**. Arrange the lessons and preview
+the questions. **Edit lesson** opens a copy in the lesson editor. Add it again with the same
+title to replace the original. **Save course** downloads an editable JSON file for **Open course**.
+Keep individual drafts for private notes. Share **Download student guide (.html)** for offline
+reading and self-checks. The guide includes answers and excludes private notes, video and audio.
+For a hosted factory project, expand **Advanced** to launch the optional Streamlit tools.
+
+
 [Create a lesson](https://manim-course-kit-guide.mose-05.chatgpt.site/create.html) · **[Watch Studio generate a video](https://manim-course-kit-guide.mose-05.chatgpt.site/render.html)** · [Publish with captions](https://manim-course-kit-guide.mose-05.chatgpt.site/publish.html)
 
 [Development roadmap](ROADMAP.md) · [Current checkpoint](docs/progress.md) · [Upgrade and release guide](docs/release.md)
