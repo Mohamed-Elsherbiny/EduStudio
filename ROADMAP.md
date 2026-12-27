@@ -196,12 +196,55 @@ Keep standalone courses usable offline, offer a single-course classroom and exte
 - [ ] LP.3 Save drafts and resume learning across courses [#37](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/37)
 - [ ] LP.4 Generate Python labs and verify grades in isolation [#38](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/38)
 - [ ] LP.5 Build a course-scoped instructor dashboard [#39](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/39)
-- [ ] LP.6 Publish courses and external media from Studio [#40](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/40)
+- [ ] LP.6 Unified Course Deployment Wizard (Supabase, GitHub, Streamlit) and external media [#40](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/40)
 - [ ] LP.7 Configure assignments, deadlines and weighted grades [#41](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/41)
-- [ ] LP.8 Issue certificates from completion rules [#42](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/42)
+- [ ] LP.8 Course certificates, consent and public verification [#42](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/42)
 - [ ] LP.9 Suggest teaching improvements from learning analytics [#43](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/43)
 
 **First integrated milestone.** Publish the [EKF reference](https://github.com/Mohamed-Elsherbiny/ekf_streamlit_app_cu) and a second course in staging after LP.1–LP.6. Demonstrate all four sessions, 14 exercises, narrated playback, restored work, verified results and instructor analytics. Switch courses under one login and prove enrollment and grades stay separate. Use synthetic learners and leave production untouched.
+
+## Post-v2.0.1 · EKF parity and material-to-deployment plan (27 December 2026)
+
+**Baseline:** [Classroom edition v2.0.1](https://github.com/Mohamed-Elsherbiny/manim-course-kit/blob/v2.0.1/docs/v2.md), [classroom configuration](https://github.com/Mohamed-Elsherbiny/manim-course-kit/blob/v2.0.1/docs/classroom.md), [catalog](https://github.com/Mohamed-Elsherbiny/manim-course-kit/blob/v2.0.1/docs/catalog.md), [Cloud deployment](https://github.com/Mohamed-Elsherbiny/manim-course-kit/blob/v2.0.1/docs/streamlit-cloud.md) and [EKF reference repository](https://github.com/Mohamed-Elsherbiny/ekf_streamlit_app_cu). Audit of documentation and source, not a live system test. All work remains on existing issues; no duplicate tracker or new release claim. Use synthetic learners, a fresh staging project and app, and a separate private branch/repository. **Do not connect to, modify, migrate, or deploy the existing production EKF database or application.**
+
+### Parity inventory
+
+| Capability | EKF reference | Course Kit v2.0.1 baseline and remaining gap | Ticket |
+| --- | --- | --- | --- |
+| Interactive engineering coursework | Four labs, 14 exercises, real/uploaded phone data, radius handoff, numerical diagnostics | Experimental four-chapter importer, synthetic probes and local handoff; restore authorized real data workflows and compare reference results, render/review media | #35 |
+| Identity and enrollment | Email/password, full name, confirmation codes, resend, recovery; GitHub-verified instructor certificate access | OIDC and experimental Supabase email codes; immutable issuer/subject grants and scoped catalog enrollment; live auth, enrollment administration/revocation and recovery need proof; optional password compatibility should be a deliberate decision | #36 #11 |
+| Learner workflow | Submitted code/progress restored on login; unsubmitted session edits may be lost | Optional progress/drafts, immutable attempts and next-task navigation; prove cross-device restore, save/conflict states and student usability | #37 |
+| Trusted grading | Separate self-reported and verified columns, check results, regrade; optional server verification | Browser practice plus separate experimental Docker operator batch appending feedback; full numerical equivalence, distinct verified provenance tied to attempt/version, safe regrade and isolation remain | #38 #41 |
+| Instructor review | Gradebook, independent metrics dashboard and confirmed roster including non-submitters | Course-scoped review, weighted results and CSV; add full roster, cohort/verification coverage, drilldown and audit trail | #39 |
+| Assessment rules | Latest exercise submission and verified average over 14 items | Weighted assessments, deadlines, attempt caps and pending grades; document equivalence mode, extensions and explicit grade breakdown | #41 |
+| Course credentials | Instructor-approved award levels, PDF, student opt-in exact-ID verification, revocation, LinkedIn actions, private draft email export | Printable private completion record only; separate persistent awards, explicit issuer approval, scoped authorization, consent and public verification | #42 |
+| Deployment | GitHub → Streamlit with project-specific Supabase migrations, auth settings and secrets | Quick ZIP, local migration preview/apply, guided empty-repo upload, custom lab catalog and manual Streamlit setup; unify target checks, safe publish, actual hosted verification and recovery | #40 #11 #17 |
+| Media | Interactive labs; videos not a prerequisite | Optional offline render and experimental public hosted-video workflow; actual large transfer, access, captions and recovery remain unverified | #40 |
+
+Source pointers for future implementation: kit `scripts/ekf/build.py`, `src/course_kit/classroom/service.py` (versioned kit_work/feedback/progress/drafts and server-mediated course scoping), `src/course_kit/classroom/ui.py`, `src/course_kit/classroom/grader.py`; EKF `core/auth_progress.py`, `core/regrade.py`, `core/sandbox.py` and `supabase/migrations/20261227002412_008_scoped_certificate_reads.sql`. Preserve the kit's immutable attempts and draft separation rather than copying the reference's mutable submission storage. Do not copy reference secrets, identity allowlists, production URLs or grading records.
+
+### Delivery order and acceptance gates
+
+| Order | Priority / owner | Dependencies and measurable acceptance |
+| --- | --- | --- |
+| A · Core wizard foundation + reference inventory | P0 #40 (core), #35 | Implement local wizard plan, target guards, safe package profiles and idempotent retry with simulated services; inventory all four labs/14 IDs, validate instructor solutions and compare numerical outputs. Guest course works with no credentials. |
+| B · Classroom storage and identity | P0 #36, #37 | A's target/profile; verified provider issuer/subject, enrollment independent of signup, role routing without selector; transactional migrations with separate runtime privileges, two students/two courses with duplicate IDs, draft/attempt isolation, restore/revocation and no privileged secrets in Git/client/logs. |
+| C · Trusted assessment | P0 #38; P1 #39, #41 | #35–#37; all 14 graders exercised with correct/partial/wrong/timeouts; trusted check/score provenance tied to immutable attempt and pinned grader version; no untrusted Python on Streamlit; verified vs pending/manual grade distinctions, roster includes non-submitters and weighted CSV matches fixtures. |
+| D · Fresh hosted pilot | P0 #40, #11, #17; #18 instructor trial | A–C for full classroom readiness; guest and basic classroom wizard pilots may precede C. Allocate separate Supabase project/private GitHub repo/new Streamlit staging app; reviewed migrations, remote SHA, actual hosted revision/build, correct callback and one teacher/two students with explicit approval. Demonstrate enrollment, submissions, feedback and restart, retry failed deploy and restore compatible backup separately. 4/5 instructors independently publish a test class and enroll a learner. |
+| E · Credentials | P1 #42 | #36, #38, #39, #41 and stable wizard URL; synthetic teacher explicitly issues awards; student alone enables sharing; private PDF, exact-ID public verification/QR and LinkedIn path; revoke award/consent and prove denial; no public roster or private grades. |
+| F · Advanced media and wider learning platform | P1 #40 media; P2 #43 | D, with #28 cost/provider UX; 5–7 GB representative fixture on authorized staging, resumable transfer, range seeking/captions and private/public link policy; analytics privacy and approved republishing. |
+
+### Unified wizard UX contract (#40)
+
+One Publish flow for Quick, trusted custom multi-chapter and catalog apps; resume after interruption. Guest mode skips classroom steps.
+
+1. **Course readiness** — choose access mode, target, validated runtime/entry point, optional media and grading; review files, cost and visibility.
+2. **Connect Supabase** — create/select isolated project through supported documented interfaces or a guided dashboard handoff; confirm target, configure auth/SMTP/callbacks, reviewer/enrollment, preview migrations/backup and apply only after approval. Recheck schema and least-privilege access. Never expose DB URI, service key or OAuth secrets in Git, logs, exported packages or client.
+3. **Connect GitHub** — authenticate, approve private repo and file list, scan outgoing content/history, push reviewed revision (no force) and verify remote SHA. Reuse existing publisher for updates.
+4. **Connect Streamlit** — create/select app using supported interfaces; guided owner handoff if provisioning/secrets cannot be automated through documented APIs. Show exact repository, branch, entry point and Python version, provide private secrets copy step and verify actual URL, callbacks and build. Never claim deployment from Git success alone.
+5. **Verify and share** — show redacted receipt, migration version, expected/observed revision, auth/access/media checks, unresolved tasks and rollback path. Mark Ready only after checks pass; do not mark live sign-in/persistence/recovery on simulated evidence. Reuse #11 and #17 rather than creating duplicate hosted tickets.
+
+Release gate: #31 remains the release readiness owner. Report local/CI, staging and hosted evidence separately. The owner previously deferred live sign-in testing; require new authorization and separate staging accounts before closing #11 or claiming full live parity. Keep previous release, standalone guest/offline and update/rollback paths functional. No production changes or release are authorized by this roadmap.
 
 ## 2.0 · Evaluate a dedicated web Studio
 
@@ -244,8 +287,8 @@ This index includes pending work from PRs #4–#6. CI success alone does not mea
 | [#37](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/37) | P0 | LP.3 | [2.0 scope](docs/v2.md) · Full acceptance pending. Show enrolled courses, completion, grades, feedback and next activity on a personal dashboard. |
 | [#38](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/38) | P0 | LP.4 | [2.0 scope](docs/v2.md) · Full acceptance pending. Import notebook or lecture exercises into a reusable schema with starter code, numerical checks, points, thresholds and attempt limits. Require teacher review of solutions and tests. |
 | [#39](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/39) | P1 | LP.5 | [2.0 scope](docs/v2.md) · Full acceptance pending. Extend classroom review with cohort filters, active students, completion, pass rates, attempts, difficult exercises and verification coverage. Derive totals from course definitions. |
-| [#40](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/40) | P1 | LP.6 | [2.0 scope](docs/v2.md) · Full acceptance pending. Extend Share and the catalog publisher with preview, access settings, reviewed package validation, database readiness checks and a student link. Coordinate with #17 and #28. |
+| [#40](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/40) | P0 core / P1 media | LP.6 | Unified wizard: Supabase migration/auth readiness → reviewed GitHub publication → Streamlit handoff/verification. Core first; #11 #17 hosted gate, #18 instructor trial; external media later. See post-v2.0.1 plan. |
 | [#41](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/41) | P1 | LP.7 | [2.0 scope](docs/v2.md) · Full acceptance pending. Add cohort schedules, time zones, extensions, attempt policies and assessment weights with validation and student previews. |
-| [#42](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/42) | P2 | LP.8 | [2.0 scope](docs/v2.md) · Full acceptance pending. Let instructors configure required activities, verified score thresholds and completion rules per course version. |
+| [#42](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/42) | P1 | LP.8 | Private completion record shipped; scoped explicit awards, PDF, consent, exact-ID verification, revocation and LinkedIn after #36 #38 #39 #41. |
 | [#43](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/43) | P2 | LP.9 | [2.0 scope](docs/v2.md) · Full acceptance pending. Use aggregate exercise outcomes to identify difficult concepts and link evidence to lesson revisions in Studio. Coordinate with #20 and #21. |
 | [#30](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/30) | Archive | P0.1 P0.2 P0.3a P0.3b UX.1 UX.4 04.1 04.2 04.3 04.4 04.5 04.6 05.1 05.3 05.4 05.5 05.6 06.1 06.3 06.4 06.5 07.1 07.2 07.3 07.4 07.5 08.1 08.2 08.3 08.4 10.1 10.2 10.3 12.3 13.1 14.2 15.1 | All 40 checked items on main at d33e5c3. The closed import preserves scope and does not certify later rollout. |
