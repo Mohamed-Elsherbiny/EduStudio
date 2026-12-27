@@ -1,6 +1,7 @@
 """Optional UI checks. Install Playwright and its Chromium browser to run."""
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -12,9 +13,10 @@ ASSETS = Path(__file__).resolve().parents[1] / "src/course_kit/studio"
 def test_creator_walkthrough(width):
     playwright = pytest.importorskip("playwright.sync_api")
     with playwright.sync_playwright() as pw:
-        if not Path(pw.chromium.executable_path).exists():
+        channel = os.environ.get("KIT_BROWSER_CHANNEL")
+        if not channel and not Path(pw.chromium.executable_path).exists():
             pytest.skip("Install Chromium with playwright install chromium")
-        browser = pw.chromium.launch(channel="chromium")
+        browser = pw.chromium.launch(channel=channel or "chromium")
         page = browser.new_page(viewport={"width": width, "height": 850})
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
@@ -42,11 +44,14 @@ def test_creator_walkthrough(width):
         fit()
         with page.expect_download() as save:
             page.click("#save")
-        page.set_input_files("#file", {
-            "name": "draft.json",
-            "mimeType": "application/json",
-            "buffer": save.value.path().read_bytes(),
-        })
+        page.set_input_files(
+            "#file",
+            {
+                "name": "draft.json",
+                "mimeType": "application/json",
+                "buffer": save.value.path().read_bytes(),
+            },
+        )
         page.wait_for_selector("#message:empty", state="attached")
         assert page.is_hidden("#error")
         page.click("#next")
