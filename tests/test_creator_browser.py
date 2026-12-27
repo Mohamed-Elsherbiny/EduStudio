@@ -131,7 +131,7 @@ def test_integrated_studio(tmp_path):
             page.fill("#title", "Second lesson")
             page.click("#courseSpace")
             page.click("#bookAdd")
-            page.get_by_text("Move up", exact=True).last.click()
+            page.locator("#bookList").get_by_text("Move up", exact=True).last.click()
             assert "Second lesson" in page.inner_text("#bookPreview")
             with page.expect_download() as course:
                 page.click("#bookSave")
