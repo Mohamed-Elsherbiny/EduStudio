@@ -85,6 +85,26 @@ def test_creator_walkthrough(width):
         fit()
         page.keyboard.press("Escape")
         assert page.is_hidden("#reader")
+        page.click("#sendLesson")
+        page.fill("#bookTitle", "Motion")
+        fit()
+        page.once("dialog", lambda dialog: dialog.accept())
+        page.locator("#bookList").get_by_text("Edit lesson").click()
+        page.fill("#title", "Renamed lesson")
+        assert "Update lesson" in page.inner_text("#sendLesson")
+        fit()
+        page.click("#sendLesson")
+        assert page.inner_text("#bookCount") == "1 lesson"
+        assert "Renamed lesson" in page.inner_text("#bookPreview")
+        assert "Unsaved" in page.inner_text("#bookState")
+        page.once("dialog", lambda dialog: dialog.accept())
+        page.click("#newLesson")
+        assert page.input_value("#title") == ""
+        assert page.inner_text("#sendLesson") == "Add to course"
+        page.click("#sendLesson")
+        assert page.is_visible("#error")
+        page.click("#courseSpace")
+        assert page.inner_text("#bookCount") == "1 lesson"
         assert not errors
         browser.close()
 

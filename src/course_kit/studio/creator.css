@@ -368,3 +368,13 @@ main:has(#advancedCourse[open]) {
   #courses .layout { grid-template-columns: minmax(0, 1fr); }
   #courses aside { position: static; }
 }
+
+.guideAction {
+  margin-top: 16px;
+  padding: 14px 18px;
+  background: #eeecff;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.guideAction > div { flex: 1 1 260px; min-width: 0; }
+#bookState { color: #493db0; }

@@ -235,7 +235,7 @@ function show(i) {
     "Continue to scenes →",
     "Continue to practice →",
     "Review export →",
-    "Create course",
+    "Create lesson website",
   ][page];
   preview();
   window.scrollTo(0, 0);
@@ -281,6 +281,7 @@ function replace(d, notes = "") {
     !confirm("Replace the current draft? Save a copy first if you need it.")
   )
     return;
+  linkLesson(null);
   fields.forEach((k) => ($(k).value = d[k]));
   $("notes").value = notes;
   lines = d.cues.map((c) => c.text);
@@ -568,6 +569,23 @@ $("exerciseDownload").onclick = () => {
 
 // Keep a separate collection of snapshots. Only allow public lesson fields through.
 let book = [], selectedLesson = 0, bookDirty = false;
+// Track the selected snapshot by identity so moves and title edits are independent.
+let editingLesson = null;
+function linkLesson(lesson) {
+  editingLesson = lesson;
+  $("sendLesson").textContent = lesson ? "Update lesson in course" : "Add to course";
+  $("bookAdd").textContent = lesson ? "Update lesson in course" : "Add current lesson";
+  $("lessonTarget").textContent = lesson
+    ? "Editing “" + lesson.title + "”. Update the course to apply your changes."
+    : "Combine lessons into a reading guide with practice questions.";
+}
+$("newLesson").onclick = () => {
+  const blank = Object.fromEntries(fields.map(key => [key, ""]));
+  if (!replace({ ...blank, cues: [{ text: "" }] })) return;
+  switchSpace("lessonSpace");
+  $("title").focus();
+};
+
 function publicLesson(data) {
   const valid = value => typeof value === "string" && value.trim() && value.length <= 300;
   if (!fields.every(key => valid(data?.[key])) ||
@@ -601,6 +619,9 @@ function editBook(index, message) {
 }
 
 function renderBook(message = "") {
+  $("bookActionHint").textContent = editingLesson
+    ? "Update “" + editingLesson.title + "” with the current draft, including any title change."
+    : "Current draft · " + ($("title").value.trim() || "Untitled lesson");
   const list = $("bookList");
   list.replaceChildren();
   $("bookCount").textContent = book.length === 1 ? "1 lesson" : book.length + " lessons";
@@ -623,9 +644,13 @@ function renderBook(message = "") {
       renderBook();
       $("bookHeading").scrollIntoView({ block: "nearest" });
     }), button("Edit lesson", () => {
-      if (replace(lesson)) switchSpace("lessonSpace");
+      if (!replace(lesson)) return;
+      linkLesson(lesson);
+      switchSpace("lessonSpace");
+      $("title").focus();
     }), up, down, button("Remove", () => {
       if (!confirm("Remove “" + lesson.title + "” from this course?")) return;
+      if (editingLesson === lesson) linkLesson(null);
       book.splice(i, 1);
       editBook(i, "Lesson removed.");
     }));
@@ -642,6 +667,7 @@ function renderBook(message = "") {
 
 function refreshTitle() {
   const title = $("bookTitle").value.trim();
+  $("bookState").textContent = bookDirty ? "Unsaved course changes" : "Continue later";
   $("bookHeading").textContent = title || "Student preview";
   $("bookExport").disabled = !title || !book.length;
   $("bookSave").disabled = !title || !book.length;
@@ -652,20 +678,33 @@ $("bookTitle").oninput = () => {
   $("bookMessage").textContent = "";
 };
 $("bookBack").onclick = () => switchSpace("lessonSpace");
-$("bookAdd").onclick = () => {
+$("sendLesson").onclick = $("bookAdd").onclick = () => {
+  switchSpace("lessonSpace");
+  if (!validate(3)) return;
   try {
     const lesson = publicLesson(draft());
-    if (!$("verify").hidden && !$("checked").checked)
-      return error("Confirm the answer choices in the Practice step of Lesson editor first.");
-    const existing = book.findIndex(item => item.title === lesson.title);
-    if (existing >= 0) {
-      if (!confirm("Replace the lesson with this title in your course?")) return;
-      book[existing] = lesson;
-      editBook(existing, "Lesson updated.");
-    } else {
-      book.push(lesson);
-      editBook(book.length - 1, "Lesson added. Give your course a title and save a copy.");
+    const target = book.indexOf(editingLesson);
+    const matches = book.filter(item => item.title === lesson.title && item !== editingLesson);
+    if (matches.length && (matches.length > 1 || target >= 0)) {
+      show(0);
+      error("Another lesson already has this title. Choose a different title.");
+      $("title").focus();
+      return;
     }
+    let position = target;
+    if (matches.length) {
+      if (!confirm("Replace “" + lesson.title + "” in your course? Cancel to keep both and change the draft title.")) return;
+      position = book.indexOf(matches[0]);
+    }
+    const adding = position < 0;
+    if (adding) position = book.length;
+    book[position] = lesson;
+    linkLesson(null);
+    switchSpace("courseSpace");
+    editBook(position, (adding ? "Lesson added. " : "Lesson updated. ") +
+      ($("bookTitle").value.trim() ? "Save course to keep your changes." : "Name your course and save a copy."));
+    if (!$("bookTitle").value.trim()) $("bookTitle").focus();
+    else $("bookMessage").scrollIntoView({ block: "nearest" });
   } catch (e) { error(e.message); }
 };
 
@@ -696,10 +735,13 @@ for (const id of ["bookFiles", "bookFile"]) {
           throw Error("Choose a file created with Save course. Use Import lesson drafts for individual lessons.");
         const lessons = data.lessons.map(publicLesson);
         if (bookDirty && !confirm("Replace your unsaved course?")) return;
+        linkLesson(null);
         book = lessons;
         $("bookTitle").value = data.title;
-        editBook(0, "Course opened.");
+        selectedLesson = 0;
         bookDirty = false;
+        error();
+        renderBook("Course opened.");
       }
     } catch (e) { error(e.message); }
     finally { $("courses").inert = false; }
@@ -719,6 +761,7 @@ $("bookSave").onclick = () => {
   if (blob.size > 5000000) return error("Split this course into smaller guides to save it under 5 MB.");
   downloadBook("course.json", blob);
   bookDirty = false;
+  refreshTitle();
   $("bookMessage").textContent = "Open course restores this JSON copy. Share the HTML file with students.";
 };
 $("bookExport").onclick = () => {

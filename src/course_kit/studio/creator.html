@@ -44,8 +44,10 @@
               <span id="bookCount"></span>
             </div>
             <div id="bookList"></div>
+            <p id="bookActionHint"></p>
             <div class="row">
               <button id="bookAdd" class="primary">Add current lesson</button>
+              <button id="newLesson">New lesson</button>
               <button id="bookImport">Import lesson drafts</button>
               <input id="bookFiles" type="file" accept=".json" multiple hidden />
             </div>
@@ -59,8 +61,8 @@
             <p>Students get the text and answers. Private notes, video and audio stay out of this file.</p>
             <button id="bookExport" class="primary" disabled>Download student guide (.html)</button>
             <hr />
-            <strong>Continue later</strong>
-            <p>Save an editable copy before closing. Changes in the lesson editor need to be added again.</p>
+            <strong id="bookState" role="status">Continue later</strong>
+            <p>Save an editable JSON copy after each change. Open course restores that copy.</p>
             <div class="row">
               <button id="bookSave">Save course</button>
               <button id="bookOpen">Open course</button>
@@ -86,6 +88,13 @@
             <button id="open">Open draft</button
             ><input id="file" type="file" accept=".json" hidden />
           </div>
+        </div>
+        <div class="guideAction row">
+          <div>
+            <small>OFFLINE COURSE</small>
+            <div id="lessonTarget">Combine lessons into a reading guide with practice questions.</div>
+          </div>
+          <button id="sendLesson">Add to course</button>
         </div>
         <nav aria-label="Lesson steps">
           <button>1　Lesson</button><button>2　Scenes</button
@@ -184,9 +193,9 @@
             </section>
             <section hidden>
               <small>DELIVERY</small>
-              <h1>Create your course</h1>
+              <h1>Export this lesson</h1>
               <p>
-                Each export saves a new editable project in your home folder
+                The website includes only this lesson. For a multi-lesson guide, use Courses &amp; publishing. Each website export saves a new editable project in your home folder
                 under Course Kit. Share the student website ZIP with learners.
               </p>
               <div id="review"></div>
