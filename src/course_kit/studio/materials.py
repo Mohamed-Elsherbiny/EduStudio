@@ -114,7 +114,7 @@ def passages(files, root, cache, query):
     best = []
     skipped = []
     for path in files:
-        name = str(path.relative_to(root))
+        name = path.relative_to(root).as_posix()
         try:
             stat = path.stat()
             key = hashlib.sha256(
@@ -166,7 +166,7 @@ def choose(draft):
         raise ValueError("Enter a folder path or switch to Upload files.")
     root = Path(folder.strip()).expanduser().resolve()
     files = scan(root)
-    names = [str(f.relative_to(root)) for f in files]
+    names = [f.relative_to(root).as_posix() for f in files]
     st.caption(f"{len(files)} documents · {sum(f.stat().st_size for f in files) / MIB:,.1f} MB")
     with st.expander("Included documents"):
         st.text("\n".join(names))
