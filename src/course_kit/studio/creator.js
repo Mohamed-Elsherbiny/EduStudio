@@ -288,6 +288,7 @@ function replace(d, notes = "") {
   scenes();
   change();
   show(0);
+  return true;
 }
 for (const k of [...fields, "notes"]) $(k).oninput = change;
 steps.forEach(
@@ -406,7 +407,7 @@ $("file").onchange = () =>
     replace(data?.draft, data?.notes);
   });
 window.onbeforeunload = (e) => {
-  if (dirty || exerciseDirty) {
+  if (dirty || exerciseDirty || bookDirty) {
     e.preventDefault();
     e.returnValue = true;
   }
@@ -518,7 +519,9 @@ async function switchSpace(id) {
     $(pane).hidden = key !== id;
   }
   $("library").hidden = id !== "lessonSpace";
-  if (id !== "courseSpace" || $("courseFrame").hasAttribute("src")) return;
+  if (id === "courseSpace") renderBook();
+}
+$("retryTools").onclick = async () => {
   $("spaces").inert = true;
   $("retryTools").hidden = true;
   await run("Opening course tools…", async () => {
@@ -528,9 +531,9 @@ async function switchSpace(id) {
   });
   $("retryTools").hidden = !$("courseFrame").hidden;
   $("spaces").inert = false;
-}
+};
 for (const id of Object.keys(workspaces)) $(id).onclick = () => switchSpace(id);
-$("retryTools").onclick = () => switchSpace("courseSpace");
+
 $("exercise").oninput = () => { exerciseDirty = true; };
 $("exerciseDownload").onclick = () => {
   const [title, notes, prompt, solution] =
@@ -561,4 +564,189 @@ $("exerciseDownload").onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
   exerciseDirty = false;
+};
+
+// Keep a separate collection of snapshots. Only allow public lesson fields through.
+let book = [], selectedLesson = 0, bookDirty = false;
+function publicLesson(data) {
+  const valid = value => typeof value === "string" && value.trim() && value.length <= 300;
+  if (!fields.every(key => valid(data?.[key])) ||
+      !Array.isArray(data.cues) || !data.cues.length || data.cues.length > 12 ||
+      !data.cues.every(cue => valid(cue?.text)) ||
+      data.answer.trim().toLowerCase() === data.alternative.trim().toLowerCase())
+    throw Error("Complete the lesson title, goal, scenes, question, two different answers and explanation in Lesson editor first.");
+  return {
+    ...Object.fromEntries(fields.map(key => [key, data[key].trim()])),
+    cues: data.cues.map(cue => ({ text: cue.text.trim() })),
+  };
+}
+
+function readingLesson(lesson, number) {
+  const block = node("article", "");
+  block.append(node("h3", number + ". " + lesson.title), node("strong", lesson.goal));
+  for (const cue of lesson.cues) block.append(node("p", cue.text));
+  const answer = node("details", "");
+  answer.append(node("summary", "Check your answer"), node("strong", lesson.answer), node("p", lesson.feedback));
+  const choices = node("ol", "");
+  for (const choice of [lesson.answer, lesson.alternative].sort()) choices.append(node("li", choice));
+  block.append(node("h4", lesson.question), choices, answer);
+  return block;
+}
+
+function editBook(index, message) {
+  selectedLesson = Math.max(0, Math.min(index, book.length - 1));
+  bookDirty = true;
+  error();
+  renderBook(message);
+}
+
+function renderBook(message = "") {
+  const list = $("bookList");
+  list.replaceChildren();
+  $("bookCount").textContent = book.length === 1 ? "1 lesson" : book.length + " lessons";
+  if (!book.length) list.append(node("p", "Try the sample in Lesson editor, or import one or more files created with Save draft."));
+  book.forEach((lesson, i) => {
+    const card = node("div", "");
+    card.classList.toggle("active", i === selectedLesson);
+    const actions = node("div", "");
+    actions.className = "row";
+    function move(to) {
+      book.splice(to, 0, ...book.splice(i, 1));
+      editBook(to, "Lesson moved to position " + (to + 1));
+    }
+    const up = button("Move up", () => move(i - 1));
+    const down = button("Move down", () => move(i + 1));
+    up.disabled = i === 0;
+    down.disabled = i === book.length - 1;
+    actions.append(button("Preview", () => {
+      selectedLesson = i;
+      renderBook();
+      $("bookHeading").scrollIntoView({ block: "nearest" });
+    }), button("Edit lesson", () => {
+      if (replace(lesson)) switchSpace("lessonSpace");
+    }), up, down, button("Remove", () => {
+      if (!confirm("Remove “" + lesson.title + "” from this course?")) return;
+      book.splice(i, 1);
+      editBook(i, "Lesson removed.");
+    }));
+    card.append(node("strong", (i + 1) + ". " + lesson.title), actions);
+    list.append(card);
+  });
+  const previewBox = $("bookPreview");
+  previewBox.replaceChildren(book.length ? readingLesson(book[selectedLesson], selectedLesson + 1)
+    : node("p", "Add a lesson to see what your students will read."));
+  previewBox.scrollTop = 0;
+  $("bookMessage").textContent = message;
+  refreshTitle();
+}
+
+function refreshTitle() {
+  const title = $("bookTitle").value.trim();
+  $("bookHeading").textContent = title || "Student preview";
+  $("bookExport").disabled = !title || !book.length;
+  $("bookSave").disabled = !title || !book.length;
+}
+$("bookTitle").oninput = () => {
+  bookDirty = true;
+  refreshTitle();
+  $("bookMessage").textContent = "";
+};
+$("bookBack").onclick = () => switchSpace("lessonSpace");
+$("bookAdd").onclick = () => {
+  try {
+    const lesson = publicLesson(draft());
+    if (!$("verify").hidden && !$("checked").checked)
+      return error("Confirm the answer choices in the Practice step of Lesson editor first.");
+    const existing = book.findIndex(item => item.title === lesson.title);
+    if (existing >= 0) {
+      if (!confirm("Replace the lesson with this title in your course?")) return;
+      book[existing] = lesson;
+      editBook(existing, "Lesson updated.");
+    } else {
+      book.push(lesson);
+      editBook(book.length - 1, "Lesson added. Give your course a title and save a copy.");
+    }
+  } catch (e) { error(e.message); }
+};
+
+async function readCourseFile(file) {
+  if (file.size > 5000000) throw Error("Choose a Studio file under 5 MB.");
+  try { return JSON.parse(await file.text()); }
+  catch { throw Error("Choose a JSON file saved by Studio."); }
+}
+$("bookImport").onclick = () => $("bookFiles").click();
+$("bookOpen").onclick = () => $("bookFile").click();
+for (const id of ["bookFiles", "bookFile"]) {
+  $(id).onchange = async () => {
+    const files = [...$(id).files];
+    $(id).value = "";
+    if (!files.length) return;
+    $("courses").inert = true;
+    try {
+      if (id === "bookFiles") {
+        const added = [];
+        for (const file of files) added.push(publicLesson((await readCourseFile(file))?.draft));
+        const first = book.length;
+        book.push(...added);
+        editBook(first, "Imported " + added.length + ". Review each question before sharing.");
+      } else {
+        const data = await readCourseFile(files[0]);
+        if (data?.format !== "studio-guide-1" || typeof data.title !== "string" ||
+            !data.title.trim() || data.title.length > 160 || !Array.isArray(data.lessons) || !data.lessons.length)
+          throw Error("Choose a file created with Save course. Use Import lesson drafts for individual lessons.");
+        const lessons = data.lessons.map(publicLesson);
+        if (bookDirty && !confirm("Replace your unsaved course?")) return;
+        book = lessons;
+        $("bookTitle").value = data.title;
+        editBook(0, "Course opened.");
+        bookDirty = false;
+      }
+    } catch (e) { error(e.message); }
+    finally { $("courses").inert = false; }
+  };
+}
+
+function downloadBook(name, blob) {
+  const link = node("a", "");
+  link.href = URL.createObjectURL(blob);
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+}
+$("bookSave").onclick = () => {
+  const data = { format: "studio-guide-1", title: $("bookTitle").value.trim(), lessons: book };
+  const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+  if (blob.size > 5000000) return error("Split this course into smaller guides to save it under 5 MB.");
+  downloadBook("course.json", blob);
+  bookDirty = false;
+  $("bookMessage").textContent = "Open course restores this JSON copy. Share the HTML file with students.";
+};
+$("bookExport").onclick = () => {
+  const title = $("bookTitle").value.trim();
+  const doc = document.implementation.createHTMLDocument(title);
+  doc.documentElement.lang = "en";
+  const charset = node("meta", "");
+  charset.setAttribute("charset", "utf-8");
+  const viewport = node("meta", "");
+  viewport.name = "viewport";
+  viewport.content = "width=device-width, initial-scale=1";
+  doc.head.prepend(charset, viewport);
+  doc.head.append(node("style", "body{max-width:42rem;margin:auto;padding:1rem;font:18px/1.65 system-ui;color:#192742;overflow-wrap:anywhere}article{border-top:1px solid #ccd3de;margin:2rem 0}h3{font-size:1.45rem}summary,a{cursor:pointer;color:#493db0}details{background:#f4f6fa;padding:1rem;border-radius:12px}p{white-space:pre-wrap}"));
+  const contents = node("ol", "");
+  contents.id = "contents";
+  doc.body.append(node("h1", title), contents);
+  book.forEach((lesson, i) => {
+    const block = readingLesson(lesson, i + 1);
+    block.id = "lesson-" + (i + 1);
+    const entry = node("li", "");
+    const link = node("a", lesson.title);
+    link.setAttribute("href", "#" + block.id);
+    entry.append(link);
+    contents.append(entry);
+    const back = node("a", "Back to contents");
+    back.setAttribute("href", "#contents");
+    block.append(back);
+    doc.body.append(block);
+  });
+  downloadBook("student-guide.html", new Blob(["<!doctype html>", doc.documentElement.outerHTML], { type: "text/html" }));
 };

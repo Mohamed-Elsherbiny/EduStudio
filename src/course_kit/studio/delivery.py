@@ -212,7 +212,27 @@ def upload(root, repo, approval):
     digest, data = snapshot(root, repo)
     if approval != digest:
         raise ValueError("Files changed. Review the upload again.")
+    return upload_reviewed(repo, data)
+
+
+def upload_reviewed(repo, data, *, require_private=False):
+    """First upload from an approved snapshot; never copy the author's Git history."""
     remote = destination(repo) + ".git"
+    if require_private:
+        # Git transport does not expose visibility. Require an authenticated metadata check.
+        try:
+            result = subprocess.run(
+                ["gh", "repo", "view", repo, "--json", "visibility,nameWithOwner"],
+                capture_output=True,
+                check=True,
+                text=True,
+                timeout=30,
+            )
+            identity = json.loads(result.stdout)
+        except (OSError, ValueError, subprocess.SubprocessError):
+            raise ValueError("Sign in with gh auth login to verify repository privacy, or use the ZIP.") from None
+        if identity.get("visibility") != "PRIVATE" or identity.get("nameWithOwner", "").lower() != repo.lower():
+            raise ValueError("The destination must be the verified private GitHub repository.")
     with tempfile.TemporaryDirectory() as work:
         folder = Path(work)
         if git(folder, "ls-remote", "--heads", remote):
@@ -240,7 +260,7 @@ def upload(root, repo, approval):
         return head.decode()
 
 
-def account(root, url, codes):
+def account(root, url, codes, *, full=False):
     st.subheader("2 · Connect sign-in and storage")
     st.markdown(
         "[Create a Supabase project](https://supabase.com/dashboard/new) or use a separate test project. "
@@ -293,15 +313,81 @@ save_progress = true
 save_drafts = true
 navigation_bar = true
 pass_percent = 70
-edition = "1"
-
+edition = "1"'''
+        + (
+            ""
+            if full
+            else f"""\n
 [classroom.courses.{cid}.weights]
-"part01/S01/reflection" = 100''',
+"part01/S01/reflection" = 100"""
+        ),
         language="toml",
     )
-    st.warning(
-        "Standard Quick classrooms allow signed-in learners. Restrict access at the provider before inviting students."
-    )
+    if full:
+        st.caption("Enrolled mode requires verified student identities; add one entry per student in private settings.")
+        st.code(
+            f'''[[classroom.courses.{cid}.students]]
+issuer = "{issuer}"
+subject = "REPLACE_WITH_LEARNER_SUBJECT"
+cohort = "Lab A"''',
+            language="toml",
+        )
+        grading_panel(root, cid)
+    else:
+        st.warning("Quick classrooms allow signed-in learners. Restrict provider access before inviting students.")
+
+
+def grading_panel(root, cid):
+    """Generate an explicit private grading policy; never treat practice quizzes as assessment."""
+    from course_kit.classroom.results import policy
+    from course_kit.studio.full_delivery import assessment_items, equal_weights
+
+    with st.expander("Configure grades and completion records"):
+        try:
+            items = assessment_items(root)
+        except (ValueError, KeyError, OSError, TypeError):
+            st.info("Finish building the course before choosing graded activities.")
+            return
+        if not items:
+            st.info("Add written submissions or coding exercises to enable grading and completion records.")
+            return
+        selected = st.multiselect(
+            "Required graded activities", list(items), format_func=items.get, key=f"assess_{root}"
+        )
+        if not selected:
+            st.caption("No graded activities selected. Learners can still practice and receive feedback.")
+            return
+        identity = hashlib.sha256(json.dumps([str(root), selected]).encode()).hexdigest()
+        weights = {}
+        for item, initial in equal_weights(selected).items():
+            weights[item] = st.number_input(
+                items[item] + " · weight (%)",
+                min_value=0.01,
+                max_value=100.0,
+                value=initial,
+                step=0.01,
+                key=f"weight_{identity}_{item}",
+            )
+        threshold = st.slider("Passing grade (%)", 0, 100, 70, key=f"pass_{root}")
+        edition = st.text_input("Certificate edition", "1", key=f"edition_{root}").strip()
+        try:
+            policy({"weights": weights, "pass_percent": threshold})
+            if not edition:
+                raise ValueError("Enter a nonempty certificate edition.")
+        except ValueError as exc:
+            st.warning(str(exc))
+            return
+        st.caption("Replace pass_percent and edition in the course settings above. Append this weights table once.")
+        st.code(f"pass_percent = {threshold}\nedition = {json.dumps(edition)}", language="toml")
+        st.code(
+            f"[classroom.courses.{cid}.weights]\n"
+            + "\n".join(f"{json.dumps(item)} = {weight:.2f}" for item, weight in weights.items()),
+            language="toml",
+        )
+        st.caption(
+            "A learner receives a printable completion record only after all required items have numeric grades "
+            "and the passing threshold is met. This is not a public certificate verification registry."
+        )
 
 
 def deliver(root, url):
@@ -388,6 +474,75 @@ def verification_panel(root, url, repo, *, access="classroom"):
         st.link_button("Share student link", url)
     else:
         st.warning("Deployment verification pending. Resolve the revision or unchecked items before sharing.")
+
+
+def deliver_full(root, url, *, classroom):
+    """Review a complete generated course, then export or publish the same bytes."""
+    from course_kit.studio.full_delivery import package as full_package
+    from course_kit.studio.full_delivery import snapshot as full_snapshot
+
+    st.subheader("4 · Publish the complete course")
+    st.caption("This includes all built chapters, runtime Python labs and required data. Videos are optional.")
+    st.caption("Direct upload requires authenticated Git and GitHub CLI (gh); ZIP export works without them.")
+    if classroom:
+        access = st.radio(
+            "Course access", ["enrolled", "signed_in"], key="full_access_" + str(root),
+            format_func={"enrolled": "Only enrolled learners and reviewers", "signed_in": "All signed-in users"}.get,
+        )  # fmt: skip
+    else:
+        access = "guest"
+        st.caption("Guest practice requires no account. No classroom records are collected.")
+    repo = st.text_input("GitHub repository", key="full_repo_" + str(root), placeholder="owner/course-name").strip()
+    if not repo:
+        st.markdown("[Create an empty private GitHub repository](https://github.com/new).")
+        return
+    try:
+        base = destination(repo)
+        if st.checkbox("Review runtime files for this repository", key="full_review_" + str(root) + repo + access):
+            from course_kit.deploy_cli import profile
+            from course_kit.validate import validate_course
+
+            problems = validate_course(root) + profile(root, "check", allow_text=True)
+            if problems:
+                st.error("Complete the course validation checks before publishing.")
+                for problem in problems:
+                    st.text(problem)
+                return
+            digest, payload = full_snapshot(root, access, repo)
+            st.caption("Only the following files will be exported. Review private content and data before publishing.")
+            st.text("\n".join(f"{name} · {len(value):,} bytes" for name, value in sorted(payload.items())))
+            st.caption(f"Reviewed snapshot · {digest[:12]}")
+            if st.checkbox("Prepare ZIP for manual publication", key="full_zip_" + digest):
+                st.download_button(
+                    "Download complete Streamlit course ZIP",
+                    full_package(payload),
+                    "full-course.zip",
+                    "application/zip",
+                )
+            approved = st.checkbox(
+                "I reviewed these files and confirmed the destination is a private, empty repository",
+                key="full_private_" + digest,
+            )
+            if st.button("Publish reviewed course to GitHub", key="full_upload_" + digest, disabled=not approved):
+                from course_kit.orchestration import active_job
+
+                if active_job(str(root)):
+                    st.warning("Wait for the running course job to finish and review the files again.")
+                    return
+                current, data = full_snapshot(root, access, repo)
+                if current != digest:
+                    raise ValueError("Files changed. Review the upload again.")
+                st.success("GitHub verified revision " + upload_reviewed(repo, data, require_private=True))
+        st.write("In Community Cloud, select Create app, Python 3.12 and the following entry point.")
+        st.code(base + "/blob/main/cloud/streamlit_app.py")
+        if classroom:
+            st.caption("Copy the private classroom settings into Community Cloud Secrets before deploying.")
+        st.link_button("Open Streamlit Community Cloud", "https://share.streamlit.io/")
+        if url:
+            verification_panel(root, url, repo, access="classroom" if classroom else "guest")
+    except (ValueError, KeyError, TypeError, OSError, subprocess.TimeoutExpired) as exc:
+        st.warning(str(exc) if isinstance(exc, ValueError) and not isinstance(exc, UnicodeError) else
+                   "Check the complete course, runtime dependencies and Git access.")  # fmt: skip
 
 
 def verify_storage(db):

@@ -44,12 +44,19 @@ def plan(root: Path):
 
 
 def panel(root: Path, editing: bool):
+    from course_kit.studio.full_delivery import renderer
+
+    try:
+        renderer(root.resolve())
+        full = True
+    except (ValueError, OSError, SyntaxError):
+        full = False
     st.header("Publish my course")
     st.caption("Personal preview and static practice require no accounts. Choose Classroom to save learner work.")
     mode = st.radio(
         "Where will learners study?", ["Personal", "Guest course", "Classroom", "Static website"], key=f"publish_{root}"
     )
-    if mode in ("Guest course", "Classroom") and (root / "content/part01/lesson.json").is_file():
+    if not full and mode in ("Guest course", "Classroom") and (root / "content/part01/lesson.json").is_file():
         from course_kit.studio.delivery import package_panel
 
         if not st.session_state.get("quick_done"):
@@ -82,19 +89,30 @@ def panel(root: Path, editing: bool):
         except argparse.ArgumentTypeError as error:
             st.error(str(error))
             return
-        codes = st.checkbox("Use Supabase email codes (experimental)", key=f"codes_{root}")
+        codes = st.checkbox("Use Supabase email codes (experimental)", value=full, key=f"codes_{root}")
         st.markdown(
-            "[Configure private sign-in and PostgreSQL settings](https://github.com/Mohamed-Elsherbiny/manim-course-kit/blob/main/docs/classroom.md)"
+            "[Configure private sign-in and PostgreSQL settings]"
+            "(https://github.com/Mohamed-Elsherbiny/manim-course-kit/blob/main/docs/classroom.md)"
         )
         if editing:
             from course_kit.studio.delivery import account
 
-            account(root, url, codes)
+            account(root, url, codes, full=full)
             database_panel(root, url)
             st.subheader("3 · Prepare the files for Streamlit")
         option = " --email-codes" if codes else ""
         st.code(f"course-kit deploy guide --classroom {url}{option}", language="bash")
     else:
+        if full:
+            value = st.text_input(
+                "Planned app URL", placeholder="https://my-course.streamlit.app", key=f"guest_url_{root}"
+            )
+            if value:
+                try:
+                    url = deploy.app_url(value)
+                except argparse.ArgumentTypeError as error:
+                    st.warning(str(error))
+                    return
         st.caption("Guest lessons require no database or Google OAuth setup.")
         st.code("course-kit deploy guide", language="bash")
     if not editing:
@@ -136,9 +154,16 @@ def panel(root: Path, editing: bool):
             st.success("Local cloud files prepared.")
         st.session_state.pop(key)
         lines = []
-        problems = deploy.guide(
-            root, url, action="check", email_codes=codes, emit=lambda *items: lines.append(" ".join(items))
-        )
+        if full:
+            from course_kit.studio.full_delivery import chapters
+
+            chapters(root)
+            problems = deploy.profile(root, "check", allow_text=True)
+            st.caption("Review and publish the runtime snapshot below; local authoring Git history stays private.")
+        else:
+            problems = deploy.guide(
+                root, url, action="check", email_codes=codes, emit=lambda *items: lines.append(" ".join(items))
+            )
         for line in lines:
             marker = "[classroom]" if codes else "[auth]"
             if line.startswith("Classroom setup") and marker in line:
@@ -147,7 +172,7 @@ def panel(root: Path, editing: bool):
                 st.code(marker + config, language="toml")
             else:
                 st.text(line)
-        if url:
+        if mode == "Classroom":
             st.caption("After configuring private settings locally, preview database migrations.")
             st.code(f"course-kit deploy database --classroom {url}", language="bash")
         if problems:
@@ -163,7 +188,11 @@ def panel(root: Path, editing: bool):
         # Dependency export errors may contain private package URLs.
         st.error("Could not prepare files. Check Git, uv and the lock file locally.")
     finally:
-        if url:
+        if full:
+            from course_kit.studio.delivery import deliver_full
+
+            deliver_full(root, url, classroom=mode == "Classroom")
+        elif url:
             deliver(root, url)
         elif mode == "Guest course":
             from course_kit.studio.delivery import destination, verification_panel
