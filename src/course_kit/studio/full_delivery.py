@@ -89,6 +89,7 @@ def equal_weights(items):
     weight, remainder = divmod(10000, len(items))
     return {item: (weight + (index < remainder)) / 100 for index, item in enumerate(items)}
 
+
 def renderer(root):
     """Recognize the generated template; never import or rewrite arbitrary custom apps."""
     tree = ast.parse(_regular(root, "streamlit_app.py").read_text(encoding="utf-8"))
