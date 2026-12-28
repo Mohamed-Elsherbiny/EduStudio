@@ -125,8 +125,10 @@ class JobAPI:
         self.lock = threading.Lock()
 
     def action(self, action, data):
-        if not isinstance(data, dict) or set(data) != FIELDS[action] or not all(
-            isinstance(value, str) for value in data.values()
+        if (
+            not isinstance(data, dict)
+            or set(data) != FIELDS[action]
+            or not all(isinstance(value, str) for value in data.values())
         ):
             raise ValueError("Invalid job request.")
         if action == "job-courses":

@@ -66,7 +66,7 @@ def test_build_preview_and_changed_course_needs_new_review(tmp_path):
     preview = api.action("job-preview", {"course": first, "preset": "build"})
     assert preview["steps"][0]["tool"] == "factory_build"
     assert preview["build"]["provider"] == "GitHub Copilot"
-    outline.write_text("{\"revised\":true}", encoding="utf-8")
+    outline.write_text('{"revised":true}', encoding="utf-8")
     with pytest.raises(ValueError, match="inputs changed"):
         api.action("job-submit", {"course": first, "approval": preview["digest"]})
     preview = api.action("job-preview", {"course": first, "preset": "build"})
