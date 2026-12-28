@@ -12,8 +12,13 @@ This walkthrough uses the development version on GitHub. You can try the sample 
 
 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once. [Download the project ZIP](https://github.com/Mohamed-Elsherbiny/EduStudio/archive/refs/heads/main.zip) and extract it.
 2. Open **Course Studio.cmd** on Windows or **Course Studio.command** on macOS. Leave the launcher open while it downloads dependencies and starts the browser editor.
-3. Choose **try a sample lesson**. Open **Preview complete lesson** under **Export** and answer the practice question as a student.
-4. Change the question or its explanation, preview it again and choose **Save draft**. Keep the downloaded JSON for editing. To share the lesson, export a website ZIP, extract it and open `index.html` to check the result.
+3. In **My courses**, choose **Try a sample**. Open **Student preview** and answer the robot question.
+4. Choose **Edit lesson**, change the explanation and select **Save changes**. Return to **My courses** to reopen your work.
+5. Choose **Review & export HTML** and **Download student guide (.html)**. Open the file offline and check the answers before sharing.
+
+[Course library guide](docs/course-library.md) · [Hosted classroom setup](docs/full-course-studio.md)
+
+The local library uses React and FastAPI. No Node installation or external database is needed. **Lesson studio** opens the single-lesson editor. For a hosted course, choose **Download course material** and use that Markdown file in a new build. **Cloud publishing** leads to the optional Streamlit tools for separate hosted course projects.
 
 On Linux or if you prefer a terminal, run this from the extracted folder for step 2.
 
@@ -33,6 +38,8 @@ uv run --locked --no-dev --extra factory --extra classroom edustudio studio --ed
 For example, ask students to predict what happens when a sensor becomes noisier. Show two measurements, let them revise their prediction and explain the answer. Start with that single lesson. Add an interactive lab in a full course when students are ready to experiment.
 
 ## Build a multi-lesson guide without Streamlit
+
+Use [My courses](docs/course-library.md) for local saving and drag-and-drop ordering. The following steps describe the alternate **Lesson studio** workflow.
 
 1. Finish a lesson and choose **Add to course**. Studio takes you to any missing step.
 2. Name the course. Choose **New lesson** to start another or **Import lesson drafts** to add saved lessons.
@@ -276,7 +283,7 @@ course-kit new C:\path\to\materials C:\path\to\my_course --lang en --model claud
 
 # 3. Review it: the course app opens by itself; Course Studio shows content, media status and problems
 cd C:\path\to\my_course
-course-kit studio --edit                 # http://localhost:8601 (new lesson editor)
+course-kit studio --edit                 # http://localhost:8601 (local course library with factory extra)
 
 # 4. Iterate on the preview, then build the rest
 course-kit revise "what to change"
@@ -825,6 +832,9 @@ Install [uv](https://docs.astral.sh/uv/) once. In a trusted checkout, double-cli
 **Course Studio.command** on macOS or **Course Studio.cmd** on Windows. The launcher
 downloads dependencies on first use and starts a local editing session. Keep its window open.
 You can also run `uv run --locked --no-dev --extra factory course-kit studio --edit`.
+
+Choose **Lesson studio** in the top bar.
+
 1. **Lesson** — write a title and goal, or expand **Start from notes or a PDF**. Import up to 20 pages (25 MB, 24,000 characters). Select one line per scene or draft with a downloaded Ollama model.
 2. **Scenes** — edit, move and preview up to twelve narration passages.
 3. **Practice** — write two answer choices and an explanation. Test the question in the preview.
@@ -834,7 +844,7 @@ Use **Save draft** to download a JSON file with your notes and lesson text. **Op
 
 ### Courses and publishing in Studio
 
-Select **Offline exercise** to download a standalone practice page, or **Courses & publishing**
+In **Lesson studio**, select **Offline exercise** to download a standalone practice page, or **Courses & publishing**
 to open existing folders, create multi-part courses, illustrate lessons, run builds and publish.
 Switch workspaces without closing the tab to keep your draft. Save before closing.
 The course panel runs locally using Streamlit on demand. For classroom tools launch with

@@ -296,7 +296,13 @@ The tutoring runtime is independent of the course-generation/authoring agent (#1
 
 **Safety and release:** guest/offline/static and existing signed-in courses remain functional with tutor off or unavailable. MVP is enrolled/authenticated by default, with no privileged tutor writes, secret leakage or unreviewed sources. Keep tutor history separate from academic work. Before real student use, obtain institutional review of lawful basis, notice, DPA, provider terms, residency/transfers, data minimization, retention/deletion, accessibility/minors and DPIA as applicable; do not claim compliance based on tests. Reuse #39/#43 for aggregate instructor analytics, #20/#21 for learning-evidence research (no duplicate analytics or research issue). Record simulated, CI and actual hosted evidence separately; previous live auth remains deferred until separate approval. Use disposable synthetic accounts and staging only; never modify production databases/deployments, or authorize spend/release from this roadmap.
 
-## 2.0 · Evaluate a dedicated web Studio
+## Studio migration · React and FastAPI
+
+The [course library](docs/course-library.md) covers local authoring, practice, ordering, persistence and handoff to the browser editor. Keep the existing Streamlit player and Full Course Studio available.
+
+Next, expose factory job status, cancellation and approval through the local API. Verify interrupted builds and recovery before migrating classroom settings, credential connections and publishing. Preserve explicit approvals and test rollback with isolated fixtures. Evaluate desktop packaging after the browser workflow passes instructor trials. Retire the Streamlit authoring UI only after feature parity and migration tests.
+
+### Instructor comparison
 
 The [local prototype and browser measurements](experiments/studio/README.md) cover scene editing,
 export and an automated accessibility check. Keep Streamlit until instructor testing is complete.
@@ -315,7 +321,7 @@ This index includes pending work from PRs #4–#6. CI success alone does not mea
 | [#25](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/25) | P0 | P0.3 09.1 | [PR #33](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/33) in review. Four local checks passed. Follow-up in #17. |
 | [#8](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/8) | P0 | 13.2 | PR #23 passed CI. Synthetic narration diagnostics only. |
 | [#12](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/12) | P0 | UX.3 13.1 13.2 | Needs clean Windows and macOS hosts. Verify interrupted setup, offline voice and repair after #8. |
-| [#18](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/18) | P0 | UX.2 ED.5 20.1 | Needs five instructors. Separate creation from publishing. Use observed friction to prioritize provider, art, timeline and frontend work. |
+| [#18](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/18) | P0 | UX.2 ED.5 20.1 | React library and FastAPI available for comparison. Still needs five instructors. Use observed friction to prioritize provider, art, timeline and frontend work. |
 | [#17](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/17) | P0 | P0.3 09.1 10.4 08.4 | After #11 and #25, rehearse shared publishing, enrollment and rollback. Verify two courses with overlapping IDs. |
 | [#7](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/7) | P1 | 04.7 | PR #22 passed CI for frozen SQLite comparisons. |
 | [#10](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/10) | P1 | 04.7 09.1 | Needs private six-chapter rehearsal after #7 and before wider rollout. |

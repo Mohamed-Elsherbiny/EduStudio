@@ -430,3 +430,5 @@ nav .complete::before { content: "✓ "; color: #087457; }
 nav .complete:not([aria-current="step"]) { border-bottom-color: #17836a; }
 [aria-invalid="true"] { outline: 2px solid #ad3929; outline-offset: 2px; }
 #editor #error { margin: 6px 0 14px; padding: 8px 12px; }
+header a {color:inherit; font-weight:600;}
+@media(max-width:600px){header{flex-wrap:wrap;font-size:16px}}

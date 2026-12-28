@@ -19,6 +19,8 @@ deployment repository. Never point a pilot at the existing EKF production databa
 
 ## Start
 
+From [My courses](course-library.md), choose **Cloud publishing** then **Open advanced tools**. This opens the Streamlit workspace. To reuse a guide, select **Download course material** in the library and add the resulting Markdown to the new project’s materials. This starts a new build. Check the generated questions and answer keys separately. For a direct launch, follow the steps below.
+
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and extract the [development ZIP](https://github.com/Mohamed-Elsherbiny/EduStudio/archive/refs/heads/main.zip). Keep the launcher window open during your session.
 
 Open `Full Course Studio.command` on macOS, `Full Course Studio.cmd` on Windows, or run the following command from the extracted folder.
