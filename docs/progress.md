@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**28 December · Local job API (#18, #40).** The teacher-first publishing changes in [#61](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/61) were reconciled with the renamed repository and React library; the combined [CI run](https://github.com/Mohamed-Elsherbiny/EduStudio/actions/runs/52317908023) passed, and the PR merged. The next local Studio increment adds a scoped FastAPI review, submit, status, cancel and resume interface for the existing worker. Source/outline/config changes invalidate build review; arbitrary paths/commands, custom agents and raw logs are excluded. API tests exercise synthetic queued/cancelled/resumed jobs and stale approval. React controls and live provider/hosted tests remain open. No production changes.
+
 **28 December · EKF fixes.** [#60](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/60) and [#62](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/62) passed CI and merged. #59 closed; handled write/rename failures can be retried without overwriting an existing private grading plan. Session 4 reports the correct radius source for matching or fallback synthetic data. #35 remains open for numerical parity, phone data, account switching and hosted rehearsal.
 
 **28 December · Teacher-first publishing (#40, #28, #18).** Local development increment:

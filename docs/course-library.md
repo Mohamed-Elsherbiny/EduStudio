@@ -38,6 +38,10 @@ The local library lives in `~/Course Kit/Studio/library.sqlite3` under your user
 
 If you see only the lesson editor, run the command above from the current source checkout with the factory extra. If the port is busy add `--port 8602`. Without `--edit`, Studio only shows summaries of supplied course folders.
 
+## Registered course jobs (development API)
+
+When launching the editing Studio with an existing factory course, pass `--course /path/to/course` (repeatable), or run from the course directory. The FastAPI adapter exposes local job list/status, prepared validation or draft full-build review, explicit approval, cancellation and reviewed resume. It accepts only course IDs derived from those registered folders; the browser may not supply arbitrary paths, command strings or execution plans. The same worker and job records power the advanced tools. Review a new plan if content or build inputs change; the build review identifies the saved Copilot model and fingerprints the outline, converted source files and factory configuration. No model traffic occurs during preview. Custom agents, detailed logs and other plans remain in the advanced tools. Approval is session-local; status survives Studio restart. The UI for these endpoints is not yet integrated into My courses.
+
 ## For contributors
 
 The React and TypeScript sources live in [ui](../ui). From that directory run `npm ci` and `npm run build` to type-check and rebuild the bundled JS and CSS. Commit those assets with the source. The FastAPI adapter reuses the existing Python workspace for local models, narration, generation and advanced tools. It serves only loopback requests and checks origin and session token for writes.
