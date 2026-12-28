@@ -1,14 +1,16 @@
-# Course Kit
+# EduStudio
 
 **Turn your lecture notes into a lesson students can watch, explore and practise.** Start with one question, share an offline guide, or build a hosted course with sign-in, assignments and feedback.
 
 Our goal is for teachers to take a course from their first outline to a working classroom in Studio. Teachers decide what students should learn, review the material and choose when to publish. Studio handles the build and guides setup. Today, hosting still requires account setup and a final deployment in Streamlit Community Cloud.
 
+EduStudio was previously called Course Kit. Existing courses keep their `~/Course Kit` workspace, `manim-course-kit` package and `course_kit` imports. The source checkout supports both `edustudio` and `course-kit`. Older releases use `course-kit`.
+
 ## Try your first lesson
 
 This walkthrough uses the development version on GitHub. You can try the sample locally without an AI account, a database or a hosting account.
 
-1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once. [Download the project ZIP](https://github.com/Mohamed-Elsherbiny/manim-course-kit/archive/refs/heads/main.zip) and extract it.
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once. [Download the project ZIP](https://github.com/Mohamed-Elsherbiny/EduStudio/archive/refs/heads/main.zip) and extract it.
 2. Open **Course Studio.cmd** on Windows or **Course Studio.command** on macOS. Leave the launcher open while it downloads dependencies and starts the browser editor.
 3. Choose **try a sample lesson**. Open **Preview complete lesson** under **Export** and answer the practice question as a student.
 4. Change the question or its explanation, preview it again and choose **Save draft**. Keep the downloaded JSON for editing. To share the lesson, export a website ZIP, extract it and open `index.html` to check the result.
@@ -16,7 +18,7 @@ This walkthrough uses the development version on GitHub. You can try the sample 
 On Linux or if you prefer a terminal, run this from the extracted folder for step 2.
 
 ```bash
-uv run --locked --no-dev --extra factory --extra classroom course-kit studio --edit
+uv run --locked --no-dev --extra factory --extra classroom edustudio studio --edit
 ```
 
 ## What would you like to teach?
@@ -64,11 +66,11 @@ These videos show the legacy editor. Use the walkthrough above for the current e
 
 **Full Course Studio (development)** · [Build and deploy a complete multi-chapter course](docs/full-course-studio.md). Use the dedicated Windows/macOS launcher for the guided factory and classroom workflow.
 
-**Classroom edition 2.0.1** · [GitHub download](https://github.com/Mohamed-Elsherbiny/manim-course-kit/releases/tag/v2.0.1) · [Install, deploy and upgrade](docs/v2.md). Includes signed-in navigation, optional drafts, weighted results and completion records. See the release guide for the experimental importer, grading worker and external media workflow.
+**Classroom edition 2.0.1** · [GitHub download](https://github.com/Mohamed-Elsherbiny/EduStudio/releases/tag/v2.0.1) · [Install, deploy and upgrade](docs/v2.md). Includes signed-in navigation, optional drafts, weighted results and completion records. See the release guide for the experimental importer, grading worker and external media workflow.
 
 ## How the course engine fits in
 
-Course Kit is the shared engine behind narrated **Manim + Streamlit** courses. A course built with it consists of:
+EduStudio includes the shared engine behind narrated **Manim + Streamlit** courses. A course built with it consists of:
 
 - pre-rendered **Manim Community Edition** chapter videos, each beat timed to a narration cue;
 - **offline narration** synthesized with Kokoro-82M (or instructor recordings), cached per cue;
@@ -264,7 +266,7 @@ flowchart TB
 
 ```powershell
 # 1. Once per machine (details in "Installation" below)
-uv tool install --python 3.12 "manim-course-kit[factory]"   # or --editable "path\to\manim-course-kit[factory]"
+uv tool install --python 3.12 "manim-course-kit[factory]"   # or --editable "path\to\EduStudio[factory]"
 copilot login
 
 # 2. Create the course from a folder of material: outline + a complete first chapter (video included)
@@ -401,9 +403,9 @@ example course only; build the parts with Copilot Chat and the skills (`add-cour
 
 For v2.0.1 follow the [GitHub installation steps](docs/v2.md). The following commands target the earlier PyPI channel.
 
-course-kit is published on PyPI as **`manim-course-kit`** (the import name stays `course_kit`
+EduStudio is published on PyPI as **`manim-course-kit`** (the import name stays `course_kit`
 and the command stays `course-kit`); the source is at
-<https://github.com/Mohamed-Elsherbiny/manim-course-kit>. Install the command once, globally:
+<https://github.com/Mohamed-Elsherbiny/EduStudio>. Install the command once, globally:
 
 ```powershell
 $env:UV_NATIVE_TLS = "1"                                   # behind a TLS-inspecting proxy (the factory sets it itself)
@@ -415,8 +417,8 @@ To work on the engine itself, install from a checkout instead, editable, so engi
 immediately:
 
 ```powershell
-git clone https://github.com/Mohamed-Elsherbiny/manim-course-kit.git
-uv tool install --python 3.12 --editable "path\to\manim-course-kit[factory]"
+git clone https://github.com/Mohamed-Elsherbiny/EduStudio.git
+uv tool install --python 3.12 --editable "path\to\EduStudio[factory]"
 ```
 
 In an existing environment, `uv pip install manim-course-kit` (add `[render]`, `[narration]` or

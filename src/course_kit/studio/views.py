@@ -1,4 +1,4 @@
-"""Course Studio views: course explorer (left), lesson workspace (center), assistant, build and jobs (right).
+"""EduStudio views: course explorer (left), lesson workspace (center), assistant, build and jobs (right).
 
 Every course is read through :mod:`course_kit.studio.data` with an explicit root. Opening a course and
 browsing it writes nothing. Write controls (field and cue edits, AI requests, builds, job control,
@@ -81,7 +81,7 @@ def _toggle_home() -> None:
 
 def explorer() -> tuple[str | None, str | None]:
     sb = st.sidebar
-    sb.markdown("### :material/edit_note: Course Studio")
+    sb.markdown("### :material/edit_note: EduStudio")
     courses = configured_courses()
     if courses:
         if ss.get("studio_course") not in courses:
@@ -918,7 +918,7 @@ def right_panel(root: str, chapter_id: str, part_id: str) -> None:
 
 
 def main() -> None:
-    st.set_page_config(page_title="Course Studio", page_icon=":material/edit_note:", layout="wide")
+    st.set_page_config(page_title="EduStudio", page_icon=":material/edit_note:", layout="wide")
     if created := ss.pop("studio_created_course", None):
         from course_kit.studio.start import open_created
 

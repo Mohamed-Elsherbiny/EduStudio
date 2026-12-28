@@ -1,4 +1,4 @@
-# Full Course Studio · from teaching material to a hosted course
+# EduStudio · Full Course Studio · from teaching material to a hosted course
 
 Use Full Course Studio when you want students to open a course link and work through chapters. For a single lesson or an offline reading guide, [try the sample in Course Studio](../README.md#try-your-first-lesson).
 
@@ -19,7 +19,7 @@ deployment repository. Never point a pilot at the existing EKF production databa
 
 ## Start
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and extract the [development ZIP](https://github.com/Mohamed-Elsherbiny/manim-course-kit/archive/refs/heads/main.zip). Keep the launcher window open during your session.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and extract the [development ZIP](https://github.com/Mohamed-Elsherbiny/EduStudio/archive/refs/heads/main.zip). Keep the launcher window open during your session.
 
 Open `Full Course Studio.command` on macOS, `Full Course Studio.cmd` on Windows, or run the following command from the extracted folder.
 
