@@ -12,9 +12,12 @@ live accounts, real project provisioning or production EKF changes. Tests use fi
 responses and local files. Local Python 3.12.16 clean full suite: 467 passed, 10 skipped, 5 subtests
 passed (14 shallow-clone warnings); Ruff source/test/script checks and formatting passed. The first
 full run encountered Copier errors from test-generated nested Git directories in the checkout;
-removed them and reran with a separate TMPDIR and pytest basetemp. Keep the zero-configuration acceptance items and #11/#17/#18 open:
+removed them and reran with a separate TMPDIR and pytest basetemp. Keep the zero-configuration
+acceptance items and #11/#17/#18 open:
 native credential storage, provider setup, existing portal updates and real hosted recovery remain
 unverified.
+
+**28 December · Smart Teacher planning** · [#49](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/49), ST.1–ST.8 (#52 #50 #51 #54 #56 #55 #53 #57). Optional provider-independent course tutor, grounded retrieval, scoped profiles/privacy, assessment/budget controls, Studio/Cloud integration and future adaptive/simulation/voice features. See [roadmap](../ROADMAP.md#post-deployment--smart-teacher--adaptive-learning-28-december-2026). No implementation, release, provider calls, DB changes or deployment. Existing P0 classroom/LP.6 and hosted gates remain unchanged; live sign-in still deferred. Next: continue the existing P0/P1 order; optional offline mock prototype only when capacity permits.
 
 **27 December · Browser Studio.** The default editor now creates a single English lesson from a draft, notes or a PDF. Use `--legacy` for the older workflows. The standalone [robot classroom deployment](https://github.com/Mohamed-Elsherbiny/manim-course-kit/tree/08e12b6014cc2e070cd0ecee5f541c9eb6f3bace) is retained in the merge history. Its deployment files must stay separate from the toolkit root.
 

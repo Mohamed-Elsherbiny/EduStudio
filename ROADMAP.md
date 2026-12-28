@@ -291,6 +291,35 @@ existing portal updates, persistent connections, verified auth/SMTP and automate
 
 Release gate: #31 remains the release readiness owner. Report local/CI, staging and hosted evidence separately. The owner previously deferred live sign-in testing; require new authorization and separate staging accounts before closing #11 or claiming full live parity. Keep previous release, standalone guest/offline and update/rollback paths functional. No production changes or release are authorized by this roadmap.
 
+## Post-deployment · Smart Teacher & Adaptive Learning (28 December 2026)
+
+Parent [#49](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/49). Optional track after the existing classroom and deployment milestones, not a prerequisite for LP.6a–e, the EKF parity plan, hosted gates #11/#17, instructor trials #18 or release readiness #31. P2 work starts when it does not divert unblocked P0/P1 work; isolated mock prototypes can proceed independently. P3 simulation/voice experiments do not gate the initial tutor release. This is planning, not implementation or a release commitment.
+
+### Architecture and delivery
+
+The tutoring runtime is independent of the course-generation/authoring agent (#15). Extend the existing Full Course Studio, runtime-only snapshot, Streamlit hooks and course-scoped classroom service; do not introduce a second publisher, login or grading system. Proposed versioned per-course configuration defaults off, with server-only private credentials, optional pinned runtime extra, chat and embedding adapter protocols, instructor-approved content index, and course/student-scoped data and usage controls. Support local/open-weight inference (Ollama or compatible endpoints), hosted open-weight routes and commercial providers; verify adapter-specific capabilities, terms and costs before use. No automatic provider fallback, paid probes or external data transfer. Community Cloud calls a reachable external inference endpoint; no model weights or training on the app host.
+
+- [ ] ST.0 Track the optional Smart Teacher and adaptive-learning epic and integration acceptance [#49](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/49).
+- [ ] ST.1 Provider adapters, model selection, streaming and mock contract tests [#52](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/52).
+- [ ] ST.2 Approved course knowledge, scoped retrieval, versioned indexing and lesson/cue citations [#50](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/50).
+- [ ] ST.3 Authenticated student profiles, optional Supabase migrations and institutional privacy review [#51](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/51).
+- [ ] ST.4 Teaching/assessment policy, answer-key protection, injection resistance and atomic budgets [#54](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/54).
+- [ ] ST.5 Studio configuration, accessible learner chat and optional hosted integration [#56](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/56).
+- [ ] ST.6 Adaptive formative practice and evidence-based learner guidance [#55](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/55).
+- [ ] ST.7 Future approved simulation tools and validated interactive visualizations [#53](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/53).
+- [ ] ST.8 Future opt-in speech input/output and text fallback [#57](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/57).
+
+| Phase | Dependencies | Acceptance gate |
+| --- | --- | --- |
+| A · Contracts | #52; coordinate #15/#28 | Disabled means zero new dependencies/calls; deterministic fake, explicit open-weight and commercial endpoint probes with approval; streaming/cancel/timeout/redaction tests. |
+| B · Grounding and private storage | #50/#51 after contracts; #36/#37 for connected readiness | Approved student-visible excerpts only, math-aware retrieval, versioned citation anchors; at least 18/20 seeded relevant queries in top 5, no private keys/answers or cross-course retrieval; two learners/two courses with duplicate IDs, export/delete/retention, migration rerun and rollback. Supabase PostgreSQL with reviewed optional pgvector; local rehearsal without cloud. |
+| C · Safe tutoring | #54 after A/B, #38/#41 assessment policy | Server-derived graded context, deterministic retrieval exclusion and restricted hints; no grade writes or arbitrary execution. Test injection, canaries, revoked access, concurrent quota reservations, estimated vs actual usage, provider outage and emergency disable. |
+| D · Optional MVP | #56 after A–C; #40 core, #11/#17 for hosted evidence | Existing Studio build/review/Publish flow adds tutor toggle, model, lesson sources, teaching language/style, assessment/retention/budget controls, approved preflight and private Secrets handoff. Learner opens chat in main lesson without role selector; accessible streaming/citations/reset and graceful offline/outage fallback. Fresh/upgrade Quick, multi-chapter and catalog; exact revision, external endpoint, restart, sign-out, isolation and disable on separate approved Cloud staging. 4/5 instructors independently configure/preview after existing publishing trials. |
+| E · Adaptive follow-on | #55 after MVP; #37/#39/#43/#20/#21 | Use consented, course-scoped learning evidence with provenance and uncertainty; explain recommendations, let learners correct/reset/override; verified practice only, no grade changes; reuse aggregate analytics and evaluation tickets. No effectiveness claim without evidence. |
+| F · Future experiments | #53/#57 after MVP | Teacher-approved typed simulation tools with bounded parameters, outputs checked against deterministic EKF fixtures and no generated code execution; opt-in microphone, transcript preview, provider privacy/budget, no raw-audio retention by default, text fallback. |
+
+**Safety and release:** guest/offline/static and existing signed-in courses remain functional with tutor off or unavailable. MVP is enrolled/authenticated by default, with no privileged tutor writes, secret leakage or unreviewed sources. Keep tutor history separate from academic work. Before real student use, obtain institutional review of lawful basis, notice, DPA, provider terms, residency/transfers, data minimization, retention/deletion, accessibility/minors and DPIA as applicable; do not claim compliance based on tests. Reuse #39/#43 for aggregate instructor analytics, #20/#21 for learning-evidence research (no duplicate analytics or research issue). Record simulated, CI and actual hosted evidence separately; previous live auth remains deferred until separate approval. Use disposable synthetic accounts and staging only; never modify production databases/deployments, or authorize spend/release from this roadmap.
+
 ## 2.0 · Evaluate a dedicated web Studio
 
 The [local prototype and browser measurements](experiments/studio/README.md) cover scene editing,
@@ -336,4 +365,13 @@ This index includes pending work from PRs #4–#6. CI success alone does not mea
 | [#41](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/41) | P1 | LP.7 | [2.0 scope](docs/v2.md) · Full acceptance pending. Add cohort schedules, time zones, extensions, attempt policies and assessment weights with validation and student previews. |
 | [#42](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/42) | P1 | LP.8 | Private completion record shipped; scoped explicit awards, PDF, consent, exact-ID verification, revocation and LinkedIn after #36 #38 #39 #41. |
 | [#43](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/43) | P2 | LP.9 | [2.0 scope](docs/v2.md) · Full acceptance pending. Use aggregate exercise outcomes to identify difficult concepts and link evidence to lesson revisions in Studio. Coordinate with #20 and #21. |
+| [#49](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/49) | P2 | ST.0 | Planning only; MVP after existing P0/P1 milestones, no reverse dependency. |
+| [#52](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/52) | P2 | ST.1 | Provider contracts/mock, approved local/open-weight and commercial tests; coordinate #15 #28. |
+| [#50](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/50) | P2 | ST.2 | Approved index, retrieval/citations and injection/cross-course tests; integrate #52 #51. |
+| [#51](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/51) | P2 | ST.3 | Scoped tutor data and optional Supabase migrations; #36 #37 identity/progress; privacy review. |
+| [#54](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/54) | P2 | ST.4 | After #52 #50 #51 and #38 #41; hints, red-team and atomic budget checks. |
+| [#56](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/56) | P2 | ST.5 | After #52 #50 #51 #54; reuse #40 #11 #17, optional Studio and hosted tutor MVP. |
+| [#55](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/55) | P2 | ST.6 | After #56; reuse #37 #39 #43 #20 #21; evidence-based practice, not grading. |
+| [#53](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/53) | P3 | ST.7 | After MVP and #35; bounded approved tools, deterministic numerical tests. |
+| [#57](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/57) | P3 | ST.8 | After MVP and #51; optional speech, consent, deletion, text fallback. |
 | [#30](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/30) | Archive | P0.1 P0.2 P0.3a P0.3b UX.1 UX.4 04.1 04.2 04.3 04.4 04.5 04.6 05.1 05.3 05.4 05.5 05.6 06.1 06.3 06.4 06.5 07.1 07.2 07.3 07.4 07.5 08.1 08.2 08.3 08.4 10.1 10.2 10.3 12.3 13.1 14.2 15.1 | All 40 checked items on main at d33e5c3. The closed import preserves scope and does not certify later rollout. |
