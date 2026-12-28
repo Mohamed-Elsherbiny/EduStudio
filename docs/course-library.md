@@ -46,4 +46,4 @@ When launching the editing Studio with an existing factory course, pass `--cours
 
 The React and TypeScript sources live in [ui](../ui). From that directory run `npm ci` and `npm run build` to type-check and rebuild the bundled JS and CSS. Commit those assets with the source. The FastAPI adapter reuses the existing Python workspace for local models, narration, generation and advanced tools. It serves only loopback requests and checks origin and session token for writes.
 
-Run `uv run --with playwright python -m playwright install chromium` then `uv run --with playwright python -m pytest tests/test_dashboard.py tests/test_creator_browser.py`. Use a disposable workspace. Test real provider sign-in and deployment separately.
+Run `uv run --with playwright python -m playwright install chromium` then `uv run --with playwright python -m pytest tests/test_dashboard.py tests/test_creator_browser.py`. Use a disposable workspace. The wheel CI also installs the factory extra and runs the React dashboard tests with an explicit Chrome executable, rather than silently skipping the browser cases. Test real provider sign-in and deployment separately.

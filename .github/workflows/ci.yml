@@ -53,6 +53,15 @@ jobs:
           .wheel-test/bin/python -m pytest tests/test_creator_browser.py
           .wheel-test/bin/python scripts/check_guest.py
           .wheel-test/bin/python scripts/check_static_playback.py
+      - name: Verify the React course library in an installed wheel
+        run: |
+          wheel=$(find dist -maxdepth 1 -name '*.whl' -print -quit)
+          uv pip install --python .wheel-test/bin/python "${wheel}[factory]"
+          .wheel-test/bin/edustudio --help
+          .wheel-test/bin/python -c 'import playwright.sync_api; from course_kit.studio import dashboard'
+          export STUDIO_TEST_CHROMIUM="$(command -v google-chrome || command -v chromium)"
+          test -x "$STUDIO_TEST_CHROMIUM"
+          .wheel-test/bin/python -m pytest -rs tests/test_dashboard.py
       - name: Scaffold and preview two courses with overlapping chapter IDs
         run: |
           uv pip install --python .wheel-test/bin/python copier plotly
@@ -76,7 +85,7 @@ jobs:
           if-no-files-found: error
 
   publish-stable:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/release/v2.0.1' && github.repository == 'Mohamed-Elsherbiny/manim-course-kit'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release/v2.0.1' && github.repository == 'Mohamed-Elsherbiny/EduStudio'
     needs: [test, build, teaching-review, upgrade-render, moodle-import, email-staging]
     runs-on: ubuntu-latest
     permissions:
