@@ -265,6 +265,30 @@ One Publish flow for Quick, trusted custom multi-chapter and catalog apps; resum
 4. **Connect Streamlit** — create/select app using supported interfaces; guided owner handoff if provisioning/secrets cannot be automated through documented APIs. Show exact repository, branch, entry point and Python version, provide private secrets copy step and verify actual URL, callbacks and build. Never claim deployment from Git success alone.
 5. **Verify and share** — show redacted receipt, migration version, expected/observed revision, auth/access/media checks, unresolved tasks and rollback path. Mark Ready only after checks pass; do not mark live sign-in/persistence/recovery on simulated evidence. Reuse #11 and #17 rather than creating duplicate hosted tickets.
 
+### Zero-configuration teacher acceptance (existing #40, #28, #18)
+
+The standard teacher path is **Import → Review outline → Build → Preview → Classroom → Publish → Share**.
+No terminal commands, SQL editor, manual TOML edits or Git workflows should be required for the routine
+path. Provider registration/consent, pricing approvals, secure first-time credential entry and documented
+Community Cloud dashboard actions are legitimate handoffs; Studio must return to the same course and stage.
+Do not implement undocumented deployment APIs or claim that a Git push proves a running classroom.
+
+- [ ] LP.6a Separate teacher-facing decisions from advanced technical controls; preserve stage/target across reruns and restarts.
+- [ ] LP.6b Reuse scoped provider authorization; new-project preview and cost approval, private settings creation,
+  auth/SMTP and verified enrollment setup, migration/backup checks, least-privilege separation. Durable credential
+  storage must use platform security facilities, with explicit disconnect; never store tokens in course files.
+- [ ] LP.6c Create only the approved empty private GitHub repo, verify identity/visibility and remote SHA, provide
+  exact Community Cloud entry point/Python/private secrets handoff. No unsupported hosting automation.
+- [ ] LP.6d Offer a shared trusted-team classroom portal with multiple distinct course IDs and one login/database;
+  add/update individual courses through reviewed fast-forward publication without replacing prior student work.
+- [ ] LP.6e On isolated staging, prove both initial publication and restart/rollback of two courses. #18 requires
+  4/5 teachers to finish independently without terminal/SQL/config editing; record unavoidable provider
+  handoffs separately. #11 live sign-in remains deferred until authorized.
+
+Initial implementation slice: provider connection/provisioning controls, ignored first-time email-code settings,
+retained preview/revision, and new shared-portal runtime package. Mock and local tests are not live evidence;
+existing portal updates, persistent connections, verified auth/SMTP and automated deployment recovery remain open.
+
 Release gate: #31 remains the release readiness owner. Report local/CI, staging and hosted evidence separately. The owner previously deferred live sign-in testing; require new authorization and separate staging accounts before closing #11 or claiming full live parity. Keep previous release, standalone guest/offline and update/rollback paths functional. No production changes or release are authorized by this roadmap.
 
 ## Post-deployment · Smart Teacher & Adaptive Learning (28 December 2026)
@@ -338,12 +362,13 @@ This index includes pending work from PRs #4–#6. CI success alone does not mea
 | [#29](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/29) | P2 | UX.6 | Bundle reusable examples. Base editor decisions on #18 and #19. |
 | [#20](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/20) | P3 | ED.4 ED.4a ED.7 | Begin with synthetic events after PR #6. Require privacy review, calibration and transfer evidence before wider use. |
 | [#21](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/21) | P3 | ED.6 | Needs reviewed materials, study approval and participants. |
-| [#35](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/35) | P0 | LP.1 | [2.0 scope](docs/v2.md) · Full acceptance pending. Inventory four sessions and 14 exercises with stable IDs and expected results. Keep subject code and data in the reference project. |
+| [#35](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/35) | P0 | LP.1 | [2.0 scope](docs/v2.md) · Inventory and synthetic practice available; [#60](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/60) safeguards import retries, [#62](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/62) corrects radius source. Full numerical and hosted parity pending. |
+| [#59](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/59) | P0 | EKF retry | Closed by [#60](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/60); CI passed, exclusive plan and handled failure/retry tests. |
 | [#36](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/36) | P0 | LP.2 | [2.0 scope](docs/v2.md) · Full acceptance pending. Extend catalog and classroom settings with self-registration, verification, resend, recovery and cohort enrollment. Preserve existing Google identities. |
 | [#37](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/37) | P0 | LP.3 | [2.0 scope](docs/v2.md) · Full acceptance pending. Show enrolled courses, completion, grades, feedback and next activity on a personal dashboard. |
 | [#38](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/38) | P0 | LP.4 | [2.0 scope](docs/v2.md) · Full acceptance pending. Import notebook or lecture exercises into a reusable schema with starter code, numerical checks, points, thresholds and attempt limits. Require teacher review of solutions and tests. |
 | [#39](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/39) | P1 | LP.5 | [2.0 scope](docs/v2.md) · Full acceptance pending. Extend classroom review with cohort filters, active students, completion, pass rates, attempts, difficult exercises and verification coverage. Derive totals from course definitions. |
-| [#40](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/40) | P0 core / P1 media | LP.6 LP.6a LP.6b LP.6c LP.6d LP.6e | Unified wizard: Supabase migration/auth readiness → reviewed GitHub publication → Streamlit handoff/verification. Core first; #11 #17 hosted gate, #18 instructor trial; external media later. See post-v2.0.1 plan. |
+| [#40](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/40) | P0 core / P1 media | LP.6 LP.6a LP.6b LP.6c LP.6d LP.6e | [#61](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/61): explicit provider setup, private settings and new shared portal draft; local/CI checks only. Core first; #11 #17 hosted gate, #18 instructor trial; existing portal update and external media later. |
 | [#41](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/41) | P1 | LP.7 | [2.0 scope](docs/v2.md) · Full acceptance pending. Add cohort schedules, time zones, extensions, attempt policies and assessment weights with validation and student previews. |
 | [#42](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/42) | P1 | LP.8 | Private completion record shipped; scoped explicit awards, PDF, consent, exact-ID verification, revocation and LinkedIn after #36 #38 #39 #41. |
 | [#43](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/43) | P2 | LP.9 | [2.0 scope](docs/v2.md) · Full acceptance pending. Use aggregate exercise outcomes to identify difficult concepts and link evidence to lesson revisions in Studio. Coordinate with #20 and #21. |

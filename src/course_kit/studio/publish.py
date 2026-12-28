@@ -152,7 +152,7 @@ def panel(root: Path, editing: bool):
             for path, content in changes.items():
                 deploy._write(path, content)
             st.success("Local cloud files prepared.")
-        st.session_state.pop(key)
+            st.session_state[key] = plan(root)
         lines = []
         if full:
             from course_kit.studio.full_delivery import chapters

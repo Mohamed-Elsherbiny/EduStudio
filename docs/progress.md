@@ -4,6 +4,21 @@
 
 ## Resume here
 
+**28 December · EKF fixes.** [#60](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/60) and [#62](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/62) passed CI and merged. #59 closed; handled write/rename failures can be retried without overwriting an existing private grading plan. Session 4 reports the correct radius source for matching or fallback synthetic data. #35 remains open for numerical parity, phone data, account switching and hosted rehearsal.
+
+**28 December · Teacher-first publishing (#40, #28, #18).** Local development increment:
+GitHub CLI connection/approved private repository creation, scoped session Supabase token and
+approved fresh project creation, no-overwrite private email-code settings, retained cloud preview
+and expected revision, plus new two-course shared portal packaging. No provider calls against
+live accounts, real project provisioning or production EKF changes. Tests use fictional provider
+responses and local files. Local Python 3.12.16 clean full suite: 467 passed, 10 skipped, 5 subtests
+passed (14 shallow-clone warnings); Ruff source/test/script checks and formatting passed. The first
+full run encountered Copier errors from test-generated nested Git directories in the checkout;
+removed them and reran with a separate TMPDIR and pytest basetemp. Keep the zero-configuration
+acceptance items and #11/#17/#18 open:
+native credential storage, provider setup, existing portal updates and real hosted recovery remain
+unverified.
+
 **28 December · [Local course library](course-library.md)** · #18. Browser checks cover the robot sample, practice, ordering, save and reopen, HTML download at 360 and 1280 pixels, draft import, undo, redo, Markdown export, simulated model review and handoff for narration. API checks cover invalid origin, token, read-only access and stale writes. Real instructor comparisons, media generation and live publishing remain separate.
 
 **28 December · Smart Teacher planning** · [#49](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/49), ST.1–ST.8 (#52 #50 #51 #54 #56 #55 #53 #57). Optional provider-independent course tutor, grounded retrieval, scoped profiles/privacy, assessment/budget controls, Studio/Cloud integration and future adaptive/simulation/voice features. See [roadmap](../ROADMAP.md#post-deployment--smart-teacher--adaptive-learning-28-december-2026). No implementation, release, provider calls, DB changes or deployment. Existing P0 classroom/LP.6 and hosted gates remain unchanged; live sign-in still deferred. Next: continue the existing P0/P1 order; optional offline mock prototype only when capacity permits.

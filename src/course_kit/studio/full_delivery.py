@@ -263,3 +263,60 @@ def package(data):
         for name, value in data.items():
             archive.writestr(name, value)
     return output.getvalue()
+
+
+def shared_snapshot(roots, access, repository):
+    """Build a new trusted-team catalog with one shared, exactly matching runtime profile.
+
+    No existing catalog or database is modified. Reuse snapshot's allowlist and scan
+    for each course, retain distinct course identities, and isolate module namespaces.
+    """
+    if len(roots) < 2:
+        raise ValueError("Select at least two generated course folders.")
+    payload = {}
+    seen = set()
+    requirements = None
+    entries = []
+    total = 0
+    for index, root in enumerate(roots, 1):
+        root = Path(root).resolve()
+        _, data = snapshot(root, access, repository)
+        cid = json.loads(data["content/course.json"])["course_id"]
+        if not isinstance(cid, str) or not cid.strip() or cid in seen:
+            raise ValueError("Each course must have a distinct course ID.")
+        seen.add(cid)
+        current = data["cloud/requirements.txt"]
+        if requirements is not None and current != requirements:
+            raise ValueError("Courses must have the same locked runtime requirements. Reconcile them first.")
+        requirements = current
+        folder = f"courses/course_{index:04}"
+        modules = folder.replace("/", ".") + ".src." + renderer(root)
+        entries.append(
+            f"[[courses]]\nroot = {json.dumps(folder)}\nlabs = {json.dumps(modules)}\naccess = {json.dumps(access)}"
+        )
+        for name, value in data.items():
+            if name.startswith(("content/", "src/", "assets/", "data/")):
+                total += len(value)
+                if total > MAX_TOTAL:
+                    raise ValueError("Shared runtime package is too large. Host eligible videos separately.")
+                payload[f"{folder}/{name}"] = value
+    payload["requirements.txt"] = requirements
+    payload["catalog.toml"] = ('title = "My courses"\n\n' + "\n\n".join(entries) + "\n").encode()
+    payload["streamlit_app.py"] = (
+        b"from pathlib import Path\n"
+        b"from course_kit.ui.catalog import run_manifest\n"
+        b"run_manifest(Path(__file__).with_name('catalog.toml'))\n"
+    )
+    payload[".gitignore"] = b".streamlit/\n.env*\n*.sqlite*\n*.db*\n.venv/\n__pycache__/\n"
+    payload["README.md"] = (
+        b"# Shared classroom portal\n\nDeploy streamlit_app.py with Python 3.12. "
+        b"Only use trusted course code; all labs share the server process.\n"
+        b"For restricted access, configure course-scoped identities in private Streamlit Secrets once. "
+        b"Do not commit private settings or student records.\n"
+        b"Verify both courses and their lab imports locally before deployment.\n"
+    )
+    digest = hashlib.sha256(json.dumps([repository, access, "shared"], separators=(",", ":")).encode())
+    for name, value in sorted(payload.items()):
+        digest.update(name.encode())
+        digest.update(hashlib.sha256(value).digest())
+    return digest.hexdigest(), payload

@@ -208,11 +208,11 @@ def git(cwd, *args):
     return result.stdout.strip()
 
 
-def upload(root, repo, approval):
+def upload(root, repo, approval, *, require_private=False):
     digest, data = snapshot(root, repo)
     if approval != digest:
         raise ValueError("Files changed. Review the upload again.")
-    return upload_reviewed(repo, data)
+    return upload_reviewed(repo, data, require_private=require_private)
 
 
 def upload_reviewed(repo, data, *, require_private=False):
@@ -223,6 +223,7 @@ def upload_reviewed(repo, data, *, require_private=False):
         try:
             result = subprocess.run(
                 ["gh", "repo", "view", repo, "--json", "visibility,nameWithOwner"],
+                env=dict(os.environ, GH_HOST="github.com", GH_PROMPT_DISABLED="1", GH_DEBUG=""),
                 capture_output=True,
                 check=True,
                 text=True,
@@ -266,6 +267,12 @@ def account(root, url, codes, *, full=False):
         "[Create a Supabase project](https://supabase.com/dashboard/new) or use a separate test project. "
         "Review pricing there. In Connect, copy the PostgreSQL session pooler URI privately."
     )
+    from course_kit.studio.connections import supabase_panel
+
+    supabase_panel(root, url)
+    created = st.session_state.get("created_project_" + str(root))
+    if created:
+        st.info("New project reference: " + created + ". Use it below after the provider reports readiness.")
     project = st.text_input("Supabase project reference (optional)", key="provider_" + str(root)).strip()
     if project and not re.fullmatch("[a-z0-9]{20}", project):
         st.warning("Use the 20-character project reference only.")
@@ -273,6 +280,10 @@ def account(root, url, codes, *, full=False):
     if project:
         st.link_button("Open project", f"https://supabase.com/dashboard/project/{project}")
     cid = json.dumps(load_course(root).course_id)
+    if codes:
+        from course_kit.studio.connections import private_settings_panel
+
+        private_settings_panel(root, project, quick=not full)
     if codes:
         st.caption(
             "Provision test users first. Set the email template to show the code. Use the teacher’s Auth user ID."
@@ -402,6 +413,9 @@ def deliver(root, url):
         "(https://github.com/Mohamed-Elsherbiny/manim-course-kit/blob/main/docs/streamlit-cloud.md)."
     )
     repo = st.text_input("GitHub repository", placeholder="owner/course-name", key="repo_" + str(root)).strip()
+    from course_kit.studio.connections import github_panel
+
+    github_panel(root, repo)
     if not repo:
         return
     try:
@@ -419,7 +433,9 @@ def deliver(root, url):
                     else:
                         st.code(value.decode())
             if st.button("Publish these files to " + repo, key="first_" + digest):
-                st.success("GitHub verified revision " + upload(root, repo, digest))
+                head = upload(root, repo, digest, require_private=True)
+                remember_revision(root, url, repo, "classroom", head)
+                st.success("GitHub verified revision " + head)
         st.write("In Community Cloud, choose Create app → Paste GitHub URL. Choose Python 3.12.")
         st.code(base + "/blob/main/cloud/streamlit_app.py")
         st.link_button("Deploy on Streamlit", "https://share.streamlit.io/")
@@ -433,18 +449,32 @@ def deliver(root, url):
         )
 
 
-def verification_panel(root, url, repo, *, access="classroom"):
+def verification_key(root, url, repo, access, *, shared=False):
+    return hashlib.sha256(f"{root.resolve()}|{url}|{repo}|{access}|{shared}".encode()).hexdigest()
+
+
+def remember_revision(root, url, repo, access, head, *, shared=False):
+    if url:
+        st.session_state["expected_" + verification_key(root, url, repo, access, shared=shared)] = head
+
+
+def verification_panel(root, url, repo, *, access="classroom", shared=False):
     """Owner-guided hosting handoff. No claim of automated hosting verification."""
     from course_kit.deployment_wizard import CLASSROOM_CHECKS, GUEST_CHECKS, receipt
 
     st.subheader("5 · Verify before sharing")
     st.caption("Use the test link first. Confirm only checks you performed on the actual hosted revision.")
     st.link_button("Open app for testing", url)
-    key = hashlib.sha256(f"{root.resolve()}|{url}|{repo}|{access}".encode()).hexdigest()
+    key = verification_key(root, url, repo, access, shared=shared)
     branch = st.text_input("Deployed GitHub branch", value="main", key="verify_branch_" + key)
     expected = st.text_input("Expected GitHub commit SHA", key="expected_" + key).strip()
     observed = st.text_input("Observed hosted commit SHA", key="observed_" + key).strip()
     identity = hashlib.sha256(f"{key}|{branch}|{expected}|{observed}".encode()).hexdigest()
+    if shared and not st.checkbox(
+        "Both courses verified at this revision, including access and course isolation", key=identity + "shared"
+    ):
+        st.info("Check both courses before completing the shared portal receipt.")
+        return
     labels = GUEST_CHECKS + (CLASSROOM_CHECKS if access == "classroom" else ())
     checks = {label: st.checkbox(label, key=identity + label) for label in labels}
     if not expected or not observed:
@@ -493,22 +523,48 @@ def deliver_full(root, url, *, classroom):
         access = "guest"
         st.caption("Guest practice requires no account. No classroom records are collected.")
     repo = st.text_input("GitHub repository", key="full_repo_" + str(root), placeholder="owner/course-name").strip()
+    from course_kit.studio.connections import github_panel
+
+    github_panel(root, repo)
     if not repo:
         st.markdown("[Create an empty private GitHub repository](https://github.com/new).")
         return
     try:
         base = destination(repo)
+        shared = st.checkbox("Create a new shared portal with another generated course", key="full_shared_" + str(root))
+        roots = [root]
+        if shared:
+            st.caption(
+                "Use a new private repository for trusted courses with the same runtime dependencies. "
+                "Existing hosted portals are not changed by this first-publication flow."
+            )
+            other = st.text_input("Other generated course folder", key="full_other_" + str(root)).strip()
+            if not other:
+                return
+            roots.append(Path(other).expanduser().resolve())
+
+        def reviewed_snapshot():
+            if shared:
+                from course_kit.studio.full_delivery import shared_snapshot
+
+                return shared_snapshot(roots, access, repo)
+            return full_snapshot(root, access, repo)
+
         if st.checkbox("Review runtime files for this repository", key="full_review_" + str(root) + repo + access):
             from course_kit.deploy_cli import profile
             from course_kit.validate import validate_course
 
-            problems = validate_course(root) + profile(root, "check", allow_text=True)
+            problems = [
+                problem
+                for course in roots
+                for problem in validate_course(course) + profile(course, "check", allow_text=True)
+            ]
             if problems:
                 st.error("Complete the course validation checks before publishing.")
                 for problem in problems:
                     st.text(problem)
                 return
-            digest, payload = full_snapshot(root, access, repo)
+            digest, payload = reviewed_snapshot()
             st.caption("Only the following files will be exported. Review private content and data before publishing.")
             st.text("\n".join(f"{name} · {len(value):,} bytes" for name, value in sorted(payload.items())))
             st.caption(f"Reviewed snapshot · {digest[:12]}")
@@ -526,20 +582,25 @@ def deliver_full(root, url, *, classroom):
             if st.button("Publish reviewed course to GitHub", key="full_upload_" + digest, disabled=not approved):
                 from course_kit.orchestration import active_job
 
-                if active_job(str(root)):
+                if any(active_job(str(course)) for course in roots):
                     st.warning("Wait for the running course job to finish and review the files again.")
                     return
-                current, data = full_snapshot(root, access, repo)
+                current, data = reviewed_snapshot()
                 if current != digest:
                     raise ValueError("Files changed. Review the upload again.")
-                st.success("GitHub verified revision " + upload_reviewed(repo, data, require_private=True))
+                head = upload_reviewed(repo, data, require_private=True)
+                remember_revision(root, url, repo, "classroom" if classroom else "guest", head, shared=shared)
+                st.success("GitHub verified revision " + head)
         st.write("In Community Cloud, select Create app, Python 3.12 and the following entry point.")
-        st.code(base + "/blob/main/cloud/streamlit_app.py")
+        st.code(base + ("/blob/main/streamlit_app.py" if shared else "/blob/main/cloud/streamlit_app.py"))
         if classroom:
-            st.caption("Copy the private classroom settings into Community Cloud Secrets before deploying.")
+            st.caption(
+                "Copy the private classroom settings into Community Cloud Secrets before deploying. "
+                "For a shared portal, configure course-specific reviewer and enrollment grants for each course."
+            )
         st.link_button("Open Streamlit Community Cloud", "https://share.streamlit.io/")
         if url:
-            verification_panel(root, url, repo, access="classroom" if classroom else "guest")
+            verification_panel(root, url, repo, access="classroom" if classroom else "guest", shared=shared)
     except (ValueError, KeyError, TypeError, OSError, subprocess.TimeoutExpired) as exc:
         st.warning(str(exc) if isinstance(exc, ValueError) and not isinstance(exc, UnicodeError) else
                    "Check the complete course, runtime dependencies and Git access.")  # fmt: skip
