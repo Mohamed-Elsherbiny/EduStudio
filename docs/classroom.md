@@ -109,6 +109,8 @@ Preview the response again after editing to replace an earlier preview. Only con
 
 Run migrate() after upgrading. The instructor review page filters by student, cohort, question and pending feedback. Saving feedback appends a revision. The learner sees the full history. The course-wide CSV includes the latest grade and comment per attempt. Grades are free text unless an item has a rubric. Configure these optional policies under the same course ID used for reviewers.
 
+A student entry needs the verified issuer and subject; `cohort` is optional. The instructor-only Enrollment roster includes configured learners with no submissions and historical submitters from the current course. It is not a directory of Auth accounts. The weighted results export counts missing work separately from work awaiting a grade and an earned zero; missing and pending scores never become zero automatically. Store roster and exports privately.
+
 ```toml
 [classroom.courses.example_course_id]
 save_progress = true

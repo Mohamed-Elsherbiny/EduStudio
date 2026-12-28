@@ -90,22 +90,31 @@ def report(room, viewer, weights):
     writer = csv.writer(output, quoting=csv.QUOTE_ALL)
     writer.writerow(["issuer", "student", "cohort", "activity", "weight", "status", "score", "points", "total"])
     by_item = defaultdict(list)
-    for owner in set(grouped).union(room.cohorts):
+    owners = set(grouped).union(room.students, room.cohorts)
+    for owner in sorted(owners, key=lambda student: (student.issuer, student.subject)):
         rows, total = results(owner, grouped[owner], history, weights)
         for row in rows:
-            by_item[row["Activity"]].append(row["Score (%)"])
+            by_item[row["Activity"]].append(row)
             values = [owner.issuer, owner.subject, room.cohorts.get(owner, ""), *row.values(), total]
             writer.writerow(
-                ["'" + v if isinstance(v, str) and v.lstrip().startswith(("=", "+", "-", "@")) else v for v in values]
+                [
+                    "'" + v
+                    if isinstance(v, str)
+                    and (v.lstrip().startswith(("=", "+", "-", "@")) or v.startswith(("\t", "\r", "\n")))
+                    else v
+                    for v in values
+                ]
             )
     metrics = []
-    for name, scores in by_item.items():
-        graded = [v for v in scores if v is not None]
+    for name, rows in by_item.items():
+        graded = [row["Score (%)"] for row in rows if row["Score (%)"] is not None]
         metrics.append(
             {
                 "Activity": name,
                 "Graded": len(graded),
-                "Outstanding": len(scores) - len(graded),
+                "Outstanding": len(rows) - len(graded),
+                "Missing": sum(row["Status"] == "Missing" for row in rows),
+                "Awaiting grade": sum(row["Status"] == "Awaiting grade" for row in rows),
                 "Mean (%)": round(sum(graded) / len(graded), 2) if graded else None,
             }
         )
