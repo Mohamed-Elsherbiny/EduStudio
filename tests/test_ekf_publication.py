@@ -1,9 +1,10 @@
+import runpy
 import tempfile
 from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
 
-from scripts.ekf.build import _publish
+_publish = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts/ekf/build.py"))["_publish"]
 
 
 class TestEKFPublication(TestCase):
