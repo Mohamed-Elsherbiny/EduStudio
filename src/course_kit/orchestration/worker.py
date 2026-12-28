@@ -163,7 +163,7 @@ def _run_step(
 
         result = OPERATIONS[step.tool].run(StepContext(job, root, plan, step, log)) or {}
         ok = result.get("ok", True)
-        return (SUCCEEDED if ok else FAILED), (0 if ok else 1), result.get("message", ""), result
+        return (SUCCEEDED if ok else FAILED), result.get("exit_code", 0 if ok else 1), result.get("message", ""), result
     from course_kit.tools import describe_tool, invoke_tool
 
     spec = describe_tool(step.tool, root)

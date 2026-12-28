@@ -14,11 +14,12 @@ dashboard = pytest.importorskip("course_kit.studio.dashboard")
 
 
 @pytest.fixture
-def studio(tmp_path):
+def studio(tmp_path, request):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
-        workspace = dashboard.Workspace([], True, tmp_path)
+        courses = [request.getfixturevalue("course_root")] if getattr(request, "param", False) else []
+        workspace = dashboard.Workspace(courses, True, tmp_path)
         server = uvicorn.Server(uvicorn.Config(dashboard.create_app(workspace, port), log_level="error"))
         thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
         thread.start()
@@ -51,6 +52,8 @@ def test_access_and_conflict(studio):
         post("list", {}, token="wrong")
     with pytest.raises(HTTPError, match="403"):
         post("job-courses", {}, origin="https://example.org")
+    with pytest.raises(HTTPError, match="403"):
+        post("command-run", {"course": "", "digest": ""}, origin="https://example.org")
     assert post("job-courses", {}) == {"courses": []}
     assert "error" in post("job-list", {"course": "not-an-addressable-course"})
     course = {
@@ -74,6 +77,45 @@ def test_access_and_conflict(studio):
         post("delete", data)
     with pytest.raises(HTTPError, match="403"):
         post("job-courses", {})
+    with pytest.raises(HTTPError, match="403"):
+        post("command-catalog", {"course": ""})
+
+
+@pytest.mark.parametrize("studio", [True], indirect=True)
+def test_tools_command_form(studio):
+    playwright = pytest.importorskip("playwright.sync_api")
+    url, _ = studio
+    with playwright.sync_playwright() as pw:
+        binary = os.getenv("STUDIO_TEST_CHROMIUM", pw.chromium.executable_path)
+        if not Path(binary).exists():
+            pytest.skip("Install Playwright Chromium")
+        browser = pw.chromium.launch(executable_path=binary)
+        page = browser.new_page(viewport={"width": 360, "height": 800})
+        page.goto(url)
+        with page.expect_popup() as opened:
+            page.get_by_role("link", name="Tools").click()
+        tools = opened.value
+        tools.set_default_timeout(5000)
+        tools.get_by_role("heading", name="Course-kit tools").wait_for()
+        tools.get_by_label("Command", exact=True).select_option("tools list")
+        tools.get_by_role("checkbox", name="--json").check()
+        tools.get_by_role("button", name="Review command").click()
+        tools.get_by_text("course-kit tools list --json", exact=True).wait_for()
+        tools.get_by_role("button", name="Approve and run").click()
+        output = tools.get_by_label("Command output")
+        playwright.expect(output).to_contain_text('"narration_status"')
+        assert "exit 0" in tools.get_by_role("status").inner_text()
+        assert tools.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        tools.reload()
+        tools.get_by_label("Job", exact=True).select_option(
+            label=tools.get_by_role("option").filter(has_text="course-kit tools list · succeeded").inner_text()
+        )
+        tools.get_by_label("Command output").wait_for()
+        tools.get_by_label("Command", exact=True).select_option("studio")
+        tools.get_by_role("button", name="Review command").click()
+        tools.get_by_role("button", name="Copy terminal command").wait_for()
+        assert tools.get_by_role("button", name="Approve and run").count() == 0
+        browser.close()
 
 
 @pytest.mark.parametrize("width", [360, 1280])

@@ -2,6 +2,7 @@ import React from "react";
 import { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { api } from "./api";
+import { Commands } from "./commands";
 import { Planner } from "./planner";
 import { VideoPlayer, Videos, type VideoInfo } from "./videos";
 import "./theme.css";
@@ -607,6 +608,9 @@ function App() {
             <b>◩</b> EduStudio
           </button>
           <span>Local workspace</span>
+          <a href="/commands" target="_blank" rel="noopener">
+            Tools ↗
+          </a>
           <a href="/editor" target="_blank" rel="noopener">
             Lesson studio ↗
           </a>
@@ -1192,4 +1196,6 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  location.pathname === "/commands" ? <Commands /> : <App />,
+);

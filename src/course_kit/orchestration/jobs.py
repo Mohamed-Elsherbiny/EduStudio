@@ -171,7 +171,9 @@ def submit_job(root: Root, plan: ExecutionPlan, *, approve: str, launcher: Launc
             raise JobError(f"this plan is already running as job {job.job_id}")
     job_id = _new_job_id()
     folder = job_dir(root, job_id)
-    writes = not plan.read_only
+    # A nested job takes (or releases) the course lock through its own CLI workflow.
+    delegates_lock = len(plan.steps) == 1 and "job:control" in plan.steps[0].effects
+    writes = not plan.read_only and not delegates_lock
     if writes:
         acquire_lock(root, job_id)
     try:

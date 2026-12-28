@@ -255,8 +255,9 @@ def cmd_generate(args) -> int:
     return 0
 
 
-def add_parsers(sub) -> None:
-    parts = parts_if_in_course()
+def add_parsers(sub, *, parts: list[str] | None = None) -> None:
+    if parts is None:
+        parts = parts_if_in_course()
     narrate = sub.add_parser(
         "narrate",
         help="offline Kokoro narration: setup, status, lexicon, preview, generate",

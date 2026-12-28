@@ -67,10 +67,14 @@ def cmd_scripts(args) -> int:
     return 0
 
 
-def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(
+def build_parser(
+    *, parser_class: type[argparse.ArgumentParser] = argparse.ArgumentParser, parts: list[str] | None = None
+) -> argparse.ArgumentParser:
+    ap = parser_class(
         prog="course-kit", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
+    if parts is None:
+        parts = parts_if_in_course()
     sub = ap.add_subparsers(dest="command", required=True)
     factory_commands.add_parsers(sub)
     check_cli.add_parsers(sub)
@@ -87,11 +91,11 @@ def build_parser() -> argparse.ArgumentParser:
     distribution.add_parsers(sub)
     validate.add_parsers(sub)
     p = sub.add_parser("scripts", help="write readable narration scripts from the content JSON")
-    p.add_argument("--part", choices=parts_if_in_course() or None, help="default: every part")
+    p.add_argument("--part", choices=parts or None, help="default: every part")
     p.set_defaults(func=cmd_scripts)
     exercises_cli.add_parsers(sub)
-    narrate_cli.add_parsers(sub)
-    render_cli.add_parsers(sub)
+    narrate_cli.add_parsers(sub, parts=parts)
+    render_cli.add_parsers(sub, parts=parts)
     tools_cli.add_parsers(sub)
     jobs_cli.add_parsers(sub)
     media_cli.add_parsers(sub)

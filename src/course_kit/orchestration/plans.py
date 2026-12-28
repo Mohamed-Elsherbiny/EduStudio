@@ -134,8 +134,9 @@ def plan_operation(
     problems = op.check(root, arguments)
     if problems:
         raise PlanError(f"{operation}: " + "; ".join(problems))
+    effects = op.plan_effects(arguments)
     step = PlanStep(
-        f"01-{operation}", "operation", operation, dict(arguments), op.effects, approvals_for(op.effects),
+        f"01-{operation}", "operation", operation, dict(arguments), effects, approvals_for(effects),
         title=op.title,
     )  # fmt: skip
     return _finish(root, title or op.title, [step], limits)

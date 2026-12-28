@@ -827,6 +827,30 @@ The app never imports Manim, PyAV or the speech stack, and never renders or synt
 
 ## Course Studio (authoring app)
 
+### Use course-kit commands in the browser
+
+In **My courses**, open **Tools**. It lists the `course-kit` commands and their options, using the
+same parser as the terminal. Tools work on full course folders, not dashboard drafts. Start Studio
+from a trusted course folder or register one or more folders explicitly:
+
+```sh
+uv run --locked --extra factory course-kit studio --edit --course /path/to/course
+```
+
+Choose a folder, fill in the command options, and select **Review command**. Review the arguments
+and effects before approving. The command runs as a local job; **Command history** shows its output
+and exit code, including after a reload. Relative paths are resolved from the selected course.
+Commands with their own approval digest (such as `media update` and mutating `tools run` commands)
+first print their plan; review it and fill in `--approve` to submit the reviewed operation. Use
+`jobs show`, `jobs log`, `jobs cancel`, and `jobs resume` for existing jobs.
+
+When an action needs a terminal, Tools gives you a copyable command instead. This includes opening
+another Studio, creating a new full folder, editing directly with the factory's `revise` command,
+and options that target files outside the selected folder. For course comparisons and multi-course
+deployment packages, you can select other registered folders as inputs. To review AI changes before applying
+them, use the Assistant in the advanced Studio. Configure provider credentials separately;
+arguments and command output are saved locally in job logs.
+
 ### Try a lesson in the development version
 
 Install [uv](https://docs.astral.sh/uv/) once. In a trusted checkout, double-click

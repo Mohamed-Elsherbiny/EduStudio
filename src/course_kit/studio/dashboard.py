@@ -16,7 +16,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from course_kit.studio import job_api, planner, videos
+from course_kit.studio import command_api, job_api, planner, videos
 from course_kit.studio.web import ASSETS, Workspace, quick_course
 
 
@@ -82,11 +82,13 @@ def create_app(ws: Workspace, port: int):
         **ASSETS,
         "/editor": ASSETS["/"],
         "/": ("dashboard.html", "text/html") if ws.info["edit"] else ASSETS["/"],
+        **({"/commands": ("dashboard.html", "text/html")} if ws.info["edit"] else {}),
         "/studio.js": ("studio.js", "text/javascript"),
         "/studio.css": ("studio.css", "text/css"),
     }
     frames = ws.tools.origin if ws.tools else "'none'"
     jobs = job_api.JobAPI(ws.tools.courses if ws.tools else ())
+    commands = command_api.CommandAPI(jobs.roots)
     plans = app.state.planner = planner.Planner(ws.parent)
     films = app.state.videos = videos.Videos(
         ws.parent, lambda key: projects(ws.parent, "open", dict(id=key))["course"], ws.outputs
@@ -161,6 +163,8 @@ def create_app(ws: Workspace, port: int):
                 return await run_in_threadpool(plans.action, action, json.loads(raw))
             if action in job_api.ACTIONS:
                 return await run_in_threadpool(jobs.action, action, json.loads(raw))
+            if action in command_api.FIELDS:
+                return await run_in_threadpool(commands.action, action, json.loads(raw))
             if not ws.lock.acquire(False):
                 return {"error": "A build is running. Please wait."}
             try:
