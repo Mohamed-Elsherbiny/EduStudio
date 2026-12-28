@@ -149,17 +149,22 @@ def command(root, action, *args, online=False):
     run([str(python), "-m", "course_kit.cli", *args], root, env, action)
 
 
+def ensure_tools(root, allow_setup):
+    """Install the video tools and the project's voice once, only with the teacher's permission."""
+    if not runtime():
+        if not allow_setup:
+            raise ValueError("Allow the first download to install the video tools.")
+        install()
+    if kokoro_engine.verify_assets(tts.TTSSettings.load(root), kokoro_engine.model_dir(root)):
+        if not allow_setup:
+            raise ValueError("Allow the first download to prepare this voice.")
+        command(root, "Voice setup", "narrate", "setup", online=True)
+
+
 def preview(draft, voice, *, allow_setup=False):
     with tempfile.TemporaryDirectory() as work:
         root = make_project(draft, Path(work), voice)
-        if not runtime():
-            if not allow_setup:
-                raise ValueError("Allow the first download to install the video tools.")
-            install()
-        if kokoro_engine.verify_assets(tts.TTSSettings.load(root), kokoro_engine.model_dir(root)):
-            if not allow_setup:
-                raise ValueError("Allow the first download to prepare this voice.")
-            command(root, "Voice setup", "narrate", "setup", online=True)
+        ensure_tools(root, allow_setup)
         command(root, "Voice preview", "narrate", "preview", "--part", "part01")
         wav = next((root / "build/narration_preview").glob("*.wav"), None)
         if not wav:
@@ -167,14 +172,14 @@ def preview(draft, voice, *, allow_setup=False):
         return wav.read_bytes()
 
 
-def generate(draft, voice, parent, notify, art=None, *, video=True):
+def generate(draft, voice, parent, notify, art=None, *, video=True, quality="draft"):
     root = make_project(draft, parent, voice, art)
     notify("Saved the course", root)
     if video:
         notify("Recording the narration", root)
         command(root, "Narration", "narrate", "generate", "--part", "part01", "--all")
         notify("Rendering the video and captions", root)
-        command(root, "Video rendering", "render", "--part", "part01", "--chapter", "S01", "--quality", "draft")
+        command(root, "Video rendering", "render", "--part", "part01", "--chapter", "S01", "--quality", quality)
     notify("Packaging the student website", root)
     static_site.export(root, root / "site.zip", media="bundled" if video else "text")
     return root

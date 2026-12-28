@@ -331,9 +331,12 @@ The merged local FastAPI job-controller increment ([#66](https://github.com/Moha
 This comes before the remaining usability work. Teachers should correct a draft built from their own files, not fill in every field. See [ADR 0011](docs/adr/0011-course-plans-from-material.md).
 
 - [x] GEN.1 Accept slides, documents, notebooks, data, code and ZIP files in **My courses**. Convert them locally, send only an approved set to Copilot with read-only tools, and show an editable plan with sources that becomes a course.
-- [ ] GEN.2 Carry equations, code and figures from the material into lessons. Do this with UI.3, before writing lessons, so generated content is not flattened to plain text.
-- [ ] GEN.3 Write each planned lesson with explanations, worked examples and practice questions. Show progress per lesson, keep finished lessons after a stop or failure, and let teachers rewrite one lesson. Report source passages and mark content that has none.
-- [ ] GEN.4 Offer narrated videos and interactive labs as an optional step that passes the reviewed plan to the course factory.
+- [ ] GEN.2 Carry equations, code and figures from the material into lessons and videos. Do this with UI.3. Written lessons are plain text until then.
+- [x] GEN.3 Write each planned lesson with explanations, worked examples and practice questions. Show progress per lesson, keep finished lessons after a stop or failure, and let teachers rewrite one lesson. Report source passages and mark content that has none.
+- [x] GEN.4 Let teachers choose Copilot, Ollama or another server on their computer for planning and writing, with no fallback between them. Recalculate simple sums, ask for one correction and show remaining doubts until the lesson is fixed.
+- [x] GEN.5 Make narrated, captioned Manim videos for one or all lessons from **My courses** with the offline voice. Allow a stop and retire a video when its lesson changes.
+- [ ] GEN.6 Replace text-only video scenes with drawings, plots and equation animations that fit each scene. Prefer checked templates over generated code. Offer interactive labs by passing the reviewed plan to the course factory.
+- [ ] GEN.7 Compare Copilot and several open models on real lectures. Record wrong answers, missed content, time and memory. Choose a recommended local model from the results.
 
 ### Course library usability
 
@@ -362,7 +365,7 @@ This index includes pending work from PRs #4–#6. CI success alone does not mea
 | [#25](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/25) | P0 | P0.3 09.1 | [PR #33](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/33) in review. Four local checks passed. Follow-up in #17. |
 | [#8](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/8) | P0 | 13.2 | PR #23 passed CI. Synthetic narration diagnostics only. |
 | [#12](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/12) | P0 | UX.3 13.1 13.2 | Needs clean Windows and macOS hosts. Verify interrupted setup, offline voice and repair after #8. |
-| [#18](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/18) | P0 | UX.2 ED.5 20.1 UI.1 UI.2 UI.3 GEN.1 GEN.2 GEN.3 GEN.4 | React library, FastAPI and scoped job controls available for comparison. UI.1 and GEN.1 passed local browser checks, with one live Copilot plan from synthetic files. Next GEN.2 with UI.3, then GEN.3. Connect job controls to the React UI, then test with five instructors. Use observed friction to prioritize provider, art, timeline and frontend work. |
+| [#18](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/18) | P0 | UX.2 ED.5 20.1 UI.1 UI.2 UI.3 GEN.1 GEN.2 GEN.3 GEN.4 GEN.5 GEN.6 GEN.7 | React library, FastAPI and scoped job controls available for comparison. UI.1, GEN.1 and GEN.3 to GEN.5 passed local checks with synthetic files, one live Copilot plan, a local Qwen3 8B run and real narrated renders. Next GEN.2 with UI.3, then GEN.6. Connect job controls to the React UI, then test with five instructors. Use observed friction to prioritize provider, art, timeline and frontend work. |
 | [#17](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/17) | P0 | P0.3 09.1 10.4 08.4 | After #11 and #25, rehearse shared publishing, enrollment and rollback. Verify two courses with overlapping IDs. |
 | [#7](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/7) | P1 | 04.7 | PR #22 passed CI for frozen SQLite comparisons. |
 | [#10](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/10) | P1 | 04.7 09.1 | Needs private six-chapter rehearsal after #7 and before wider rollout. |

@@ -30,7 +30,7 @@ uv run --locked --no-dev --extra factory --extra classroom edustudio studio --ed
 
 | Goal | Where to start | What students get |
 | --- | --- | --- |
-| Turn existing slides, notebooks and documents into a course | [My courses](docs/course-library.md#create-a-course-from-your-material) → **Create from my material** (uses GitHub Copilot) | A suggested course plan you review, then an editable course |
+| Turn existing slides, notebooks and documents into a course | [My courses](docs/course-library.md#create-a-course-from-your-material) → **Create from my material** (GitHub Copilot or an open-source model on your computer) | A course plan and lessons you review, with optional narrated videos |
 | Explain one idea from your slides or notes | [Course Studio](#course-studio-authoring-app) → **Start from notes or a PDF** | A lesson website with practice and optional narrated video |
 | Combine several lessons for revision | [Add to course](#build-a-multi-lesson-guide-without-streamlit) | One offline HTML guide with answers for self-checks |
 | Offer interactive chapters online | [Full Course Studio](docs/full-course-studio.md) → **Guest course** | A hosted Streamlit course without a classroom database |

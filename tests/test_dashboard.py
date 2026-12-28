@@ -171,8 +171,8 @@ def test_import_notes_and_lesson_handoff(studio):
         page.get_by_text("Apply reviewed draft").click()
         assert page.get_by_label("Lesson title").input_value() == "New draft"
         page.get_by_text("Undo", exact=True).click()
-        page.get_by_text("Narrate this lesson").click()
-        page.locator("#title").wait_for()
+        page.get_by_text("Open in Lesson studio").click()
+        page.get_by_text("Export copy", exact=False).wait_for()
         assert page.locator("#title").input_value() == "Speed"
         assert page.locator("#scenes textarea").first.input_value() == "One"
         browser.close()

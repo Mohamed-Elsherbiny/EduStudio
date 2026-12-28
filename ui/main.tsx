@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { api } from "./api";
 import { Planner } from "./planner";
+import { VideoPlayer, Videos, type VideoInfo } from "./videos";
 import "./theme.css";
 type Lesson = {
   chapter: string;
@@ -294,10 +295,12 @@ function Preview({
   lesson,
   choice,
   choose,
+  video,
 }: {
   lesson: Lesson;
   choice: string;
   choose: (answer: string) => void;
+  video?: VideoInfo["lessons"][number];
 }) {
   const correct = choice === lesson.answer;
   return (
@@ -305,6 +308,7 @@ function Preview({
       <small>{lesson.chapter}</small>
       <h2>{lesson.title || "Untitled lesson"}</h2>
       <strong>{lesson.goal}</strong>
+      <VideoPlayer row={video} />
       {lesson.scenes.map((s, i) => (
         <p key={i}>{s}</p>
       ))}
@@ -342,6 +346,7 @@ function App() {
     [drafts, listDrafts] = useState<Draft[]>([]),
     // null: not planning. "": a new plan. Otherwise the id of a stored plan.
     [planning, plan] = useState<string | null>(null),
+    [films, showFilms] = useState<VideoInfo | null>(null),
     [loaded, load] = useState(false),
     [project, set] = useState<Project | null>(null),
     [index, select] = useState(0),
@@ -389,6 +394,7 @@ function App() {
     redo([]);
     typing.current.tag = "";
     plan(null);
+    showFilms(null);
     put(p);
     persisted(p.course);
     select(i);
@@ -725,7 +731,7 @@ function App() {
                           <button onClick={() => startPlan(d.id)}>
                             <strong>{d.title}</strong>{" "}
                             {d.status === "running"
-                              ? "· Copilot is working"
+                              ? "· In progress"
                               : d.status === "planned"
                                 ? "· Ready to review"
                                 : "· Not finished"}
@@ -942,6 +948,16 @@ function App() {
                     ＋ Add lesson
                   </button>
                   <hr />
+                  <Videos
+                    key={project!.id}
+                    id={project!.id}
+                    rev={project!.rev}
+                    index={index}
+                    save={save}
+                    info={films}
+                    show={showFilms}
+                  />
+                  <hr />
                   <small>SHARE</small>
                   <p>
                     {complete
@@ -979,6 +995,7 @@ function App() {
                   )}
                   <button
                     disabled={!ready(lesson)}
+                    title="Preview the voice or change this lesson in the single-lesson editor"
                     onClick={() =>
                       run(async () => {
                         await save();
@@ -988,7 +1005,7 @@ function App() {
                       })
                     }
                   >
-                    Narrate this lesson →
+                    Open in Lesson studio →
                   </button>
                   <button onClick={() => download(course)}>
                     Download JSON
@@ -1034,8 +1051,21 @@ function App() {
                           : "Edit lesson"}
                     </button>
                   </div>
+                  {!!films?.lessons[index]?.doubts?.length && (
+                    <div className="empty check warn" role="note">
+                      <strong>Check this lesson before sharing</strong>
+                      {films.lessons[index].doubts!.map((d) => (
+                        <p key={d}>{d}</p>
+                      ))}
+                    </div>
+                  )}
                   {preview && !wide ? (
-                    <Preview lesson={lesson} choice={choice} choose={choose} />
+                    <Preview
+                      lesson={lesson}
+                      choice={choice}
+                      choose={choose}
+                      video={films?.lessons[index]}
+                    />
                   ) : (
                     <>
                       {field(
@@ -1146,7 +1176,12 @@ function App() {
                 {preview && wide && (
                   <section className="student" aria-label="Student preview">
                     <small>STUDENT PREVIEW</small>
-                    <Preview lesson={lesson} choice={choice} choose={choose} />
+                    <Preview
+                      lesson={lesson}
+                      choice={choice}
+                      choose={choose}
+                      video={films?.lessons[index]}
+                    />
                   </section>
                 )}
               </div>

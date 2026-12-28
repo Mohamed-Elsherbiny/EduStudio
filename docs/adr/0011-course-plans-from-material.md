@@ -1,4 +1,4 @@
-# ADR 0011: Course plans from the teacher's material
+# ADR 0011: Courses from the teacher's material
 
 Status: accepted (awaiting review) · 2026-12-28
 
@@ -28,10 +28,22 @@ Uploaded files are untrusted. They may contain private data, and text that reads
    as interrupted.
 6. **The material belongs to the course.** It stays under `~/Course Kit/Studio/material` for lesson
    writing, and is deleted with the plan or the course.
+7. **The teacher chooses the model, and nothing falls back.** `studio/writers.py` runs Copilot, Ollama
+   or a chat completions server. Local addresses must be loopback HTTP, and Ollama cloud models are
+   refused. A local model has no tools, so excerpts that cover every section go into its prompt.
+   Ollama gets an explicit context size, because it otherwise drops the start of a long prompt.
+8. **One request per lesson.** Written text is stored under a hash of the planned lesson. Finished
+   lessons survive a stop, moving a lesson keeps its text and editing the plan retires it.
+9. **Sums are recalculated, not trusted.** `studio/checks.py` parses plain arithmetic without `eval`.
+   A mistake triggers one correction. What remains is shown in the plan and in the editor.
+10. **Videos use the trusted lesson template.** `studio/videos.py` runs `quick_course` in a worker
+    process that can be stopped. No model writes Manim code here. A video is stored under a hash of
+    its lesson text, so an edited lesson never shows an old video.
 
 ## Consequences
 
 - Tests replace the command with a script and never call Copilot.
 - `--available-tools` is a restriction of the CLI, not a sandbox. Teachers are still told to remove
   private data.
-- A plan becomes a text course without practice questions until the lesson-writing step exists.
+- Lessons are plain text and videos show that text. Equations, figures and drawings are GEN.2 and GEN.6.
+- The arithmetic check misses mistakes in units, reasoning and facts. Teacher review stays required.

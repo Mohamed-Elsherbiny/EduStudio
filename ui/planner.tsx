@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { api } from "./api";
+import { WriterPicker, writerReady, type Writer } from "./writer";
 
 type Chapter = {
   title: string;
@@ -10,15 +11,27 @@ type Chapter = {
 };
 type Part = { title: string; summary: string; chapters: Chapter[] };
 type Plan = { title: string; parts: Part[]; open_questions: string[] };
-type Options = {
+type Options = Writer & {
   audience: string;
   notes: string;
   length: string;
   language: string;
 };
+type Written = {
+  scenes: string[];
+  question: string;
+  answer: string;
+  alternative: string;
+  feedback: string;
+  doubts: string[];
+};
 type Info = {
   id: string;
   status: string;
+  task: "plan" | "lessons";
+  lessons: ("written" | "writing" | "failed" | "waiting")[];
+  texts: (Written | null)[];
+  coverage: { used: number; total: number } | null;
   message: string;
   seconds: number;
   names: string[];
@@ -69,6 +82,9 @@ export function Planner({
       notes: "",
       length: "medium",
       language: "source",
+      provider: "copilot",
+      model: "",
+      endpoint: "",
     }),
     [busy, work] = useState(""),
     [problems, report] = useState<string[]>([]),
@@ -161,15 +177,27 @@ export function Planner({
     if (!plan || plan === stored.current) return;
     const timer = setTimeout(() => {
       stored.current = plan;
-      api("material-edit", { id: id.current, plan }).catch((e) =>
+      api("material-edit", { id: id.current, plan }).then(show, (e) =>
         report([text(e)]),
       );
     }, 800);
     return () => clearTimeout(timer);
   }, [plan]);
 
+  const write = (again?: number) =>
+    attempt("Starting…", async () => {
+      accept(
+        await api("material-write", {
+          id: id.current,
+          approval: info!.digest,
+          options,
+          plan,
+          ...(again === undefined ? {} : { again }),
+        }),
+      );
+    });
   const send = () =>
-    attempt("Starting Copilot…", async () => {
+    attempt("Starting…", async () => {
       if (plan && plan !== stored.current)
         await api("material-edit", { id: id.current, plan });
       accept(
@@ -204,12 +232,31 @@ export function Planner({
       <fieldset disabled={!!busy}>
         {running ? (
           <div className="empty">
-            <small>STEP 2 OF 3</small>
-            <h1>Copilot is reading your material</h1>
+            <small>
+              {info.task === "plan" ? "STEP 2 OF 4" : "STEP 4 OF 4"}
+            </small>
+            <h1>
+              {info.task === "plan"
+                ? "Reading your material"
+                : "Writing the lessons"}
+            </h1>
             <p>
-              It is working out sections, lessons and examples. You can leave
-              this page and come back, but keep Studio running.
+              {info.task === "plan"
+                ? "Working out sections, lessons and examples."
+                : `${info.lessons.filter((s) => s === "written").length} of ${info.lessons.length} written. Finished lessons are kept if you stop.`}{" "}
+              You can leave this page and come back, but keep Studio running.
             </p>
+            {info.task === "lessons" && info.plan && (
+              <ol className="progress">
+                {info.plan.parts
+                  .flatMap((p) => p.chapters)
+                  .map((c, i) => (
+                    <li key={i} className={info.lessons[i]}>
+                      {c.title} <span>{states[info.lessons[i]]}</span>
+                    </li>
+                  ))}
+              </ol>
+            )}
             <p role="timer">{clock(info.seconds)} elapsed</p>
             <button
               onClick={() =>
@@ -226,6 +273,18 @@ export function Planner({
             plan={plan}
             edit={edit}
             again={() => revise(true)}
+            lessons={info?.lessons || []}
+            texts={info?.texts || []}
+            coverage={info?.coverage || null}
+            write={write}
+            canWrite={!!info?.digest && writerReady(options, !!info?.copilot)}
+            picker={
+              <WriterPicker
+                value={options}
+                change={(w) => choose((o) => ({ ...o, ...w }))}
+                copilot={!!info?.copilot}
+              />
+            }
             create={() =>
               attempt("Creating the course…", async () =>
                 created(
@@ -236,7 +295,7 @@ export function Planner({
           />
         ) : (
           <>
-            <small>STEP 1 OF 3</small>
+            <small>STEP 1 OF 4</small>
             <h1>{plan ? "Suggest another plan" : "Add your material"}</h1>
             <label
               className="drop"
@@ -364,18 +423,24 @@ export function Planner({
                 onChange={(e) => choose({ ...options, notes: e.target.value })}
               />
             </label>
+            <WriterPicker
+              value={options}
+              change={(w) => choose((o) => ({ ...o, ...w }))}
+              copilot={info ? info.copilot : true}
+            />
             <div className="consent">
-              <p>
-                {info && !info.copilot
-                  ? "GitHub Copilot is not installed. Install the Copilot CLI and run copilot login, then reopen this page."
-                  : "The text and pictures from the files above are sent to GitHub Copilot and use your Copilot allowance. Remove anything private first, such as student names or grades."}
-              </p>
               <button
                 className="primary"
-                disabled={!info?.readable || !info.digest || !info.copilot}
+                disabled={
+                  !info?.readable ||
+                  !info.digest ||
+                  !writerReady(options, info.copilot)
+                }
                 onClick={send}
               >
-                Send to Copilot and suggest a plan
+                {options.provider === "copilot"
+                  ? "Send to Copilot and suggest a plan"
+                  : "Suggest a plan on this computer"}
               </button>
               {plan && (
                 <button onClick={() => revise(false)}>
@@ -390,15 +455,34 @@ export function Planner({
   );
 }
 
+const states = {
+  written: "✓ Written",
+  writing: "Writing…",
+  failed: "Not finished",
+  waiting: "",
+};
+
 function Review({
   plan,
   edit,
   again,
+  lessons: status,
+  texts,
+  coverage,
+  write,
+  canWrite,
+  picker,
   create,
 }: {
   plan: Plan;
   edit: (plan: Plan) => void;
   again: () => void;
+  lessons: Info["lessons"];
+  texts: Info["texts"];
+  coverage: Info["coverage"];
+  write: (again?: number) => void;
+  canWrite: boolean;
+  picker: React.ReactNode;
   create: () => void;
 }) {
   const parts = (change: (parts: Part[]) => void) => {
@@ -421,16 +505,46 @@ function Review({
     lessons.length > 0 &&
     lessons.every((c) => c.title.trim()) &&
     plan.parts.every((p) => !p.chapters.length || p.title.trim());
+  const done = status.filter((s) => s === "written").length;
+  const left = lessons.length - done;
+  const doubtful = texts.flatMap((t, i) => (t?.doubts.length ? [i + 1] : []));
   let number = 0;
   return (
     <>
-      <small>STEP 3 OF 3</small>
-      <h1>Review the plan</h1>
+      <small>STEP 3 OF 4</small>
+      <h1>{done ? "Review the course" : "Review the plan"}</h1>
       <p>
         {lessons.length} {lessons.length === 1 ? "lesson" : "lessons"} in{" "}
         {plan.parts.length} {plan.parts.length === 1 ? "section" : "sections"}.
         Rename, reorder or remove anything. Your edits are saved.
+        {done > 0 &&
+          " Changing a written lesson's title, goal, idea or example means writing it again."}
       </p>
+      {done > 0 && (
+        <p>
+          Read each lesson and check its answer before students see it. The
+          automatic check only finds some calculation mistakes.
+        </p>
+      )}
+      {doubtful.length > 0 && (
+        <div className="empty check warn">
+          <strong>
+            Possible mistakes in {doubtful.length === 1 ? "lesson" : "lessons"}{" "}
+            {doubtful.join(", ")}
+          </strong>
+          <p>
+            Read the notes under each one. Write it again, or correct it after
+            creating the course.
+          </p>
+        </div>
+      )}
+      {coverage && coverage.used < coverage.total && (
+        <p>
+          The local model read excerpts: {coverage.used.toLocaleString()} of{" "}
+          {coverage.total.toLocaleString()} characters, spread across your
+          files. Check that nothing important is missing.
+        </p>
+      )}
       <label>
         Course title
         <input
@@ -543,7 +657,46 @@ function Review({
                     </label>
                   ))}
                 </details>
+                {texts[n - 1] && (
+                  <>
+                    {texts[n - 1]!.doubts.map((d) => (
+                      <p className="bad" key={d}>
+                        ⚠ {d}
+                      </p>
+                    ))}
+                    <details>
+                      <summary>Read the written lesson</summary>
+                      {texts[n - 1]!.scenes.map((s, i) => (
+                        <p key={i}>{s}</p>
+                      ))}
+                      <p>
+                        <strong>{texts[n - 1]!.question}</strong>
+                        <br />
+                        Correct answer: {texts[n - 1]!.answer}
+                        <br />
+                        Other choice: {texts[n - 1]!.alternative}
+                        <br />
+                        {texts[n - 1]!.feedback}
+                      </p>
+                    </details>
+                  </>
+                )}
                 <p className="sources">
+                  {status[n - 1] === "written" && (
+                    <>
+                      <strong>✓ Written</strong>{" "}
+                      <button
+                        aria-label={"Write lesson " + n + " again"}
+                        disabled={!canWrite}
+                        onClick={() => write(n - 1)}
+                      >
+                        Write again
+                      </button>{" "}
+                    </>
+                  )}
+                  {status[n - 1] === "failed" && (
+                    <strong className="bad">Not finished. </strong>
+                  )}
                   {lesson.sources.length
                     ? "From " +
                       lesson.sources
@@ -572,13 +725,30 @@ function Review({
           </button>
         </section>
       ))}
+      {picker}
       <div className="consent">
         <p>
-          Creates a course with these sections, goals, key ideas and examples
-          filled in. You still write the practice questions in the editor.
+          {left
+            ? `Next, write the explanations, worked example and practice question for ${left === lessons.length ? "each lesson" : `the ${left} remaining ${left === 1 ? "lesson" : "lessons"}`}. This takes one request per lesson, or two when a calculation needs correcting. You can make narrated videos from the finished course.`
+            : "Every lesson is written. Create the course to check the text and answers, then make narrated videos."}
         </p>
-        <button className="primary" disabled={!named} onClick={create}>
-          Create course
+        {left > 0 && (
+          <button
+            className="primary"
+            disabled={!named || !canWrite}
+            onClick={() => write()}
+          >
+            {left === lessons.length
+              ? "Write the lessons"
+              : `Write ${left} remaining`}
+          </button>
+        )}
+        <button
+          className={left ? "" : "primary"}
+          disabled={!named}
+          onClick={create}
+        >
+          {left ? "Create course as it is" : "Create course"}
         </button>
         <button onClick={again}>Change files or suggest again</button>
       </div>

@@ -16,7 +16,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from course_kit.studio import job_api, planner
+from course_kit.studio import job_api, planner, videos
 from course_kit.studio.web import ASSETS, Workspace, quick_course
 
 
@@ -88,6 +88,9 @@ def create_app(ws: Workspace, port: int):
     frames = ws.tools.origin if ws.tools else "'none'"
     jobs = job_api.JobAPI(ws.tools.courses if ws.tools else ())
     plans = app.state.planner = planner.Planner(ws.parent)
+    films = app.state.videos = videos.Videos(
+        ws.parent, lambda key: projects(ws.parent, "open", dict(id=key))["course"], ws.outputs
+    )
 
     @app.middleware("http")
     async def guard(request: Request, call_next):
@@ -141,6 +144,7 @@ def create_app(ws: Workspace, port: int):
                 result = await run_in_threadpool(projects, ws.parent, action, data)
                 if action == "delete":
                     await run_in_threadpool(plans.forget, data["id"])
+                    await run_in_threadpool(films.forget, data["id"])
                 return result
             if action == "material-file":
                 key, name = request.headers.get("x-plan", ""), unquote(request.headers.get("x-name", ""))
@@ -151,6 +155,8 @@ def create_app(ws: Workspace, port: int):
                 result = await run_in_threadpool(projects, ws.parent, "create", dict(course=course))
                 await run_in_threadpool(plans.link, data["id"], result["id"])
                 return result
+            if action in videos.ACTIONS:
+                return await run_in_threadpool(films.action, action, json.loads(raw))
             if action in planner.ACTIONS:
                 return await run_in_threadpool(plans.action, action, json.loads(raw))
             if action in job_api.ACTIONS:
@@ -189,6 +195,7 @@ def serve(courses, edit, port, no_browser):
             server.run(sockets=[sock])
         finally:
             app.state.planner.close()
+            app.state.videos.close()
             if ws.tools:
                 ws.tools.close()
     return 0

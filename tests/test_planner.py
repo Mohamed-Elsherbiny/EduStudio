@@ -1,15 +1,19 @@
-"""Course plans from uploaded material. A stand-in replaces Copilot, so nothing is sent."""
+"""Course plans and lessons from uploaded material. Stand-ins replace every model, so nothing is sent."""
 
 import io
 import json
 import sys
+import threading
 import time
 import zipfile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
 planner = pytest.importorskip("course_kit.studio.planner")
 from test_dashboard import page, studio  # noqa: E402, F401
+
+from course_kit.studio import writers  # noqa: E402
 
 PLAN = {
     "title": "Sensor fusion",
@@ -32,6 +36,23 @@ PLAN = {
     ],
     "open_questions": ["Is calculus assumed?"],
 }
+
+
+LESSON = {
+    "scenes": ["Scene one.", "Scene two."],
+    "question": "What is the mean of 10 m and 14 m?",
+    "answer": "12 m",
+    "alternative": "24 m",
+    "feedback": "Add the readings and divide by two.",
+}
+# Stands in for Copilot: replies with a lesson that names the planned title from its prompt file.
+WRITE = f"""
+import json, re, sys
+title = json.loads(re.search(r"The planned lesson:\\n\\n(\\{{.*?\\n\\}})", open(sys.argv[1]).read(), re.S)[1])["title"]
+lesson = {LESSON!r}
+lesson["scenes"] = [title + ": scene one.", "Scene two."]
+print(json.dumps(lesson))
+"""
 
 
 def notebook():
@@ -64,8 +85,8 @@ def archive():
 def agent(monkeypatch):
     """Replace the agent with a script that sees the approved folder. Returns a setter for its code."""
     code = {"run": f"print({json.dumps(PLAN)!r})"}
-    monkeypatch.setattr(planner, "copilot_ready", lambda: True)
-    monkeypatch.setattr(planner, "copilot_command", lambda folder: [sys.executable, "-c", code["run"]])
+    monkeypatch.setattr(writers, "copilot_ready", lambda: True)
+    monkeypatch.setattr(writers, "copilot_command", lambda folder, prompt: [sys.executable, "-c", code["run"], prompt])
     return lambda text: code.update(run=text)
 
 
@@ -129,12 +150,12 @@ def test_sends_only_the_approved_files(tmp_path, agent):
     assert not [p for p in (plans.root / key).rglob("*") if "grades" in p.name]
     start(plans, key, info, audience="Engineers $x", notes="Skip history")
     assert wait(plans, key)["status"] == "planned"
-    prompt = (plans.root / key / "plan/prompt.md").read_text(encoding="utf-8")
+    prompt = (plans.root / key / "plan/plan.md").read_text(encoding="utf-8")
     assert "Engineers $x" in prompt and "Skip history" in prompt
 
 
 def test_agent_can_only_read(tmp_path):
-    command = planner.copilot_command(tmp_path)
+    command = writers.copilot_command(tmp_path, "plan/plan.md")
     assert "--available-tools=view,grep,glob" in command
     assert {"--deny-tool=write", "--deny-tool=shell", "--no-custom-instructions"} <= set(command)
     assert not [c for c in command if c.startswith("--allow-all")]
@@ -225,11 +246,17 @@ def test_material_to_course_in_the_browser(page, studio, agent):  # noqa: F811
     page.get_by_role("button", name="Sensor fusion · Ready to review").click()
     assert page.get_by_label("Lesson 1", exact=True).input_value() == "Why readings differ"
     page.reload()
+    agent(WRITE)
+    page.get_by_role("button", name="Write the lessons").click()
+    page.get_by_role("heading", name="Review the course").wait_for(timeout=15000)
+    assert page.get_by_role("button", name="again", exact=False).count() >= 3
     page.get_by_role("button", name="Create course").click()
     page.get_by_text("LESSON 1 OF 3").wait_for()
     assert page.get_by_label("Lesson title").input_value() == "Why readings differ"
     page.get_by_role("button", name="2. Averaging").click()
     assert page.get_by_label("Chapter heading", exact=False).input_value() == "Combining"
+    assert page.get_by_role("textbox", name="Scene 1", exact=True).input_value() == "Averaging: scene one."
+    assert page.get_by_label("Correct answer").input_value() == "12 m"
     folder = ws.parent / "Studio" / "material"
     assert len(list(folder.iterdir())) == 1
     page.get_by_text("← My courses").click()
@@ -237,3 +264,175 @@ def test_material_to_course_in_the_browser(page, studio, agent):  # noqa: F811
     page.get_by_role("button", name="Delete Sensor fusion").click()
     page.get_by_role("heading", name="Sensor fusion").wait_for(state="detached")
     assert not list(folder.iterdir())
+
+
+def planned(plans, agent, files=None):
+    key, info = prepared(plans, files)
+    start(plans, key, info)
+    return key, wait(plans, key)
+
+
+def write(plans, key, info, **extra):
+    options = extra.pop("options", {})
+    data = dict(id=key, approval=info["digest"], options=options, plan=info["plan"], **extra)
+    return plans.action("material-write", data)
+
+
+def test_writes_every_lesson_and_keeps_finished_ones(tmp_path, agent):
+    plans = planner.Planner(tmp_path)
+    key, info = planned(plans, agent)
+    assert info["lessons"] == ["waiting"] * 3
+    # The second lesson comes back unusable. The others are kept.
+    agent(WRITE.replace("print(", "title == 'Averaging' and sys.exit(print('Sorry.')) or print("))
+    write(plans, key, info)
+    info = wait(plans, key)
+    assert info["lessons"] == ["written", "failed", "written"] and "1 of 3" in info["message"]
+    # Only the missing lesson is requested again.
+    agent(WRITE.replace("lesson = ", "assert title == 'Averaging', title\nlesson = "))
+    write(plans, key, info)
+    info = wait(plans, key)
+    assert info["lessons"] == ["written"] * 3 and not info["message"]
+    # Editing a planned lesson retires its text. Moving it does not.
+    info["plan"]["parts"][0]["chapters"].reverse()
+    info["plan"]["parts"][0]["chapters"][0]["objective"] = "Compute a mean."
+    info = plans.action("material-edit", {"id": key, "plan": info["plan"]})
+    assert info["lessons"] == ["waiting", "written", "written"]
+    course = plans.course(key, info["plan"])
+    assert course["lessons"][1]["answer"] == "12 m" and course["lessons"][0]["answer"] == ""
+
+
+def test_wrong_calculation_is_corrected_once_then_shown_to_the_teacher(tmp_path, agent):
+    plans = planner.Planner(tmp_path)
+    key, info = planned(plans, agent)
+    wrong = "lesson['feedback'] = '10 + 14 = 25, so half is 12.'"
+    agent(
+        WRITE.replace(
+            "print(",
+            f"""prompt = open(sys.argv[1]).read()
+if title == 'Averaging' or (title == 'Weights' and 'should be 24' not in prompt): {wrong}
+print(""",
+        )
+    )
+    write(plans, key, info)
+    info = wait(plans, key)
+    assert info["lessons"] == ["written"] * 3
+    assert [t["doubts"] for t in info["texts"]] == [[], ["Calculation: 10 + 14 = 25 should be 24."], []]
+
+
+def test_stopping_or_losing_access_keeps_written_lessons(tmp_path, agent):
+    plans = planner.Planner(tmp_path)
+    key, info = planned(plans, agent)
+    agent(WRITE.replace("lesson = ", "import time; title == 'Averaging' and time.sleep(60)\nlesson = "))
+    write(plans, key, info)
+    for _ in range(500):
+        if plans.action("material-status", {"id": key})["lessons"][:2] == ["written", "writing"]:
+            break
+        time.sleep(0.02)
+    info = plans.action("material-cancel", {"id": key})
+    assert info["status"] == "planned" and info["lessons"] == ["written", "waiting", "waiting"]
+    # A sign-in problem ends the run instead of failing each lesson in turn.
+    agent("import sys; sys.exit('No authentication information found')")
+    write(plans, key, info)
+    info = wait(plans, key)
+    assert "copilot login" in info["message"] and info["lessons"] == ["written", "waiting", "waiting"]
+
+
+def test_long_scenes_are_split_not_cut():
+    long = "This sentence is repeated to pass the limit of one scene. " * 8
+    lesson = planner.check_lesson({**LESSON, "scenes": [long, "End."]})
+    assert " ".join(lesson["scenes"]) == long.strip() + " End."
+    assert all(len(s) <= 300 and s.endswith(".") for s in lesson["scenes"])
+    for change in ({"answer": "24 M"}, {"question": ""}, {"scenes": ["Only one."]}, {"scenes": "text"}):
+        with pytest.raises(ValueError):
+            planner.check_lesson({**LESSON, **change})
+
+
+def test_local_excerpts_cover_every_section_and_the_named_passage():
+    text = "\n".join(f"# Part {i}\n" + f"fact{i} " * 200 for i in range(6)) + "\n## Detail\ndeep"
+    short = planner.condense(text, 1800)
+    assert len(short) < 2000 and all(f"fact{i}" in short for i in range(6))
+    assert planner.passage(text, "Part 5").startswith("# Part 5") and "deep" in planner.passage(text, "part 5")
+    assert "fact4" not in planner.passage(text, "Part 5")
+    assert planner.passage(text, "Unknown") == text
+
+
+@pytest.fixture
+def server():
+    """A local model server speaking both protocols. Records requests and replies with ``texts`` in turn."""
+    state = dict(texts=[json.dumps(PLAN)], requests=[], hold=threading.Event())
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_POST(self):
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            state["requests"].append((self.path, body))
+            self.send_response(200)
+            self.end_headers()
+            text = state["texts"].pop(0)
+            if text is None:
+                state["hold"].wait(20)
+                return
+            for piece in (text[:20], text[20:]):
+                if self.path == "/api/chat":
+                    line = json.dumps(dict(message=dict(content=piece))) + "\n"
+                else:
+                    line = "data: " + json.dumps(dict(choices=[dict(delta=dict(content=piece))])) + "\n\n"
+                self.wfile.write(line.encode())
+            self.wfile.write(b"" if self.path == "/api/chat" else b"data: [DONE]\n\n")
+
+    with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as http:
+        thread = threading.Thread(target=http.serve_forever, daemon=True)
+        thread.start()
+        state["url"] = f"http://127.0.0.1:{http.server_port}"
+        yield state
+        state["hold"].set()
+        http.shutdown()
+
+
+@pytest.mark.parametrize("provider", ["ollama", "server"])
+def test_open_models_plan_and_write_from_the_material(tmp_path, monkeypatch, server, provider):
+    monkeypatch.setattr(writers, "OLLAMA", server["url"] + "/api/chat")
+    monkeypatch.setattr(writers, "copilot_command", lambda *_: pytest.fail("Copilot must not be used"))
+    options = dict(provider=provider, model="open-model", endpoint=server["url"] + "/v1")
+    plans = planner.Planner(tmp_path)
+    key, info = prepared(plans, {"slides.pptx": slides(), "lab.ipynb": notebook()})
+    start(plans, key, info, **options)
+    info = wait(plans, key)
+    assert info["status"] == "planned", info["message"]
+    assert info["coverage"]["used"] == info["coverage"]["total"]
+    server["texts"] = [json.dumps(LESSON)] * 3
+    write(plans, key, info, options=options)
+    assert wait(plans, key)["lessons"] == ["written"] * 3
+    path, body = server["requests"][0]
+    prompt = body["messages"][0]["content"]
+    assert "Two GPS readings differ by 4 m." in prompt and "Take the mean." in prompt
+    # The second lesson names the notebook, so only that file is sent.
+    lesson = server["requests"][2][1]["messages"][0]["content"]
+    assert "Take the mean." in lesson and "Two GPS readings" not in lesson
+    if provider == "ollama":
+        assert path == "/api/chat" and body["options"]["num_ctx"] == writers.CONTEXT_TOKENS and body["format"]
+    else:
+        assert path == "/v1/chat/completions" and body["response_format"]["type"] == "json_schema"
+
+
+def test_local_model_can_be_stopped_and_never_leaves_the_computer(tmp_path, monkeypatch, server):
+    monkeypatch.setattr(writers, "OLLAMA", server["url"] + "/api/chat")
+    server["texts"] = [None]
+    plans = planner.Planner(tmp_path)
+    key, info = prepared(plans)
+    for endpoint in ("https://example.org/v1", "http://example.org/v1", "http://127.0.0.1.example.org", "file:///x"):
+        with pytest.raises(ValueError, match="on this computer"):
+            start(plans, key, info, provider="server", model="m", endpoint=endpoint)
+    with pytest.raises(ValueError, match="cloud"):
+        start(plans, key, info, provider="ollama", model="big:cloud")
+    start(plans, key, info, provider="ollama", model="m")
+    while not server["requests"]:
+        time.sleep(0.02)
+    began = time.monotonic()
+    assert plans.action("material-cancel", {"id": key})["status"] == "cancelled"
+    assert time.monotonic() - began < 4
+    monkeypatch.setattr(writers, "OLLAMA", "http://127.0.0.1:9/api/chat")
+    start(plans, key, info, provider="ollama", model="m")
+    assert "Cannot reach Ollama" in wait(plans, key)["message"]

@@ -501,3 +501,76 @@ select {
     margin-bottom: 0;
   }
 }
+video {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  border-radius: 12px;
+  background: #101722;
+}
+.bad {
+  color: #821d12;
+}
+.videos button {
+  width: 100%;
+  margin-top: 8px;
+}
+.videos a {
+  color: #5144cf;
+}
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 400;
+}
+.choice input {
+  width: auto;
+  margin: 4px 0 0;
+}
+.writer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 0 16px;
+  margin-top: 20px;
+  padding: 4px 20px;
+  background: white;
+  border: 1px solid #dfe2ee;
+  border-radius: 18px;
+}
+.writer select {
+  margin-top: 6px;
+  background: white;
+}
+.writer p {
+  grid-column: 1 / -1;
+  font-size: 14px;
+}
+.progress {
+  margin: 0 0 20px;
+  padding-left: 24px;
+}
+.progress li {
+  margin: 6px 0;
+}
+.progress .writing {
+  font-weight: 700;
+}
+.progress .written span {
+  color: #148579;
+}
+.sources button {
+  padding: 3px 10px;
+  font-size: 13px;
+}
+.warn {
+  margin: 16px 0;
+  background: #fff1e0;
+}
+.warn p {
+  margin: 6px 0 0;
+}
+.lesson details + p.bad,
+.lesson p.bad {
+  margin: 8px 0;
+}
