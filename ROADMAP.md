@@ -353,7 +353,7 @@ This index includes pending work from PRs #4–#6. CI success alone does not mea
 | [#26](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/26) | P1 | 14.1 14.2 | Verify library integration after PR #5. |
 | [#27](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/27) | P1 | 15.2 | Verify nested playback after PR #5. |
 | [#28](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/28) | P1 | UX.5 12.1 12.2 12.3 13.1 13.2 15.1 15.2 | Combine offline authoring, provider choice and cost-aware sharing after #12, #15 and #27. |
-| [#31](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/31) | P1 | Release | Verify fresh and upgraded courses before a release. Record published evidence separately. |
+| [#31](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/31) | P1 | Release | Add explicit installed-wheel React browser checks and the EduStudio CLI alias; keep fresh/upgrade and reference-course rehearsal gates. Record published evidence separately; no release authorized. |
 | [#13](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/13) | P2 | 05.2 | Needs authorized Canva test environment. Verify failure and offline replay. |
 | [#14](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/14) | P2 | 06.2 | Independent synthetic defect checks can start before live provider evaluation. |
 | [#15](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/15) | P2 | 12.1 12.1a 12.2 | After PR #6, extend beyond text probes to controlled code and vision tasks. |
