@@ -49,6 +49,10 @@ def test_access_and_conflict(studio):
         post("list", {}, origin="https://example.org")
     with pytest.raises(HTTPError, match="403"):
         post("list", {}, token="wrong")
+    with pytest.raises(HTTPError, match="403"):
+        post("job-courses", {}, origin="https://example.org")
+    assert post("job-courses", {}) == {"courses": []}
+    assert "error" in post("job-list", {"course": "not-an-addressable-course"})
     course = {
         "title": "Motion",
         "lessons": [dict(title="Speed", goal="", scenes=[""], question="", answer="", alternative="", feedback="")],
@@ -61,6 +65,8 @@ def test_access_and_conflict(studio):
     ws.info["edit"] = False
     with pytest.raises(HTTPError, match="403"):
         post("list", {})
+    with pytest.raises(HTTPError, match="403"):
+        post("job-courses", {})
 
 
 @pytest.mark.parametrize("width", [360, 1280])

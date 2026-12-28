@@ -15,6 +15,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
+from course_kit.studio import job_api
 from course_kit.studio.web import ASSETS, Workspace, quick_course
 
 
@@ -80,6 +81,7 @@ def create_app(ws: Workspace, port: int):
         "/studio.css": ("studio.css", "text/css"),
     }
     frames = ws.tools.origin if ws.tools else "'none'"
+    jobs = job_api.JobAPI(ws.tools.courses if ws.tools else ())
 
     @app.middleware("http")
     async def guard(request: Request, call_next):
@@ -129,6 +131,8 @@ def create_app(ws: Workspace, port: int):
         try:
             if action in ("create", "save", "list", "open"):
                 return await run_in_threadpool(projects, ws.parent, action, json.loads(raw))
+            if action in job_api.ACTIONS:
+                return await run_in_threadpool(jobs.action, action, json.loads(raw))
             if not ws.lock.acquire(False):
                 return {"error": "A build is running. Please wait."}
             try:
