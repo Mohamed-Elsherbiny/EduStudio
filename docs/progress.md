@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**28 December · Smart Teacher planning** · [#49](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/49), ST.1–ST.8 (#52 #50 #51 #54 #56 #55 #53 #57). Optional provider-independent course tutor, grounded retrieval, scoped profiles/privacy, assessment/budget controls, Studio/Cloud integration and future adaptive/simulation/voice features. See [roadmap](../ROADMAP.md#post-deployment--smart-teacher--adaptive-learning-28-december-2026). No implementation, release, provider calls, DB changes or deployment. Existing P0 classroom/LP.6 and hosted gates remain unchanged; live sign-in still deferred. Next: continue the existing P0/P1 order; optional offline mock prototype only when capacity permits.
+
 **27 December · Browser Studio.** The default editor now creates a single English lesson from a draft, notes or a PDF. Use `--legacy` for the older workflows. The standalone [robot classroom deployment](https://github.com/Mohamed-Elsherbiny/manim-course-kit/tree/08e12b6014cc2e070cd0ecee5f541c9eb6f3bace) is retained in the merge history. Its deployment files must stay separate from the toolkit root.
 
 **27 December · 2.0.1** · #36, #37, #40 and #41. [Quick classroom packaging](v2.md) supports guest and restricted catalogs. The workflow checks fresh Manim output, captions and the extracted Streamlit player. Hosted sign-in remains deferred. Keep #11 and #17 open until the deployment and restoration checks have run.
