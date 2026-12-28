@@ -265,6 +265,30 @@ One Publish flow for Quick, trusted custom multi-chapter and catalog apps; resum
 4. **Connect Streamlit** — create/select app using supported interfaces; guided owner handoff if provisioning/secrets cannot be automated through documented APIs. Show exact repository, branch, entry point and Python version, provide private secrets copy step and verify actual URL, callbacks and build. Never claim deployment from Git success alone.
 5. **Verify and share** — show redacted receipt, migration version, expected/observed revision, auth/access/media checks, unresolved tasks and rollback path. Mark Ready only after checks pass; do not mark live sign-in/persistence/recovery on simulated evidence. Reuse #11 and #17 rather than creating duplicate hosted tickets.
 
+### Zero-configuration teacher acceptance (existing #40, #28, #18)
+
+The standard teacher path is **Import → Review outline → Build → Preview → Classroom → Publish → Share**.
+No terminal commands, SQL editor, manual TOML edits or Git workflows should be required for the routine
+path. Provider registration/consent, pricing approvals, secure first-time credential entry and documented
+Community Cloud dashboard actions are legitimate handoffs; Studio must return to the same course and stage.
+Do not implement undocumented deployment APIs or claim that a Git push proves a running classroom.
+
+- [ ] LP.6a Separate teacher-facing decisions from advanced technical controls; preserve stage/target across reruns and restarts.
+- [ ] LP.6b Reuse scoped provider authorization; new-project preview and cost approval, private settings creation,
+  auth/SMTP and verified enrollment setup, migration/backup checks, least-privilege separation. Durable credential
+  storage must use platform security facilities, with explicit disconnect; never store tokens in course files.
+- [ ] LP.6c Create only the approved empty private GitHub repo, verify identity/visibility and remote SHA, provide
+  exact Community Cloud entry point/Python/private secrets handoff. No unsupported hosting automation.
+- [ ] LP.6d Offer a shared trusted-team classroom portal with multiple distinct course IDs and one login/database;
+  add/update individual courses through reviewed fast-forward publication without replacing prior student work.
+- [ ] LP.6e On isolated staging, prove both initial publication and restart/rollback of two courses. #18 requires
+  4/5 teachers to finish independently without terminal/SQL/config editing; record unavoidable provider
+  handoffs separately. #11 live sign-in remains deferred until authorized.
+
+Initial implementation slice: provider connection/provisioning controls, ignored first-time email-code settings,
+retained preview/revision, and new shared-portal runtime package. Mock and local tests are not live evidence;
+existing portal updates, persistent connections, verified auth/SMTP and automated deployment recovery remain open.
+
 Release gate: #31 remains the release readiness owner. Report local/CI, staging and hosted evidence separately. The owner previously deferred live sign-in testing; require new authorization and separate staging accounts before closing #11 or claiming full live parity. Keep previous release, standalone guest/offline and update/rollback paths functional. No production changes or release are authorized by this roadmap.
 
 ## 2.0 · Evaluate a dedicated web Studio

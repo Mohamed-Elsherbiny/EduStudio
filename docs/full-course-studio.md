@@ -41,10 +41,45 @@ factory, approval cards and job worker; it is not a second course generator.
    Studio checks the repository's private visibility and refuses a nonempty destination.
 8. In Community Cloud, create an app from `main`, with main file
    `cloud/streamlit_app.py` and Python 3.12. Copy classroom secrets into its private
-   Secrets settings. Provider account creation and cloud deployment remain owner actions.
+   Secrets settings. Provider account creation and initial cloud deployment remain owner actions.
 9. Confirm the deployed revision and all guest or classroom checks using synthetic
    accounts. Download the redacted verification receipt before inviting real students.
    The receipt is owner attestation, not automatic remote verification.
+
+## Teacher-first publishing preview
+
+The development version extends the existing Publish flow. Offline and guest courses do not need Supabase.
+In Classroom mode, use **Connect Supabase and create a classroom project** to check a scoped Management
+API token, select your organization and approve creation of a fresh project. Review region and pricing
+before approval; Studio sends one creation request and verifies the returned project reference, but does
+not wait for readiness or configure SMTP. If the request fails, inspect the dashboard before retrying.
+Use a dedicated staging project, never a production course. The session token is reused across course
+workspaces until disconnected or the local Studio session ends; it is not saved to disk. A configured
+`SUPABASE_ACCESS_TOKEN` environment variable is an optional advanced alternative.
+
+For email-code classrooms, enter the isolated project ref and use **Prepare private classroom settings
+without editing files**: provide the session pooler URI, publishable key and verified Auth user IDs.
+Studio creates the ignored local secrets file only after explicit approval and refuses to replace an
+existing file. On POSIX it uses owner-only file permissions. Use the existing database readiness and
+migration panel next. Email delivery, account creation and enrollment verification still require the
+provider/teacher; no hosted checks are implied. Google OAuth and advanced grading policies still use
+the existing advanced setup.
+
+Enter the desired owner/repository, then **Connect GitHub or create a private repository**. Studio
+reuses the official GitHub CLI connection (initial sign-in is external). Check the active account and
+approve private empty repository creation. If creation cannot be verified, inspect GitHub before
+retrying. The reviewed first-upload path checks privacy, verifies the remote commit, and carries the
+expected revision into the owner verification form. No provider operation is performed just by opening
+the wizard. Community Cloud still requires the owner's documented Create app and Secrets handoff.
+
+To create a new shared portal, choose **Create a new shared portal with another generated course** in
+the full-course publisher. Both course folders must use distinct IDs and exactly matching locked
+runtime requirements; the package uses distinct module namespaces, and supports standard trusted
+labs using relative imports. Preview the two courses and approve the runtime-only ZIP or first upload.
+Select root `streamlit_app.py` instead of `cloud/streamlit_app.py` on Community Cloud. Configure
+course-scoped private grants for both courses, and verify both before sharing. The new shared portal
+option does not modify an existing portal or perform any database migration. Existing catalog updates
+continue through the advanced catalog publisher; one-click existing portal updates remain open.
 
 ## Runtime publication boundary
 

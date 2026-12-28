@@ -4,6 +4,18 @@
 
 ## Resume here
 
+**28 December · Teacher-first publishing (#40, #28, #18).** Local development increment:
+GitHub CLI connection/approved private repository creation, scoped session Supabase token and
+approved fresh project creation, no-overwrite private email-code settings, retained cloud preview
+and expected revision, plus new two-course shared portal packaging. No provider calls against
+live accounts, real project provisioning or production EKF changes. Tests use fictional provider
+responses and local files. Local Python 3.12.16 clean full suite: 467 passed, 10 skipped, 5 subtests
+passed (14 shallow-clone warnings); Ruff source/test/script checks and formatting passed. The first
+full run encountered Copier errors from test-generated nested Git directories in the checkout;
+removed them and reran with a separate TMPDIR and pytest basetemp. Keep the zero-configuration acceptance items and #11/#17/#18 open:
+native credential storage, provider setup, existing portal updates and real hosted recovery remain
+unverified.
+
 **27 December · Browser Studio.** The default editor now creates a single English lesson from a draft, notes or a PDF. Use `--legacy` for the older workflows. The standalone [robot classroom deployment](https://github.com/Mohamed-Elsherbiny/manim-course-kit/tree/08e12b6014cc2e070cd0ecee5f541c9eb6f3bace) is retained in the merge history. Its deployment files must stay separate from the toolkit root.
 
 **27 December · 2.0.1** · #36, #37, #40 and #41. [Quick classroom packaging](v2.md) supports guest and restricted catalogs. The workflow checks fresh Manim output, captions and the extracted Streamlit player. Hosted sign-in remains deferred. Keep #11 and #17 open until the deployment and restoration checks have run.
