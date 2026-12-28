@@ -293,3 +293,11 @@ details {
   background: #f4f4ff;
   border-radius: 12px;
 }
+select {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  font: inherit;
+  border: 1px solid #cdd1e0;
+  border-radius: 10px;
+}

@@ -18,7 +18,7 @@ This walkthrough uses the development version on GitHub. You can try the sample 
 
 [Course library guide](docs/course-library.md) · [Hosted classroom setup](docs/full-course-studio.md)
 
-The local library uses React and FastAPI. No Node installation or external database is needed. **Lesson studio** opens the single-lesson editor. **Cloud publishing** leads to the optional Streamlit tools for separate hosted course projects.
+The local library uses React and FastAPI. No Node installation or external database is needed. **Lesson studio** opens the single-lesson editor. For a hosted course, choose **Download course material** and use that Markdown file in a new build. **Cloud publishing** leads to the optional Streamlit tools for separate hosted course projects.
 
 On Linux or if you prefer a terminal, run this from the extracted folder for step 2.
 

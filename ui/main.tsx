@@ -91,7 +91,71 @@ function download(course: Course) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
-function Source({ apply }: { apply: (lines: string[]) => void }) {
+function exportMaterial(course: Course) {
+  const text = [
+    "# " + course.title,
+    ...course.lessons.flatMap((l, i) => [
+      ...(l.chapter ? ["## " + l.chapter] : []),
+      "### " + (i + 1) + ". " + l.title,
+      "Learning objective: " + l.goal,
+      ...l.scenes,
+      "Practice: " + l.question,
+      ...[l.answer, l.alternative].sort().map((v) => "- " + v),
+    ]),
+  ].join("\n\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(
+    new Blob([text], { type: "text/plain;charset=utf-8" }),
+  );
+  link.download = "course-material.md";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+}
+function Source({
+  apply,
+  accept,
+}: {
+  apply: (lines: string[]) => void;
+  accept: (lesson: Lesson) => void;
+}) {
+  const [models, setModels] = useState<string[]>([]),
+    [model, pick] = useState(""),
+    [proposal, review] = useState<Lesson | null>(null);
+  async function suggest() {
+    setBusy(true);
+    report(model ? "Drafting on this computer…" : "Checking Ollama…");
+    review(null);
+    try {
+      if (!model) {
+        const names: string[] = (await api("models")).models;
+        setModels(names);
+        pick(names[0] || "");
+        report(
+          names.length
+            ? "Select a downloaded model."
+            : "No downloaded models found. You can still use the lines above.",
+        );
+        return;
+      }
+      const draft = await api("outline", { notes, model });
+      if (fields.some((k) => draft[k].length > 300))
+        throw Error("The model wrote too much. Try a shorter passage.");
+      review({
+        ...blank(),
+        ...Object.fromEntries(fields.map((k) => [k, draft[k]])),
+        scenes: draft.cues.map((c: { text: string }) => c.text),
+        chapter: "",
+      });
+      report("Review the draft before applying it.");
+    } catch (e) {
+      report(
+        "Could not draft with Ollama. Check the local model or use the lines above.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const [notes, write] = useState(""),
     [status, report] = useState(""),
     [busy, setBusy] = useState(false);
@@ -103,8 +167,8 @@ function Source({ apply }: { apply: (lines: string[]) => void }) {
     <details>
       <summary>Start from notes or a PDF</summary>
       <p>
-        Choose up to 12 lines, one per scene. Keep each under 301 characters.
-        Only the scenes you apply will be saved.
+        Choose up to 12 lines, one per scene. Use up to 300 characters per line.
+        Apply text before leaving this lesson. Source notes are temporary.
       </p>
       <label>
         Searchable PDF · first 20 pages, up to 25 MB
@@ -127,6 +191,7 @@ function Source({ apply }: { apply: (lines: string[]) => void }) {
             setBusy(true);
             report("Reading locally…");
             try {
+              review(null);
               write((await api("pdf", file)).notes);
               report(
                 "Review the extracted text. Only the first 24,000 characters are available.",
@@ -147,7 +212,10 @@ function Source({ apply }: { apply: (lines: string[]) => void }) {
           disabled={busy}
           maxLength={24000}
           value={notes}
-          onChange={(e) => write(e.target.value)}
+          onChange={(e) => {
+            review(null);
+            write(e.target.value);
+          }}
         />
       </label>
       <button
@@ -163,6 +231,57 @@ function Source({ apply }: { apply: (lines: string[]) => void }) {
       >
         Use {lines.length} lines as scenes
       </button>
+      <hr />
+      <strong>Optional local assistant</strong>
+      <p>
+        Draft a lesson and practice question from the notes above using Ollama.
+        Check the answers before sharing.
+      </p>
+      {models.length > 0 && (
+        <label>
+          Downloaded model
+          <select
+            value={model}
+            disabled={busy}
+            onChange={(e) => {
+              pick(e.target.value);
+              review(null);
+            }}
+          >
+            {models.map((m) => (
+              <option key={m}>{m}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      <button disabled={busy || !notes.trim()} onClick={suggest}>
+        {model ? "Draft from notes" : "Find local models"}
+      </button>
+      {proposal && (
+        <div>
+          <h3>{proposal.title}</h3>
+          <p>{proposal.goal}</p>
+          {proposal.scenes.map((s, i) => (
+            <p key={i}>{s}</p>
+          ))}
+          <strong>{proposal.question}</strong>
+          <p>Correct answer: {proposal.answer}</p>
+          <p>Other choice: {proposal.alternative}</p>
+          <p>{proposal.feedback}</p>
+          <button
+            disabled={busy}
+            onClick={() => {
+              if (confirm("Replace this lesson with the reviewed draft?")) {
+                accept(proposal);
+                review(null);
+                report("Applied. Save changes to keep this lesson.");
+              }
+            }}
+          >
+            Apply reviewed draft
+          </button>
+        </div>
+      )}
     </details>
   );
 }
@@ -416,7 +535,7 @@ function App() {
                       <p>
                         {cards.length
                           ? "Try a different title."
-                          : "Try the robot sample, or open Lesson studio to draft from a PDF. Import a saved lesson here without its private notes."}
+                          : "Try the robot sample or choose New course to start from notes or a PDF."}
                       </p>
                     </div>
                   )}
@@ -552,6 +671,16 @@ function App() {
                     Download JSON
                   </button>
                   <button
+                    disabled={!complete}
+                    onClick={() => exportMaterial(course)}
+                  >
+                    Download course material
+                  </button>
+                  <p>
+                    Use this Markdown file as input in Cloud publishing. Review
+                    the generated course separately.
+                  </p>
+                  <button
                     className="primary"
                     disabled={!complete}
                     onClick={() =>
@@ -629,6 +758,7 @@ function App() {
                       <h2>Scenes</h2>
                       <Source
                         key={index}
+                        accept={(l) => edit({ ...l, chapter: lesson.chapter })}
                         apply={(lines) => {
                           if (
                             !lesson.scenes.some(Boolean) ||

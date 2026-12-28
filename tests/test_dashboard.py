@@ -145,6 +145,19 @@ def test_import_notes_and_lesson_handoff(studio):
         with page.expect_download() as download:
             page.get_by_text("Download JSON").click()
         assert b"Private notes" not in download.value.path().read_bytes()
+        with page.expect_download() as material:
+            page.get_by_text("Download course material").click()
+        text = material.value.path().read_text(encoding="utf-8")
+        assert "One" in text and "Faster?" in text and "Private notes" not in text
+        page.route("**/models", lambda route: route.fulfill(json={"models": ["fixture"]}))
+        page.route("**/outline", lambda route: route.fulfill(json={**draft, "title": "New draft"}))
+        page.get_by_text("Find local models").click()
+        page.get_by_text("Draft from notes").click()
+        page.get_by_text("Apply reviewed draft").wait_for()
+        assert page.get_by_label("Lesson title").input_value() == "Speed"
+        page.get_by_text("Apply reviewed draft").click()
+        assert page.get_by_label("Lesson title").input_value() == "New draft"
+        page.get_by_text("Undo", exact=True).click()
         page.get_by_text("Narrate this lesson").click()
         page.locator("#title").wait_for()
         assert page.locator("#title").input_value() == "Speed"

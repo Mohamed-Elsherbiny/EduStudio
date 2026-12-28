@@ -17,6 +17,10 @@ Leave the terminal open. First launch downloads Python dependencies. The course 
 5. Choose **Add lesson** to continue. Drag a lesson or use the arrow buttons to reorder it. A chapter heading travels with its lesson. Undo and redo cover recent edits while the course is open.
 6. Choose **Save changes** and wait for **Saved locally**. Return to **My courses** to find the project by title. If a second tab saved first, use **Save a copy** to keep both versions.
 
+## Draft with a local model
+
+If you already have Ollama running with a downloaded model, enter your notes and choose **Find local models**. Select the model and press **Draft from notes**. Compare the proposed scenes, question and answers with your material. **Apply reviewed draft** replaces the current lesson after confirmation. Save the changes to keep them. You can always type the lesson manually.
+
 ## Choose what to share
 
 | Goal | Action |
@@ -24,7 +28,7 @@ Leave the terminal open. First launch downloads Python dependencies. The course 
 | Give students an offline guide | Complete every lesson. Choose **Review & export HTML**, then **Preview full guide** and **Download student guide (.html)**. The file includes answers, so use it for practice. |
 | Narrate one lesson | Choose **Narrate this lesson**. In the export copy, review the script, preview the voice and follow the media setup instructions. |
 | Keep an editable backup | Choose **Download JSON**. On the home screen use **Import JSON** to create a new project from a guide or a lesson draft. Private draft notes are omitted. |
-| Build a hosted course with accounts | Choose **Cloud publishing**, then **Open advanced tools**. Follow [Full Course Studio](full-course-studio.md) for a separate factory project. |
+| Build a hosted course with accounts | Choose **Download course material** to export a Markdown outline with goals, scenes and practice choices. In **Cloud publishing** choose **Open advanced tools** and add the Markdown file as source material for a new build. Review the generated content and grading policy before publishing. Follow [Full Course Studio](full-course-studio.md) for a separate factory project. |
 
 Export copies open in the existing browser editor. Changes there do not sync back. Return to **My courses** to edit the original. The HTML guide contains text and self-checks. It does not record grades or include narrated media.
 
