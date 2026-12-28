@@ -4,7 +4,7 @@
 
 Connected classrooms now determine the teaching view from verified reviewer grants. Instructors land in review with counts for students, attempts and unanswered submissions. Learners can return to the first incomplete chapter in a progress-enabled catalog. Standalone preview retains the role switch.
 
-Use the existing classroom course settings for each course. Set `save_progress = true` for completion and `save_drafts = true` for draft storage after applying database migration 4. Both options default to off for existing deployments. New Quick settings enable both. Reflections save when the field commits an edit. Code saves when an editor event reaches the server, including Run, Check and submission preview. Unsent keystrokes can be lost when closing a tab. A draft never counts as a submission. Conflicting saves prompt the learner to copy changes before reloading. Include drafts in privacy, retention and backup procedures.
+Use the existing classroom course settings for each course. Set `save_progress = true` for completion and `save_drafts = true` for draft storage after applying database migration 4. Both options default to off for existing deployments. New Quick settings enable both. Reflections save when the field commits an edit. Code saves when an editor event reaches the server, including Run, Check and submission preview. Unsent keystrokes can be lost when closing a tab. A draft never counts as a submission. Conflicting saves preserve the local editor and show **Download my unsaved draft** and **Load newer saved draft**. Download or copy local edits privately before replacing them: explicitly loading the newer draft resets the editor and cancels an unconfirmed submission preview, not any saved submission. A temporary save failure offers retry without replacing the current text. Include drafts in privacy, retention and backup procedures.
 
 Use the Instructor review checkbox to return to teaching material. Removing a reviewer grant resets the connected view on rerun. Course access still depends on catalog enrollment or provider restrictions. A public standalone preview exposes teaching materials.
 
@@ -88,7 +88,7 @@ This applies versioned DDL in a single transaction and can be repeated. For roll
 
 ## Submitting work
 
-With classroom hooks installed and migrations applied, authenticated learners can select Submit in the editor. It captures the current text independently of Run and Check. Confirm saves exactly the previewed text. A new preview creates another attempt. Repeating the same confirmation cannot insert a duplicate. My submissions lists saved attempts and the question version.
+With classroom hooks installed and migrations applied, authenticated learners can select Submit in the editor. It captures the current text independently of Run and Check. Confirm saves exactly the previewed text. A new preview creates another attempt. Repeating the same confirmation cannot insert a duplicate. If a submission response fails, the preview remains available; retry that same confirmation rather than creating a new attempt. My submissions lists saved attempts and the question version.
 
 For written responses, add content/submissions.json with a chapter map. Example:
 
