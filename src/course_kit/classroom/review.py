@@ -1,5 +1,7 @@
 """Instructor-only review controls."""
 
+from collections import Counter
+
 import streamlit as st
 
 from .assessment import summary
@@ -12,8 +14,11 @@ def instructor_page(room, viewer, *, weights=None, threshold=70):
     history = room.feedback(viewer, all_students=True)
     st.title("Instructor review")
     st.caption(f"Course · {room.course}")
+    roster = room.roster(viewer)
+    configured = room.students.union(room.cohorts)
+    attempts = Counter(Identity(row[0], row[1]) for row in rows)
     active, submitted, waiting = st.columns(3)
-    active.metric("Students who submitted", len({(row[0], row[1]) for row in rows}))
+    active.metric("Students who submitted", len(attempts))
     submitted.metric("Attempts", len(rows))
     waiting.metric("Awaiting feedback", sum(not history.get((Identity(a, b), work)) for a, b, work, *_ in rows))
     if weights:
@@ -38,12 +43,31 @@ def instructor_page(room, viewer, *, weights=None, threshold=70):
         )
     with st.expander("Cohort statistics"):
         st.table(summary(room, viewer))
-    pending = st.checkbox("Awaiting feedback only", value=True)
     cohorts = sorted(set(room.cohorts.values()))
     cohort = st.selectbox("Cohort", cohorts, index=None) if cohorts else None
+    filtered = sorted(
+        (student for student in roster if not cohort or room.cohorts.get(student) == cohort),
+        key=lambda student: (student.issuer, student.subject),
+    )
+    with st.expander("Enrollment roster", expanded=True):
+        st.caption("Configured enrollment and known prior submitters; not a provider account directory.")
+        st.metric("Configured learners", sum(student in configured for student in filtered))
+        st.table(
+            [
+                {
+                    "Learner": f"{student.subject} ({student.issuer})",
+                    "Cohort": room.cohorts.get(student, "Unassigned"),
+                    "Enrollment": "Configured" if student in configured else "Prior submissions",
+                    "Attempts": attempts[student],
+                    "Status": "Submitted" if attempts[student] else "Not submitted",
+                }
+                for student in filtered
+            ]
+        )
+    pending = st.checkbox("Awaiting feedback only", value=True)
     student = st.selectbox(
         "Student",
-        sorted({(row[0], row[1]) for row in rows}),
+        [(student.issuer, student.subject) for student in filtered],
         index=None,
         format_func=lambda pair: f"{pair[1]} ({pair[0]})",
     )
