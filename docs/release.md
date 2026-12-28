@@ -1,3 +1,13 @@
+# EduStudio release checklist
+
+Before publishing a new version, verify that the trusted publishers for `manim-course-kit` on PyPI and TestPyPI point to `Mohamed-Elsherbiny/EduStudio` with the correct workflow and environment. Test on TestPyPI first. Keep the distribution and import names unchanged. Check both `edustudio --help` and `course-kit --help` from the built wheel.
+
+For an existing HTTPS clone, update the remote from inside the repository.
+
+```bash
+git remote set-url origin https://github.com/Mohamed-Elsherbiny/EduStudio.git
+```
+
 # Upgrading to the stable v1 core
 
 Use the [GitHub wheel and installation guide](v1.md) with Python 3.12. The previous [candidate](rc1.md) remains available for comparison. Hosted and live provider checks are experimental for 1.1.

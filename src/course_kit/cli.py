@@ -20,7 +20,7 @@ Author by hand (run inside a course, or set COURSE_ROOT):
     course-kit tools list | describe NAME | run NAME [--arg KEY=VALUE ...] [--json] [--approve DIGEST]
     course-kit jobs list | show ID | log ID [STEP] | cancel ID | resume ID --approve DIGEST
     course-kit media plan | update [--part ID] [--chapter ID] [--quality Q] [--approve DIGEST]   incremental builds
-    course-kit studio [--course DIR ...] [--port 8601] [--edit]   Course Studio, the authoring app
+    course-kit studio [--course DIR ...] [--port 8601] [--edit]   EduStudio, the authoring app
 
 Every course command reads the course from ``content/course.json``.
 """

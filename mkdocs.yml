@@ -1,4 +1,4 @@
-site_name: Course Kit
+site_name: EduStudio
 site_description: Create, render and share a narrated Manim lesson.
 docs_dir: docs/studio
 use_directory_urls: false
