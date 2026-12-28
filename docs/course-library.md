@@ -1,0 +1,41 @@
+# My courses
+
+Start **Course Studio.command** on macOS or **Course Studio.cmd** on Windows from the extracted [source ZIP](https://github.com/Mohamed-Elsherbiny/EduStudio/archive/refs/heads/main.zip). Install [uv](https://docs.astral.sh/uv/getting-started/installation/) first. On Linux, run this from the extracted folder.
+
+```bash
+uv run --locked --no-dev --extra factory --extra classroom edustudio studio --edit
+```
+
+Leave the terminal open. First launch downloads Python dependencies. The course library runs on your computer. It needs no hosting account, Node installation or API key. The released 2.0.1 package predates this workflow.
+
+## Build a guide
+
+1. Choose **Try a sample** to explore the robot course or **New course** to start with a blank lesson. Each creates a new local project.
+2. Name the course. Give the first lesson a title and a goal students can demonstrate. Use the chapter field only on the first lesson of each chapter.
+3. Write scenes or open **Start from notes or a PDF**. Readable PDFs are limited to 25 MB, the first 20 pages and 24,000 characters. Select the useful text by editing it down to 1–12 nonempty lines of up to 300 characters each. Apply the lines before changing lessons. Unapplied source notes are temporary.
+4. Write one question, two different answers and an explanation. Select **Student preview** and try both answers. Choose **Edit lesson** to revise.
+5. Choose **Add lesson** to continue. Drag a lesson or use the arrow buttons to reorder it. A chapter heading travels with its lesson. Undo and redo cover recent edits while the course is open.
+6. Choose **Save changes** and wait for **Saved locally**. Return to **My courses** to find the project by title. If a second tab saved first, use **Save a copy** to keep both versions.
+
+## Choose what to share
+
+| Goal | Action |
+| --- | --- |
+| Give students an offline guide | Complete every lesson. Choose **Review & export HTML**, then **Preview full guide** and **Download student guide (.html)**. The file includes answers, so use it for practice. |
+| Narrate one lesson | Choose **Narrate this lesson**. In the export copy, review the script, preview the voice and follow the media setup instructions. |
+| Keep an editable backup | Choose **Download JSON**. On the home screen use **Import JSON** to create a new project from a guide or a lesson draft. Private draft notes are omitted. |
+| Build a hosted course with accounts | Choose **Cloud publishing**, then **Open advanced tools**. Follow [Full Course Studio](full-course-studio.md) for a separate factory project. |
+
+Export copies open in the existing browser editor. Changes there do not sync back. Return to **My courses** to edit the original. The HTML guide contains text and self-checks. It does not record grades or include narrated media.
+
+## Storage and recovery
+
+The local library lives in `~/Course Kit/Studio/library.sqlite3` under your user account. Keep backups on a private device. Save explicitly before quitting. A project can contain up to 100 lessons and 3 MB of course data. Keep original PDFs and lesson drafts separately. Existing course folders stay in place.
+
+If you see only the lesson editor, run the command above from the current source checkout with the factory extra. If the port is busy add `--port 8602`. Without `--edit`, Studio only shows summaries of supplied course folders.
+
+## For contributors
+
+The React and TypeScript sources live in [ui](../ui). From that directory run `npm ci` and `npm run build` to type-check and rebuild the bundled JS and CSS. Commit those assets with the source. The FastAPI adapter reuses the existing Python workspace for local models, narration, generation and advanced tools. It serves only loopback requests and checks origin and session token for writes.
+
+Run `uv run --with playwright python -m playwright install chromium` then `uv run --with playwright python -m pytest tests/test_dashboard.py tests/test_creator_browser.py`. Use a disposable workspace. Test real provider sign-in and deployment separately.

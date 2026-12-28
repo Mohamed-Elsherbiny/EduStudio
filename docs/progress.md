@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**28 December · [Local course library](course-library.md)** · #18. Browser checks cover the robot sample, practice, ordering, save and reopen, HTML download at 360 and 1280 pixels, draft import, undo, redo and handoff for narration. API checks cover invalid origin, token, read-only access and stale writes. Real instructor comparisons, media generation and live publishing remain separate.
+
 **28 December · Smart Teacher planning** · [#49](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/49), ST.1–ST.8 (#52 #50 #51 #54 #56 #55 #53 #57). Optional provider-independent course tutor, grounded retrieval, scoped profiles/privacy, assessment/budget controls, Studio/Cloud integration and future adaptive/simulation/voice features. See [roadmap](../ROADMAP.md#post-deployment--smart-teacher--adaptive-learning-28-december-2026). No implementation, release, provider calls, DB changes or deployment. Existing P0 classroom/LP.6 and hosted gates remain unchanged; live sign-in still deferred. Next: continue the existing P0/P1 order; optional offline mock prototype only when capacity permits.
 
 **27 December · Browser Studio.** The default editor now creates a single English lesson from a draft, notes or a PDF. Use `--legacy` for the older workflows. The standalone [robot classroom deployment](https://github.com/Mohamed-Elsherbiny/EduStudio/tree/08e12b6014cc2e070cd0ecee5f541c9eb6f3bace) is retained in the merge history. Its deployment files must stay separate from the toolkit root.

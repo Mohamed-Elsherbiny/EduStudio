@@ -44,6 +44,7 @@ narration = [
 ]
 # Course factory (course-kit new / revise / build): scaffolding and material conversion.
 factory = [
+    "fastapi>=0.116", "uvicorn>=0.35",
     "copier>=9.4",
     "markitdown[docx,pdf,pptx,xls,xlsx]>=0.1.2",
 ]

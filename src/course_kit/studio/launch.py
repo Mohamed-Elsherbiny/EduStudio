@@ -55,7 +55,12 @@ def cmd_studio(args) -> int:
         print(f"not a course folder (no content/course.json): {', '.join(map(str, missing))}")
         return 2
     if not args.legacy:
-        from course_kit.studio.web import serve
+        try:
+            from course_kit.studio.dashboard import serve
+        except ModuleNotFoundError as exc:
+            if exc.name not in {"fastapi", "uvicorn"}:
+                raise
+            from course_kit.studio.web import serve
 
         return serve(courses, args.edit, args.port, args.no_browser)
     try:
