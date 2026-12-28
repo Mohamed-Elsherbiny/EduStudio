@@ -177,7 +177,7 @@ def serve(courses, edit, port, no_browser):
     with ThreadingHTTPServer(("127.0.0.1", port), Handler) as server:
         server.workspace = Workspace(courses, edit, Path.home() / "Course Kit")
         url = f"http://127.0.0.1:{server.server_port}/"
-        print(f"Course Studio · {url} · Ctrl+C to stop", flush=True)
+        print(f"EduStudio · {url} · Ctrl+C to stop", flush=True)
         if not no_browser:
             webbrowser.open(url)
         try:

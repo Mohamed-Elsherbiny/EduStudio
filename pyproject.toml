@@ -1,7 +1,7 @@
 [project]
 name = "manim-course-kit"
 version = "2.0.1"
-description = "Shared engine for narrated Manim + Streamlit courses: content registry, offline narration, scene timing, video packaging, the lesson app shell and a course factory that builds courses from source material."
+description = "EduStudio builds narrated Manim + Streamlit courses: content registry, offline narration, scene timing, video packaging, the lesson app shell and a course factory that builds courses from source material."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = "MIT"
@@ -24,10 +24,10 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Mohamed-Elsherbiny/manim-course-kit"
-Repository = "https://github.com/Mohamed-Elsherbiny/manim-course-kit"
-Issues = "https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues"
-Changelog = "https://github.com/Mohamed-Elsherbiny/manim-course-kit/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/Mohamed-Elsherbiny/EduStudio"
+Repository = "https://github.com/Mohamed-Elsherbiny/EduStudio"
+Issues = "https://github.com/Mohamed-Elsherbiny/EduStudio/issues"
+Changelog = "https://github.com/Mohamed-Elsherbiny/EduStudio/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 handouts = ["matplotlib>=3.8", "python-pptx>=1"]
@@ -44,11 +44,13 @@ narration = [
 ]
 # Course factory (course-kit new / revise / build): scaffolding and material conversion.
 factory = [
+    "fastapi>=0.116", "uvicorn>=0.35",
     "copier>=9.4",
     "markitdown[docx,pdf,pptx,xls,xlsx]>=0.1.2",
 ]
 
 [project.scripts]
+edustudio = "course_kit.cli:main"
 course-kit = "course_kit.cli:main"
 
 [dependency-groups]

@@ -531,6 +531,11 @@ $("next").onclick = () => {
 };
 run("Opening Studio…", async () => {
   const info = await request("info");
+  if (info.dashboard) {
+    const home = node("a", "← My courses");
+    home.href = "/";
+    document.querySelector("header").prepend(home);
+  }
   $("status").textContent = info.edit ? "Local workspace" : "Read only";
   for (const c of info.courses) {
     const box = node("details", "");
@@ -560,6 +565,28 @@ run("Opening Studio…", async () => {
   $("editor").hidden = false;
   scenes();
   show(0);
+  if (info.dashboard && location.hash === "#publish") {
+    await switchSpace("courseSpace");
+    $("advancedCourse").open = true;
+    $("retryTools").focus();
+  }
+  const target = location.hash.match(/^#lesson=([a-f0-9]{32}):(\d+)$/);
+  if (info.dashboard && target) {
+    const { course } = await request("open", { id: target[1] });
+    const lesson = course.lessons[Number(target[2])];
+    if (!lesson) throw Error("Return to My courses and select a lesson.");
+    replace({...lesson, cues: lesson.scenes.map(text => ({text}))});
+    dirty = false;
+    $("status").textContent = "Export copy · edits stay here";
+  }
+  if (info.dashboard && /^#guide=[a-f0-9]{32}$/.test(location.hash)) {
+    const { course } = await request("open", { id: location.hash.slice(7) });
+    book = course.lessons.map(l => courseLesson({...l, cues: l.scenes.map(text => ({text}))}));
+    $("bookTitle").value = course.title;
+    await switchSpace("courseSpace");
+    renderBook("Export copy. Changes here do not update My courses.");
+    $("bookExport").focus();
+  }
 });
 
 const workspaces = { lessonSpace: "editor", exerciseSpace: "exercise", courseSpace: "courses" };

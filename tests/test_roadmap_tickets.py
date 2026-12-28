@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest import TestCase
 
 ROADMAP = Path(__file__).resolve().parents[1] / "ROADMAP.md"
-ISSUE = re.compile(r"\| \[#(\d+)\]\(https://github\.com/Mohamed-Elsherbiny/manim-course-kit/issues/\1\)")
+ISSUE = re.compile(r"\| \[#(\d+)\]\(https://github\.com/Mohamed-Elsherbiny/EduStudio/issues/\1\)")
 # Existing descriptive checklist entries inherit the following issues.
 LEGACY = {
     "Enroll both learners.": {11},

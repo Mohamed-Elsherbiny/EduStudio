@@ -1,8 +1,8 @@
-# Course Kit development roadmap
+# EduStudio development roadmap
 
 [Resume work](docs/progress.md) · [Reference course](https://github.com/Mohamed-Elsherbiny/rls-to-kalman-course) · [Current capabilities](README.md)
 
-[Stable core 1.0.0](https://github.com/Mohamed-Elsherbiny/manim-course-kit/releases/tag/v1.0.0) covers local production, playback, classroom tools and exports. The owner deferred hosted and live provider verification to 1.1 on 2026-12-17. [Release evidence](docs/progress.md)
+[Stable core 1.0.0](https://github.com/Mohamed-Elsherbiny/EduStudio/releases/tag/v1.0.0) covers local production, playback, classroom tools and exports. The owner deferred hosted and live provider verification to 1.1 on 2026-12-17. [Release evidence](docs/progress.md)
 
 Baseline 0.3.0 at 456a9d1. Versions below are proposed milestones. A checked item means implemented and tested on the working branch. Record published tags separately. Keep the offline, anonymous course usable with no cloud credentials. Use the reference course in a disposable checkout, with synthetic submissions and an isolated database. Keep estimation algorithms, recordings, instructor identities and course-specific prompts in that repository.
 
@@ -209,21 +209,21 @@ Retain the original IDs for continuity. Verify each integration before promoting
 
 Keep standalone courses usable offline, offer a single-course classroom and extend the [shared catalog](docs/catalog.md) for trusted teaching teams. Build on [classroom storage](docs/classroom.md) and [exercise hooks](docs/ui-hooks.md). This track can proceed independently of the editor evaluation. Existing hosted checks #11 and #17 still apply.
 
-- [ ] LP.1 Adapt the EKF labs as a staging reference course [#35](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/35)
-- [ ] LP.2 Unify sign-in, enrollment and course roles [#36](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/36)
-- [ ] LP.3 Save drafts and resume learning across courses [#37](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/37)
-- [ ] LP.4 Generate Python labs and verify grades in isolation [#38](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/38)
-- [ ] LP.5 Build a course-scoped instructor dashboard [#39](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/39)
-- [ ] LP.6 Unified Course Deployment Wizard (Supabase, GitHub, Streamlit) and external media [#40](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/40)
-- [ ] LP.7 Configure assignments, deadlines and weighted grades [#41](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/41)
-- [ ] LP.8 Course certificates, consent and public verification [#42](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/42)
-- [ ] LP.9 Suggest teaching improvements from learning analytics [#43](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/43)
+- [ ] LP.1 Adapt the EKF labs as a staging reference course [#35](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/35)
+- [ ] LP.2 Unify sign-in, enrollment and course roles [#36](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/36)
+- [ ] LP.3 Save drafts and resume learning across courses [#37](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/37)
+- [ ] LP.4 Generate Python labs and verify grades in isolation [#38](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/38)
+- [ ] LP.5 Build a course-scoped instructor dashboard [#39](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/39)
+- [ ] LP.6 Unified Course Deployment Wizard (Supabase, GitHub, Streamlit) and external media [#40](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/40)
+- [ ] LP.7 Configure assignments, deadlines and weighted grades [#41](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/41)
+- [ ] LP.8 Course certificates, consent and public verification [#42](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/42)
+- [ ] LP.9 Suggest teaching improvements from learning analytics [#43](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/43)
 
 **First integrated milestone.** Publish the [EKF reference](https://github.com/Mohamed-Elsherbiny/ekf_streamlit_app_cu) and a second course in staging after LP.1–LP.6. Demonstrate all four sessions, 14 exercises, narrated playback, restored work, verified results and instructor analytics. Switch courses under one login and prove enrollment and grades stay separate. Use synthetic learners and leave production untouched.
 
 ## Post-v2.0.1 · EKF parity and material-to-deployment plan (27 December 2026)
 
-**Baseline:** [Classroom edition v2.0.1](https://github.com/Mohamed-Elsherbiny/manim-course-kit/blob/v2.0.1/docs/v2.md), [classroom configuration](https://github.com/Mohamed-Elsherbiny/manim-course-kit/blob/v2.0.1/docs/classroom.md), [catalog](https://github.com/Mohamed-Elsherbiny/manim-course-kit/blob/v2.0.1/docs/catalog.md), [Cloud deployment](https://github.com/Mohamed-Elsherbiny/manim-course-kit/blob/v2.0.1/docs/streamlit-cloud.md) and [EKF reference repository](https://github.com/Mohamed-Elsherbiny/ekf_streamlit_app_cu). Audit of documentation and source, not a live system test. All work remains on existing issues; no duplicate tracker or new release claim. Use synthetic learners, a fresh staging project and app, and a separate private branch/repository. **Do not connect to, modify, migrate, or deploy the existing production EKF database or application.**
+**Baseline:** [Classroom edition v2.0.1](https://github.com/Mohamed-Elsherbiny/EduStudio/blob/v2.0.1/docs/v2.md), [classroom configuration](https://github.com/Mohamed-Elsherbiny/EduStudio/blob/v2.0.1/docs/classroom.md), [catalog](https://github.com/Mohamed-Elsherbiny/EduStudio/blob/v2.0.1/docs/catalog.md), [Cloud deployment](https://github.com/Mohamed-Elsherbiny/EduStudio/blob/v2.0.1/docs/streamlit-cloud.md) and [EKF reference repository](https://github.com/Mohamed-Elsherbiny/ekf_streamlit_app_cu). Audit of documentation and source, not a live system test. All work remains on existing issues; no duplicate tracker or new release claim. Use synthetic learners, a fresh staging project and app, and a separate private branch/repository. **Do not connect to, modify, migrate, or deploy the existing production EKF database or application.**
 
 ### Parity inventory
 
@@ -293,21 +293,21 @@ Release gate: #31 remains the release readiness owner. Report local/CI, staging 
 
 ## Post-deployment · Smart Teacher & Adaptive Learning (28 December 2026)
 
-Parent [#49](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/49). Optional track after the existing classroom and deployment milestones, not a prerequisite for LP.6a–e, the EKF parity plan, hosted gates #11/#17, instructor trials #18 or release readiness #31. P2 work starts when it does not divert unblocked P0/P1 work; isolated mock prototypes can proceed independently. P3 simulation/voice experiments do not gate the initial tutor release. This is planning, not implementation or a release commitment.
+Parent [#49](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/49). Optional track after the existing classroom and deployment milestones, not a prerequisite for LP.6a–e, the EKF parity plan, hosted gates #11/#17, instructor trials #18 or release readiness #31. P2 work starts when it does not divert unblocked P0/P1 work; isolated mock prototypes can proceed independently. P3 simulation/voice experiments do not gate the initial tutor release. This is planning, not implementation or a release commitment.
 
 ### Architecture and delivery
 
 The tutoring runtime is independent of the course-generation/authoring agent (#15). Extend the existing Full Course Studio, runtime-only snapshot, Streamlit hooks and course-scoped classroom service; do not introduce a second publisher, login or grading system. Proposed versioned per-course configuration defaults off, with server-only private credentials, optional pinned runtime extra, chat and embedding adapter protocols, instructor-approved content index, and course/student-scoped data and usage controls. Support local/open-weight inference (Ollama or compatible endpoints), hosted open-weight routes and commercial providers; verify adapter-specific capabilities, terms and costs before use. No automatic provider fallback, paid probes or external data transfer. Community Cloud calls a reachable external inference endpoint; no model weights or training on the app host.
 
-- [ ] ST.0 Track the optional Smart Teacher and adaptive-learning epic and integration acceptance [#49](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/49).
-- [ ] ST.1 Provider adapters, model selection, streaming and mock contract tests [#52](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/52).
-- [ ] ST.2 Approved course knowledge, scoped retrieval, versioned indexing and lesson/cue citations [#50](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/50).
-- [ ] ST.3 Authenticated student profiles, optional Supabase migrations and institutional privacy review [#51](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/51).
-- [ ] ST.4 Teaching/assessment policy, answer-key protection, injection resistance and atomic budgets [#54](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/54).
-- [ ] ST.5 Studio configuration, accessible learner chat and optional hosted integration [#56](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/56).
-- [ ] ST.6 Adaptive formative practice and evidence-based learner guidance [#55](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/55).
-- [ ] ST.7 Future approved simulation tools and validated interactive visualizations [#53](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/53).
-- [ ] ST.8 Future opt-in speech input/output and text fallback [#57](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/57).
+- [ ] ST.0 Track the optional Smart Teacher and adaptive-learning epic and integration acceptance [#49](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/49).
+- [ ] ST.1 Provider adapters, model selection, streaming and mock contract tests [#52](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/52).
+- [ ] ST.2 Approved course knowledge, scoped retrieval, versioned indexing and lesson/cue citations [#50](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/50).
+- [ ] ST.3 Authenticated student profiles, optional Supabase migrations and institutional privacy review [#51](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/51).
+- [ ] ST.4 Teaching/assessment policy, answer-key protection, injection resistance and atomic budgets [#54](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/54).
+- [ ] ST.5 Studio configuration, accessible learner chat and optional hosted integration [#56](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/56).
+- [ ] ST.6 Adaptive formative practice and evidence-based learner guidance [#55](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/55).
+- [ ] ST.7 Future approved simulation tools and validated interactive visualizations [#53](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/53).
+- [ ] ST.8 Future opt-in speech input/output and text fallback [#57](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/57).
 
 | Phase | Dependencies | Acceptance gate |
 | --- | --- | --- |
@@ -320,7 +320,13 @@ The tutoring runtime is independent of the course-generation/authoring agent (#1
 
 **Safety and release:** guest/offline/static and existing signed-in courses remain functional with tutor off or unavailable. MVP is enrolled/authenticated by default, with no privileged tutor writes, secret leakage or unreviewed sources. Keep tutor history separate from academic work. Before real student use, obtain institutional review of lawful basis, notice, DPA, provider terms, residency/transfers, data minimization, retention/deletion, accessibility/minors and DPIA as applicable; do not claim compliance based on tests. Reuse #39/#43 for aggregate instructor analytics, #20/#21 for learning-evidence research (no duplicate analytics or research issue). Record simulated, CI and actual hosted evidence separately; previous live auth remains deferred until separate approval. Use disposable synthetic accounts and staging only; never modify production databases/deployments, or authorize spend/release from this roadmap.
 
-## 2.0 · Evaluate a dedicated web Studio
+## Studio migration · React and FastAPI
+
+The [course library](docs/course-library.md) covers local authoring, practice, ordering, persistence and handoff to the browser editor. Keep the existing Streamlit player and Full Course Studio available.
+
+Next, expose factory job status, cancellation and approval through the local API. Verify interrupted builds and recovery before migrating classroom settings, credential connections and publishing. Preserve explicit approvals and test rollback with isolated fixtures. Evaluate desktop packaging after the browser workflow passes instructor trials. Retire the Streamlit authoring UI only after feature parity and migration tests.
+
+### Instructor comparison
 
 The [local prototype and browser measurements](experiments/studio/README.md) cover scene editing,
 export and an automated accessibility check. Keep Streamlit until instructor testing is complete.
@@ -335,43 +341,44 @@ This index includes pending work from PRs #4–#6. CI success alone does not mea
 
 | Ticket | Priority | Roadmap scope | Evidence and next step |
 | --- | --- | --- | --- |
-| [#11](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/11) | P0 | P0.3b P0.3c ED.1 | Pending authorized classroom testing. See #11 for the acceptance checklist. |
-| [#25](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/25) | P0 | P0.3 09.1 | [PR #33](https://github.com/Mohamed-Elsherbiny/manim-course-kit/pull/33) in review. Four local checks passed. Follow-up in #17. |
-| [#8](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/8) | P0 | 13.2 | PR #23 passed CI. Synthetic narration diagnostics only. |
-| [#12](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/12) | P0 | UX.3 13.1 13.2 | Needs clean Windows and macOS hosts. Verify interrupted setup, offline voice and repair after #8. |
-| [#18](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/18) | P0 | UX.2 ED.5 20.1 | Needs five instructors. Separate creation from publishing. Use observed friction to prioritize provider, art, timeline and frontend work. |
-| [#17](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/17) | P0 | P0.3 09.1 10.4 08.4 | After #11 and #25, rehearse shared publishing, enrollment and rollback. Verify two courses with overlapping IDs. |
-| [#7](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/7) | P1 | 04.7 | PR #22 passed CI for frozen SQLite comparisons. |
-| [#10](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/10) | P1 | 04.7 09.1 | Needs private six-chapter rehearsal after #7 and before wider rollout. |
-| [#9](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/9) | P1 | P1 09.1 09.1a 08.3 | PR #24 passed CI. Local 6 GiB transfer only. Check actual deployment in #17. |
-| [#26](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/26) | P1 | 14.1 14.2 | Verify library integration after PR #5. |
-| [#27](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/27) | P1 | 15.2 | Verify nested playback after PR #5. |
-| [#28](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/28) | P1 | UX.5 12.1 12.2 12.3 13.1 13.2 15.1 15.2 | Combine offline authoring, provider choice and cost-aware sharing after #12, #15 and #27. |
-| [#31](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/31) | P1 | Release | Verify fresh and upgraded courses before a release. Record published evidence separately. |
-| [#13](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/13) | P2 | 05.2 | Needs authorized Canva test environment. Verify failure and offline replay. |
-| [#14](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/14) | P2 | 06.2 | Independent synthetic defect checks can start before live provider evaluation. |
-| [#15](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/15) | P2 | 12.1 12.1a 12.2 | After PR #6, extend beyond text probes to controlled code and vision tasks. |
-| [#16](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/16) | P2 | P1 16.1 16.1a | After PRs #5 and #6, verify selective rebuilding and learner history. |
-| [#19](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/19) | P2 | ED.2 ED.3 ED.2–3 ED.3a ED.8 | Needs independent technical and teaching reviews, reuse evidence and measured data. |
-| [#29](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/29) | P2 | UX.6 | Bundle reusable examples. Base editor decisions on #18 and #19. |
-| [#20](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/20) | P3 | ED.4 ED.4a ED.7 | Begin with synthetic events after PR #6. Require privacy review, calibration and transfer evidence before wider use. |
-| [#21](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/21) | P3 | ED.6 | Needs reviewed materials, study approval and participants. |
-| [#35](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/35) | P0 | LP.1 | [2.0 scope](docs/v2.md) · Full acceptance pending. Inventory four sessions and 14 exercises with stable IDs and expected results. Keep subject code and data in the reference project. |
-| [#36](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/36) | P0 | LP.2 | [2.0 scope](docs/v2.md) · Full acceptance pending. Extend catalog and classroom settings with self-registration, verification, resend, recovery and cohort enrollment. Preserve existing Google identities. |
-| [#37](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/37) | P0 | LP.3 | [2.0 scope](docs/v2.md) · Full acceptance pending. Show enrolled courses, completion, grades, feedback and next activity on a personal dashboard. |
-| [#38](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/38) | P0 | LP.4 | [2.0 scope](docs/v2.md) · Full acceptance pending. Import notebook or lecture exercises into a reusable schema with starter code, numerical checks, points, thresholds and attempt limits. Require teacher review of solutions and tests. |
-| [#39](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/39) | P1 | LP.5 | [2.0 scope](docs/v2.md) · Full acceptance pending. Extend classroom review with cohort filters, active students, completion, pass rates, attempts, difficult exercises and verification coverage. Derive totals from course definitions. |
-| [#40](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/40) | P0 core / P1 media | LP.6 LP.6a LP.6b LP.6c LP.6d LP.6e | Unified wizard: Supabase migration/auth readiness → reviewed GitHub publication → Streamlit handoff/verification. Core first; #11 #17 hosted gate, #18 instructor trial; external media later. See post-v2.0.1 plan. |
-| [#41](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/41) | P1 | LP.7 | [2.0 scope](docs/v2.md) · Full acceptance pending. Add cohort schedules, time zones, extensions, attempt policies and assessment weights with validation and student previews. |
-| [#42](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/42) | P1 | LP.8 | Private completion record shipped; scoped explicit awards, PDF, consent, exact-ID verification, revocation and LinkedIn after #36 #38 #39 #41. |
-| [#43](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/43) | P2 | LP.9 | [2.0 scope](docs/v2.md) · Full acceptance pending. Use aggregate exercise outcomes to identify difficult concepts and link evidence to lesson revisions in Studio. Coordinate with #20 and #21. |
-| [#49](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/49) | P2 | ST.0 | Planning only; MVP after existing P0/P1 milestones, no reverse dependency. |
-| [#52](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/52) | P2 | ST.1 | Provider contracts/mock, approved local/open-weight and commercial tests; coordinate #15 #28. |
-| [#50](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/50) | P2 | ST.2 | Approved index, retrieval/citations and injection/cross-course tests; integrate #52 #51. |
-| [#51](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/51) | P2 | ST.3 | Scoped tutor data and optional Supabase migrations; #36 #37 identity/progress; privacy review. |
-| [#54](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/54) | P2 | ST.4 | After #52 #50 #51 and #38 #41; hints, red-team and atomic budget checks. |
-| [#56](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/56) | P2 | ST.5 | After #52 #50 #51 #54; reuse #40 #11 #17, optional Studio and hosted tutor MVP. |
-| [#55](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/55) | P2 | ST.6 | After #56; reuse #37 #39 #43 #20 #21; evidence-based practice, not grading. |
-| [#53](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/53) | P3 | ST.7 | After MVP and #35; bounded approved tools, deterministic numerical tests. |
-| [#57](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/57) | P3 | ST.8 | After MVP and #51; optional speech, consent, deletion, text fallback. |
-| [#30](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/30) | Archive | P0.1 P0.2 P0.3a P0.3b UX.1 UX.4 04.1 04.2 04.3 04.4 04.5 04.6 05.1 05.3 05.4 05.5 05.6 06.1 06.3 06.4 06.5 07.1 07.2 07.3 07.4 07.5 08.1 08.2 08.3 08.4 10.1 10.2 10.3 12.3 13.1 14.2 15.1 | All 40 checked items on main at d33e5c3. The closed import preserves scope and does not certify later rollout. |
+| [#11](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/11) | P0 | P0.3b P0.3c ED.1 | Pending authorized classroom testing. See #11 for the acceptance checklist. |
+| [#25](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/25) | P0 | P0.3 09.1 | [PR #33](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/33) in review. Four local checks passed. Follow-up in #17. |
+| [#8](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/8) | P0 | 13.2 | PR #23 passed CI. Synthetic narration diagnostics only. |
+| [#12](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/12) | P0 | UX.3 13.1 13.2 | Needs clean Windows and macOS hosts. Verify interrupted setup, offline voice and repair after #8. |
+| [#18](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/18) | P0 | UX.2 ED.5 20.1 | React library and FastAPI available for comparison. Still needs five instructors. Use observed friction to prioritize provider, art, timeline and frontend work. |
+| [#17](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/17) | P0 | P0.3 09.1 10.4 08.4 | After #11 and #25, rehearse shared publishing, enrollment and rollback. Verify two courses with overlapping IDs. |
+| [#7](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/7) | P1 | 04.7 | PR #22 passed CI for frozen SQLite comparisons. |
+| [#10](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/10) | P1 | 04.7 09.1 | Needs private six-chapter rehearsal after #7 and before wider rollout. |
+| [#9](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/9) | P1 | P1 09.1 09.1a 08.3 | PR #24 passed CI. Local 6 GiB transfer only. Check actual deployment in #17. |
+| [#26](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/26) | P1 | 14.1 14.2 | Verify library integration after PR #5. |
+| [#27](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/27) | P1 | 15.2 | Verify nested playback after PR #5. |
+| [#28](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/28) | P1 | UX.5 12.1 12.2 12.3 13.1 13.2 15.1 15.2 | Combine offline authoring, provider choice and cost-aware sharing after #12, #15 and #27. |
+| [#31](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/31) | P1 | Release | Verify fresh and upgraded courses before a release. Record published evidence separately. |
+| [#13](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/13) | P2 | 05.2 | Needs authorized Canva test environment. Verify failure and offline replay. |
+| [#14](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/14) | P2 | 06.2 | Independent synthetic defect checks can start before live provider evaluation. |
+| [#15](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/15) | P2 | 12.1 12.1a 12.2 | After PR #6, extend beyond text probes to controlled code and vision tasks. |
+| [#16](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/16) | P2 | P1 16.1 16.1a | After PRs #5 and #6, verify selective rebuilding and learner history. |
+| [#19](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/19) | P2 | ED.2 ED.3 ED.2–3 ED.3a ED.8 | Needs independent technical and teaching reviews, reuse evidence and measured data. |
+| [#29](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/29) | P2 | UX.6 | Bundle reusable examples. Base editor decisions on #18 and #19. |
+| [#20](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/20) | P3 | ED.4 ED.4a ED.7 | Begin with synthetic events after PR #6. Require privacy review, calibration and transfer evidence before wider use. |
+| [#21](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/21) | P3 | ED.6 | Needs reviewed materials, study approval and participants. |
+| [#35](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/35) | P0 | LP.1 | [2.0 scope](docs/v2.md) · Inventory and synthetic practice available; [#60](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/60) safeguards import retries, [#62](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/62) corrects radius source. Full numerical and hosted parity pending. |
+| [#59](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/59) | P0 | EKF retry | Closed by [#60](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/60); CI passed, exclusive plan and handled failure/retry tests. |
+| [#36](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/36) | P0 | LP.2 | [2.0 scope](docs/v2.md) · Full acceptance pending. Extend catalog and classroom settings with self-registration, verification, resend, recovery and cohort enrollment. Preserve existing Google identities. |
+| [#37](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/37) | P0 | LP.3 | [2.0 scope](docs/v2.md) · Full acceptance pending. Show enrolled courses, completion, grades, feedback and next activity on a personal dashboard. |
+| [#38](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/38) | P0 | LP.4 | [2.0 scope](docs/v2.md) · Full acceptance pending. Import notebook or lecture exercises into a reusable schema with starter code, numerical checks, points, thresholds and attempt limits. Require teacher review of solutions and tests. |
+| [#39](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/39) | P1 | LP.5 | [2.0 scope](docs/v2.md) · Full acceptance pending. Extend classroom review with cohort filters, active students, completion, pass rates, attempts, difficult exercises and verification coverage. Derive totals from course definitions. |
+| [#40](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/40) | P0 core / P1 media | LP.6 LP.6a LP.6b LP.6c LP.6d LP.6e | [#61](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/61): explicit provider setup, private settings and new shared portal draft; local/CI checks only. Core first; #11 #17 hosted gate, #18 instructor trial; existing portal update and external media later. |
+| [#41](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/41) | P1 | LP.7 | [2.0 scope](docs/v2.md) · Full acceptance pending. Add cohort schedules, time zones, extensions, attempt policies and assessment weights with validation and student previews. |
+| [#42](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/42) | P1 | LP.8 | Private completion record shipped; scoped explicit awards, PDF, consent, exact-ID verification, revocation and LinkedIn after #36 #38 #39 #41. |
+| [#43](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/43) | P2 | LP.9 | [2.0 scope](docs/v2.md) · Full acceptance pending. Use aggregate exercise outcomes to identify difficult concepts and link evidence to lesson revisions in Studio. Coordinate with #20 and #21. |
+| [#49](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/49) | P2 | ST.0 | Planning only; MVP after existing P0/P1 milestones, no reverse dependency. |
+| [#52](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/52) | P2 | ST.1 | Provider contracts/mock, approved local/open-weight and commercial tests; coordinate #15 #28. |
+| [#50](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/50) | P2 | ST.2 | Approved index, retrieval/citations and injection/cross-course tests; integrate #52 #51. |
+| [#51](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/51) | P2 | ST.3 | Scoped tutor data and optional Supabase migrations; #36 #37 identity/progress; privacy review. |
+| [#54](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/54) | P2 | ST.4 | After #52 #50 #51 and #38 #41; hints, red-team and atomic budget checks. |
+| [#56](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/56) | P2 | ST.5 | After #52 #50 #51 #54; reuse #40 #11 #17, optional Studio and hosted tutor MVP. |
+| [#55](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/55) | P2 | ST.6 | After #56; reuse #37 #39 #43 #20 #21; evidence-based practice, not grading. |
+| [#53](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/53) | P3 | ST.7 | After MVP and #35; bounded approved tools, deterministic numerical tests. |
+| [#57](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/57) | P3 | ST.8 | After MVP and #51; optional speech, consent, deletion, text fallback. |
+| [#30](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/30) | Archive | P0.1 P0.2 P0.3a P0.3b UX.1 UX.4 04.1 04.2 04.3 04.4 04.5 04.6 05.1 05.3 05.4 05.5 05.6 06.1 06.3 06.4 06.5 07.1 07.2 07.3 07.4 07.5 08.1 08.2 08.3 08.4 10.1 10.2 10.3 12.3 13.1 14.2 15.1 | All 40 checked items on main at d33e5c3. The closed import preserves scope and does not certify later rollout. |

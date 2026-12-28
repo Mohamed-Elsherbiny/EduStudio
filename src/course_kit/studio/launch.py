@@ -55,15 +55,20 @@ def cmd_studio(args) -> int:
         print(f"not a course folder (no content/course.json): {', '.join(map(str, missing))}")
         return 2
     if not args.legacy:
-        from course_kit.studio.web import serve
+        try:
+            from course_kit.studio.dashboard import serve
+        except ModuleNotFoundError as exc:
+            if exc.name not in {"fastapi", "uvicorn"}:
+                raise
+            from course_kit.studio.web import serve
 
         return serve(courses, args.edit, args.port, args.no_browser)
     try:
         import streamlit  # noqa: F401
     except ImportError:
-        print("Course Studio needs Streamlit in this environment")
+        print("EduStudio needs Streamlit in this environment")
         return 2
-    print(f"Course Studio on http://localhost:{args.port} ({'editing allowed' if args.edit else 'read-only'})")
+    print(f"EduStudio on http://localhost:{args.port} ({'editing allowed' if args.edit else 'read-only'})")
     proc = subprocess.run(
         studio_command(args.port, args.no_browser), cwd=APP.parent, env=studio_environment(courses, args.edit)
     )
@@ -71,7 +76,7 @@ def cmd_studio(args) -> int:
 
 
 def add_parsers(sub) -> None:
-    p = sub.add_parser("studio", help="start Course Studio, the local authoring app (read-only unless --edit)")
+    p = sub.add_parser("studio", help="start EduStudio, the local authoring app (read-only unless --edit)")
     p.add_argument("--course", action="append", help="course folder (repeatable); default: the current course")
     p.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"default {DEFAULT_PORT} (course apps use 8501)")
     p.add_argument("--edit", action="store_true", help="allow creating new projects")

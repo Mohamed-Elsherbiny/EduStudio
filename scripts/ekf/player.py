@@ -1,11 +1,21 @@
 """Self-contained synthetic activities for the imported exercises."""
 
+import sys
 from pathlib import Path
 
 import numpy as np
 import streamlit as st
 
 from course_kit.ui.catalog import Course, run_catalog
+
+
+def radius_for_activity(saved):
+    """Use only a valid estimate for the active synthetic dataset."""
+    if isinstance(saved, dict) and saved.get("dataset") == "synthetic":
+        value = saved.get("value")
+        if type(value) in (float, int) and 0 < value <= sys.float_info.max:
+            return float(value), "Session 3"
+    return 0.3, "Example"
 
 
 def activity(name):
@@ -32,8 +42,8 @@ def activity(name):
             st.success("Radius saved for the next activity in this session.")
     else:
         saved = st.session_state.get("s3_r_hat", {})
-        radius = saved["value"] if saved.get("dataset") == "synthetic" else 0.3
-        st.caption(f"Radius {radius:.3f} m · {'Session 3' if saved else 'Example'}")
+        radius, source = radius_for_activity(saved)
+        st.caption(f"Radius {radius:.3f} m · {source}")
         omega = 1 + np.sin(t)
         st.line_chart({"Normal acceleration": radius * omega**2, "Tangential acceleration": radius * np.cos(t)})
 

@@ -1,17 +1,45 @@
-# course-kit
+# EduStudio
 
-[![Open the MkDocs video guide](docs/studio/sample/guide.svg)](https://manim-course-kit-guide.mose-05.chatgpt.site/)
+**Turn your lecture notes into a lesson students can watch, explore and practise.** Start with one question, share an offline guide, or build a hosted course with sign-in, assignments and feedback.
 
-**[Quick course · PDF to narrated video](https://manim-course-kit-guide.mose-05.chatgpt.site/quick.html)** · [Download the latest Studio ZIP](https://github.com/Mohamed-Elsherbiny/manim-course-kit/archive/refs/heads/main.zip)
+Our goal is for teachers to take a course from their first outline to a working classroom in Studio. Teachers decide what students should learn, review the material and choose when to publish. Studio handles the build and guides setup. Today, hosting still requires account setup and a final deployment in Streamlit Community Cloud.
 
-**Start the new browser editor** with the Windows or macOS launcher, or run `uv run --locked --extra factory course-kit studio --edit`. Select **try a sample lesson** to see a complete example. The video guides above cover the legacy editor.
+EduStudio was previously called Course Kit. Existing courses keep their `~/Course Kit` workspace, `manim-course-kit` package and `course_kit` imports. The source checkout supports both `edustudio` and `course-kit`. Older releases use `course-kit`.
 
-The lesson editor tracks three parts—lesson details, scenes and practice. Use the purple
-**Go to** button to jump to the next unfinished field, including empty scenes. When all
-three parts are complete, choose **Review export** for a single website or **Add to course**
-for a reading guide. Save your draft to keep a private copy.
+## Try your first lesson
 
-**Build a multi-lesson guide without Streamlit**
+This walkthrough uses the development version on GitHub. You can try the sample locally without an AI account, a database or a hosting account.
+
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once. [Download the project ZIP](https://github.com/Mohamed-Elsherbiny/EduStudio/archive/refs/heads/main.zip) and extract it.
+2. Open **Course Studio.cmd** on Windows or **Course Studio.command** on macOS. Leave the launcher open while it downloads dependencies and starts the browser editor.
+3. In **My courses**, choose **Try a sample**. Open **Student preview** and answer the robot question.
+4. Choose **Edit lesson**, change the explanation and select **Save changes**. Return to **My courses** to reopen your work.
+5. Choose **Review & export HTML** and **Download student guide (.html)**. Open the file offline and check the answers before sharing.
+
+[Course library guide](docs/course-library.md) · [Hosted classroom setup](docs/full-course-studio.md)
+
+The local library uses React and FastAPI. No Node installation or external database is needed. **Lesson studio** opens the single-lesson editor. For a hosted course, choose **Download course material** and use that Markdown file in a new build. **Cloud publishing** leads to the optional Streamlit tools for separate hosted course projects.
+
+On Linux or if you prefer a terminal, run this from the extracted folder for step 2.
+
+```bash
+uv run --locked --no-dev --extra factory --extra classroom edustudio studio --edit
+```
+
+## What would you like to teach?
+
+| Goal | Where to start | What students get |
+| --- | --- | --- |
+| Explain one idea from your slides or notes | [Course Studio](#course-studio-authoring-app) → **Start from notes or a PDF** | A lesson website with practice and optional narrated video |
+| Combine several lessons for revision | [Add to course](#build-a-multi-lesson-guide-without-streamlit) | One offline HTML guide with answers for self-checks |
+| Offer interactive chapters online | [Full Course Studio](docs/full-course-studio.md) → **Guest course** | A hosted Streamlit course without a classroom database |
+| Collect work and track results | [Full Course Studio](docs/full-course-studio.md) → **Classroom** | Signed-in access with configured assessments and completion records |
+
+For example, ask students to predict what happens when a sensor becomes noisier. Show two measurements, let them revise their prediction and explain the answer. Start with that single lesson. Add an interactive lab in a full course when students are ready to experiment.
+
+## Build a multi-lesson guide without Streamlit
+
+Use [My courses](docs/course-library.md) for local saving and drag-and-drop ordering. The following steps describe the alternate **Lesson studio** workflow.
 
 1. Finish a lesson and choose **Add to course**. Studio takes you to any missing step.
 2. Name the course. Choose **New lesson** to start another or **Import lesson drafts** to add saved lessons.
@@ -33,15 +61,23 @@ for a reading guide. Save your draft to keep a private copy.
    answers and omits notes, video and audio. For a narrated single lesson, use **Export** in
    the lesson editor. For hosted factory projects, **Advanced** opens the optional Streamlit tools.
 
-[Create a lesson](https://manim-course-kit-guide.mose-05.chatgpt.site/create.html) · **[Watch Studio generate a video](https://manim-course-kit-guide.mose-05.chatgpt.site/render.html)** · [Publish with captions](https://manim-course-kit-guide.mose-05.chatgpt.site/publish.html)
+## Guides and releases
+
+These videos show the legacy editor. Use the walkthrough above for the current editor.
+
+[![Open the MkDocs video guide](docs/studio/sample/guide.svg)](https://manim-course-kit-guide.mose-05.chatgpt.site/)
+
+[Quick course · PDF to narrated video](https://manim-course-kit-guide.mose-05.chatgpt.site/quick.html) · [Create a lesson](https://manim-course-kit-guide.mose-05.chatgpt.site/create.html) · **[Watch Studio generate a video](https://manim-course-kit-guide.mose-05.chatgpt.site/render.html)** · [Publish with captions](https://manim-course-kit-guide.mose-05.chatgpt.site/publish.html)
 
 [Development roadmap](ROADMAP.md) · [Current checkpoint](docs/progress.md) · [Upgrade and release guide](docs/release.md)
 
 **Full Course Studio (development)** · [Build and deploy a complete multi-chapter course](docs/full-course-studio.md). Use the dedicated Windows/macOS launcher for the guided factory and classroom workflow.
 
-**Classroom edition 2.0.1** · [GitHub download](https://github.com/Mohamed-Elsherbiny/manim-course-kit/releases/tag/v2.0.1) · [Install, deploy and upgrade](docs/v2.md). Includes signed-in navigation, optional drafts, weighted results and completion records. See the release guide for the experimental importer, grading worker and external media workflow.
+**Classroom edition 2.0.1** · [GitHub download](https://github.com/Mohamed-Elsherbiny/EduStudio/releases/tag/v2.0.1) · [Install, deploy and upgrade](docs/v2.md). Includes signed-in navigation, optional drafts, weighted results and completion records. See the release guide for the experimental importer, grading worker and external media workflow.
 
-The shared engine behind narrated **Manim + Streamlit** courses. A course built with it consists of:
+## How the course engine fits in
+
+EduStudio includes the shared engine behind narrated **Manim + Streamlit** courses. A course built with it consists of:
 
 - pre-rendered **Manim Community Edition** chapter videos, each beat timed to a narration cue;
 - **offline narration** synthesized with Kokoro-82M (or instructor recordings), cached per cue;
@@ -237,7 +273,7 @@ flowchart TB
 
 ```powershell
 # 1. Once per machine (details in "Installation" below)
-uv tool install --python 3.12 "manim-course-kit[factory]"   # or --editable "path\to\manim-course-kit[factory]"
+uv tool install --python 3.12 "manim-course-kit[factory]"   # or --editable "path\to\EduStudio[factory]"
 copilot login
 
 # 2. Create the course from a folder of material: outline + a complete first chapter (video included)
@@ -247,7 +283,7 @@ course-kit new C:\path\to\materials C:\path\to\my_course --lang en --model claud
 
 # 3. Review it: the course app opens by itself; Course Studio shows content, media status and problems
 cd C:\path\to\my_course
-course-kit studio --edit                 # http://localhost:8601 (new lesson editor)
+course-kit studio --edit                 # http://localhost:8601 (local course library with factory extra)
 
 # 4. Iterate on the preview, then build the rest
 course-kit revise "what to change"
@@ -374,9 +410,9 @@ example course only; build the parts with Copilot Chat and the skills (`add-cour
 
 For v2.0.1 follow the [GitHub installation steps](docs/v2.md). The following commands target the earlier PyPI channel.
 
-course-kit is published on PyPI as **`manim-course-kit`** (the import name stays `course_kit`
+EduStudio is published on PyPI as **`manim-course-kit`** (the import name stays `course_kit`
 and the command stays `course-kit`); the source is at
-<https://github.com/Mohamed-Elsherbiny/manim-course-kit>. Install the command once, globally:
+<https://github.com/Mohamed-Elsherbiny/EduStudio>. Install the command once, globally:
 
 ```powershell
 $env:UV_NATIVE_TLS = "1"                                   # behind a TLS-inspecting proxy (the factory sets it itself)
@@ -388,8 +424,8 @@ To work on the engine itself, install from a checkout instead, editable, so engi
 immediately:
 
 ```powershell
-git clone https://github.com/Mohamed-Elsherbiny/manim-course-kit.git
-uv tool install --python 3.12 --editable "path\to\manim-course-kit[factory]"
+git clone https://github.com/Mohamed-Elsherbiny/EduStudio.git
+uv tool install --python 3.12 --editable "path\to\EduStudio[factory]"
 ```
 
 In an existing environment, `uv pip install manim-course-kit` (add `[render]`, `[narration]` or
@@ -796,6 +832,9 @@ Install [uv](https://docs.astral.sh/uv/) once. In a trusted checkout, double-cli
 **Course Studio.command** on macOS or **Course Studio.cmd** on Windows. The launcher
 downloads dependencies on first use and starts a local editing session. Keep its window open.
 You can also run `uv run --locked --no-dev --extra factory course-kit studio --edit`.
+
+Choose **Lesson studio** in the top bar.
+
 1. **Lesson** — write a title and goal, or expand **Start from notes or a PDF**. Import up to 20 pages (25 MB, 24,000 characters). Select one line per scene or draft with a downloaded Ollama model.
 2. **Scenes** — edit, move and preview up to twelve narration passages.
 3. **Practice** — write two answer choices and an explanation. Test the question in the preview.
@@ -805,7 +844,7 @@ Use **Save draft** to download a JSON file with your notes and lesson text. **Op
 
 ### Courses and publishing in Studio
 
-Select **Offline exercise** to download a standalone practice page, or **Courses & publishing**
+In **Lesson studio**, select **Offline exercise** to download a standalone practice page, or **Courses & publishing**
 to open existing folders, create multi-part courses, illustrate lessons, run builds and publish.
 Switch workspaces without closing the tab to keep your draft. Save before closing.
 The course panel runs locally using Streamlit on demand. For classroom tools launch with
