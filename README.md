@@ -11,7 +11,10 @@
 1. Finish a lesson and choose **Add to course**. Studio takes you to any missing step.
 2. Name the course. Choose **New lesson** to start another or **Import lesson drafts** to add saved lessons.
 3. Use **Edit lesson** and then **Update lesson in course** to revise or rename a lesson in place.
-   Use **Move up** and **Move down** to set the order. Choose **Preview full guide**
+   Use **Move up** and **Move down** to set the order.
+   For optional chapters, enter a **Chapter title** on the first lesson of each chapter.
+   Leave the other fields blank. Moving that lesson moves its heading. Clear the title
+   to remove the heading and keep the lesson. Choose **Preview full guide**
    to follow the contents links and reveal answers in student view. Only lessons already
    added or updated in the course appear here.
 4. Choose **Save course** after changes. **Open course** restores the downloaded JSON.

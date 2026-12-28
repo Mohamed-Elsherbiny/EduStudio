@@ -88,6 +88,9 @@ def test_creator_walkthrough(width):
         page.click("#sendLesson")
         assert page.is_disabled("#guideReview")
         page.fill("#bookTitle", "Motion")
+        chapters = page.locator("#bookList input")
+        chapters.first.fill("Motion <script>1</script>")
+        assert "Chapter 1" in page.inner_text("#bookPreview")
         fit()
         page.once("dialog", lambda dialog: dialog.accept())
         page.locator("#bookList").get_by_text("Edit lesson").click()
@@ -121,6 +124,9 @@ def test_creator_walkthrough(width):
         page.fill("#notes", "Private planning notes")
         page.click("#sendLesson")
         page.click("#guideReview")
+        assert page.inner_text("#contents h2") == "Chapter 1 · Motion <script>1</script>"
+        assert page.locator("#contents script").count() == 0
+        assert page.locator("#contents ol li").count() == 2
         page.click('#guidePages a[href="#lesson-2"]')
         assert page.locator("#lesson-2:focus").count() == 1
         assert "Private planning notes" not in page.inner_text("#guidePages")
@@ -130,6 +136,27 @@ def test_creator_walkthrough(width):
         assert html.index("Renamed lesson") < html.index("Second lesson")
         assert "Private planning notes" not in html
         page.click("#closeGuide")
+        chapters.last.fill("Practice")
+        with page.expect_download() as course:
+            page.click("#bookSave")
+        page.set_input_files(
+            "#bookFile",
+            {
+                "name": "course.json",
+                "mimeType": "application/json",
+                "buffer": course.value.path().read_bytes(),
+            },
+        )
+        page.get_by_text("Course opened.", exact=True).wait_for()
+        assert chapters.last.input_value() == "Practice"
+        page.click("#guideReview")
+        assert page.inner_text("#contents h2:last-of-type") == "Chapter 2 · Practice"
+        assert page.locator("#contents ol").last.get_attribute("start") == "2"
+        fit()
+        page.click("#closeGuide")
+        page.locator("#bookList").get_by_text("Preview", exact=True).last.click()
+        chapters.last.fill("")
+        assert "Chapter 1" in page.inner_text("#bookPreview")
         page.once("dialog", lambda dialog: dialog.accept())
         page.click("#newLesson")
         assert page.input_value("#title") == ""

@@ -618,12 +618,34 @@ function editBook(index, message) {
   renderBook(message);
 }
 
+const chapterLimit = 100;
+function courseLesson(data) {
+  const lesson = publicLesson(data);
+  if (data.chapter !== undefined) {
+    if (typeof data.chapter !== "string" || data.chapter.length > chapterLimit)
+      throw Error("Each chapter title must be text of up to 100 characters.");
+    if (data.chapter.trim()) lesson.chapter = data.chapter.trim();
+  }
+  return lesson;
+}
+
+function renderChapterPreview() {
+  const headings = book.slice(0, selectedLesson + 1).filter(item => item.chapter);
+  const heading = headings.at(-1);
+  const box = $("bookPreview");
+  box.replaceChildren();
+  if (heading) box.append(node("h2", "Chapter " + headings.length + " · " + heading.chapter));
+  box.append(book.length ? readingLesson(book[selectedLesson], selectedLesson + 1)
+    : node("p", "Add a lesson to see what your students will read."));
+}
+
 function renderBook(message = "") {
   $("bookActionHint").textContent = editingLesson
     ? "Update “" + editingLesson.title + "” with the current draft, including any title change."
     : "Current draft · " + ($("title").value.trim() || "Untitled lesson");
   const list = $("bookList");
   list.replaceChildren();
+  $("chapterHelp").hidden = !book.length;
   $("bookCount").textContent = book.length === 1 ? "1 lesson" : book.length + " lessons";
   if (!book.length) list.append(node("p", "Try the sample in Lesson editor, or import one or more files created with Save draft."));
   book.forEach((lesson, i) => {
@@ -649,18 +671,33 @@ function renderBook(message = "") {
       switchSpace("lessonSpace");
       $("title").focus();
     }), up, down, button("Remove", () => {
-      if (!confirm("Remove “" + lesson.title + "” from this course?")) return;
+      const extra = lesson.chapter ? " This also removes the chapter heading “" + lesson.chapter + "”." : "";
+      if (!confirm("Remove “" + lesson.title + "” from this course?" + extra)) return;
       if (editingLesson === lesson) linkLesson(null);
       book.splice(i, 1);
       editBook(i, "Lesson removed.");
     }));
-    card.append(node("strong", (i + 1) + ". " + lesson.title), actions);
+    const label = node("label", "Start a chapter here (optional)");
+    const input = node("input", "");
+    input.maxLength = chapterLimit;
+    input.value = lesson.chapter || "";
+    input.placeholder = "Chapter title";
+    input.setAttribute("aria-label", "Chapter title at lesson " + (i + 1));
+    input.oninput = () => {
+      const title = input.value.trim();
+      if (title) lesson.chapter = title;
+      else delete lesson.chapter;
+      bookDirty = true;
+      $("bookMessage").textContent = "";
+      refreshTitle();
+      renderChapterPreview();
+    };
+    label.append(input);
+    card.append(label, node("strong", (i + 1) + ". " + lesson.title), actions);
     list.append(card);
   });
-  const previewBox = $("bookPreview");
-  previewBox.replaceChildren(book.length ? readingLesson(book[selectedLesson], selectedLesson + 1)
-    : node("p", "Add a lesson to see what your students will read."));
-  previewBox.scrollTop = 0;
+  renderChapterPreview();
+  $("bookPreview").scrollTop = 0;
   $("bookMessage").textContent = message;
   refreshTitle();
 }
@@ -706,6 +743,7 @@ $("sendLesson").onclick = $("bookAdd").onclick = () => {
     }
     const adding = position < 0;
     if (adding) position = book.length;
+    if (book[position]?.chapter) lesson.chapter = book[position].chapter;
     book[position] = lesson;
     linkLesson(null);
     switchSpace("courseSpace");
@@ -741,7 +779,7 @@ for (const id of ["bookFiles", "bookFile"]) {
         if (data?.format !== "studio-guide-1" || typeof data.title !== "string" ||
             !data.title.trim() || data.title.length > 160 || !Array.isArray(data.lessons) || !data.lessons.length)
           throw Error("Choose a file created with Save course. Use Import lesson drafts for individual lessons.");
-        const lessons = data.lessons.map(publicLesson);
+        const lessons = data.lessons.map(courseLesson);
         if (bookDirty && !confirm("Replace your unsaved course?")) return;
         linkLesson(null);
         book = lessons;
@@ -783,17 +821,28 @@ function studentGuide() {
   viewport.content = "width=device-width, initial-scale=1";
   doc.head.prepend(charset, viewport);
   doc.head.append(node("style", "body{max-width:42rem;margin:auto;padding:1rem;font:18px/1.65 system-ui;color:#192742;overflow-wrap:anywhere}article{border-top:1px solid #ccd3de;margin:2rem 0}h3{font-size:1.45rem}summary,a{cursor:pointer;color:#493db0}details{background:#f4f6fa;padding:1rem;border-radius:12px}p{white-space:pre-wrap}"));
-  const contents = node("ol", "");
+  const contents = node("div", "");
   contents.id = "contents";
   doc.body.append(node("h1", title), contents);
+  let chapter = 0, list;
   book.forEach((lesson, i) => {
+    if (lesson.chapter || !list) {
+      if (lesson.chapter) {
+        const heading = "Chapter " + (++chapter) + " · " + lesson.chapter;
+        contents.append(node("h2", heading));
+        doc.body.append(node("h2", heading));
+      }
+      list = node("ol", "");
+      list.start = i + 1;
+      contents.append(list);
+    }
     const block = readingLesson(lesson, i + 1);
     block.id = "lesson-" + (i + 1);
     const entry = node("li", "");
     const link = node("a", lesson.title);
     link.setAttribute("href", "#" + block.id);
     entry.append(link);
-    contents.append(entry);
+    list.append(entry);
     const back = node("a", "Back to contents");
     back.setAttribute("href", "#contents");
     block.append(back);
