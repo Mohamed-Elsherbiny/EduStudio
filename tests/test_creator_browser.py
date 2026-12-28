@@ -40,6 +40,39 @@ def test_creator_walkthrough(width):
         page.goto("http://127.0.0.1:8601/")
         page.click("#next")
         assert page.is_visible("#error")
+        assert page.locator("#title:focus[aria-invalid=true]").count() == 1
+        page.fill("#title", "Motion")
+        assert page.is_hidden("#error")
+        assert page.get_attribute("#title", "aria-invalid") is None
+        page.click("#resumeTask")
+        assert page.locator("#goal:focus").count() == 1
+        page.fill("#goal", "Measure distance")
+        assert page.inner_text("#lessonProgress") == "1 of 3 parts complete"
+        page.click("#resumeTask")
+        assert page.locator("#scenes textarea:focus").count() == 1
+        page.fill("#scenes textarea", "One metre")
+        page.click("#add")
+        page.click("#next")
+        assert page.locator("#scenes textarea").last.get_attribute("aria-invalid") == "true"
+        assert "scene 2" in page.inner_text("#error")
+        page.fill("#scenes label:last-of-type textarea", "Two metres")
+        page.click("#resumeTask")
+        assert page.locator("#question:focus").count() == 1
+        page.fill("#question", "Which distance?")
+        page.fill("#answer", "2 m")
+        page.fill("#alternative", "2 M")
+        page.fill("#feedback", "Two metres")
+        assert "different answer" in page.inner_text("#nextTask")
+        page.fill("#alternative", "2 km")
+        page.click("#resumeTask")
+        assert page.locator("#checked:focus").count() == 1
+        page.check("#checked")
+        assert page.inner_text("#lessonProgress") == "3 of 3 parts complete"
+        page.click("#resumeTask")
+        assert page.is_visible("#rehearse")
+        fit()
+        page.locator("nav button").first.click()
+        page.once("dialog", lambda dialog: dialog.accept())
         page.click("#example")
         fit()
         with page.expect_download() as save:

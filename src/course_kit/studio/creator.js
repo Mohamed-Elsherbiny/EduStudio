@@ -26,7 +26,14 @@ function button(text, action) {
   b.onclick = action;
   return b;
 }
+let invalidField;
 function error(msg = "") {
+  if (invalidField) {
+    invalidField.removeAttribute("aria-invalid");
+    invalidField.removeAttribute("aria-describedby");
+    invalidField = null;
+    $("spaces").after($("error"));
+  }
   $("error").hidden = !msg;
   $("error").textContent = msg;
   if (msg) $("error").scrollIntoView({ block: "center" });
@@ -167,6 +174,7 @@ function preview() {
   const nums = (s) => (s.match(/\d+(?:[.,]\d+)?/g) || []).join("|");
   $("verify").hidden =
     !nums(d.answer) || nums(d.answer) !== nums(d.alternative);
+  updateProgress(d);
   $("quiz").replaceChildren();
   if (page >= 2 && d.question) {
     practice($("quiz"), d);
@@ -240,28 +248,71 @@ function show(i) {
   preview();
   window.scrollTo(0, 0);
 }
+// Navigation, the progress summary and submission share the same checks.
+function lessonChecks(d) {
+  const missing = (id, message) => ({ field: $(id), message });
+  const scene = lines.findIndex(text => !text.trim() || text.length > 300);
+  const setup = !d.title ? missing("title", "Give your lesson a title.")
+    : !d.goal ? missing("goal", "Describe what learners will be able to do.") : null;
+  const narration = scene < 0 ? null : {
+    field: $("scenes").querySelectorAll("textarea")[scene],
+    message: "Write 1–300 characters in scene " + (scene + 1) + " or remove it if unused.",
+  };
+  const practice = !d.question ? missing("question", "Write a practice question.")
+    : !d.answer ? missing("answer", "Enter the correct answer.")
+    : !d.alternative ? missing("alternative", "Add an incorrect answer.")
+    : d.answer.toLowerCase() === d.alternative.toLowerCase()
+      ? missing("alternative", "Write two different answer choices.")
+    : !d.feedback ? missing("feedback", "Explain why the correct answer works.")
+    : !$("verify").hidden && !$("checked").checked
+      ? missing("checked", "Confirm that the choices have different meanings.") : null;
+  return [setup, narration, practice];
+}
+
+function updateProgress(d) {
+  const checks = lessonChecks(d);
+  const next = checks.findIndex(Boolean);
+  const summary = checks.filter(check => !check).length + " of 3 parts complete";
+  if ($("lessonProgress").textContent !== summary) $("lessonProgress").textContent = summary;
+  checks.forEach((issue, i) => {
+    steps[i].classList.toggle("complete", !issue);
+    steps[i].setAttribute("aria-label", steps[i].textContent + (issue ? ", incomplete" : ", complete"));
+  });
+  $("nextTask").textContent = next < 0
+    ? "Export a lesson website or add this lesson to an offline course."
+    : checks[next].message;
+  $("resumeTask").textContent = next < 0 ? "Review export" : "Go to " + ["lesson", "scenes", "practice"][next];
+  $("resumeTask").hidden = next < 0 && page === 3;
+}
+$("checked").onchange = () => {
+  error();
+  $("result").hidden = true;
+  preview();
+};
+$("resumeTask").onclick = () => {
+  const checks = lessonChecks(draft());
+  const next = checks.findIndex(Boolean);
+  if (next < 0) return show(3);
+  show(next);
+  checks[next].field.focus();
+};
+
 function validate(target) {
-  const d = draft();
-  const problems = [
-    !d.title || !d.goal ? "Enter a lesson title and a learning goal." : "",
-    lines.some((s) => !s.trim() || s.length > 300)
-      ? "Write 1–300 characters in each scene or remove empty scenes."
-      : "",
-    fields.some((k) => !d[k])
-      ? "Complete the question, both choices and the explanation."
-      : d.answer.toLowerCase() === d.alternative.toLowerCase()
-        ? "Write two different answer choices."
-        : !$("verify").hidden && !$("checked").checked
-          ? "Confirm that the choices have different meanings."
-          : "",
-  ];
-  for (let i = 0; i < target; i++)
-    if (problems[i]) {
-      show(i);
-      error(problems[i]);
-      return false;
-    }
-  return true;
+  const checks = lessonChecks(draft());
+  const step = checks.findIndex(Boolean);
+  if (step < 0 || step >= target) return true;
+  show(step);
+  const { field, message } = checks[step];
+  invalidField = field;
+  field.setAttribute("aria-invalid", "true");
+  field.setAttribute("aria-describedby", "error");
+  field.closest("label").after($("error"));
+  field.focus();
+
+  $("error").textContent = message;
+  $("error").hidden = false;
+  field.scrollIntoView({ block: "center" });
+  return false;
 }
 function replace(d, notes = "") {
   if (

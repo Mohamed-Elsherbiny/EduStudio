@@ -6,6 +6,11 @@
 
 **Start the new browser editor** with the Windows or macOS launcher, or run `uv run --locked --extra factory course-kit studio --edit`. Select **try a sample lesson** to see a complete example. The video guides above cover the legacy editor.
 
+The lesson editor tracks three parts—lesson details, scenes and practice. Use the purple
+**Go to** button to jump to the next unfinished field, including empty scenes. When all
+three parts are complete, choose **Review export** for a single website or **Add to course**
+for a reading guide. Save your draft to keep a private copy.
+
 **Build a multi-lesson guide without Streamlit**
 
 1. Finish a lesson and choose **Add to course**. Studio takes you to any missing step.
