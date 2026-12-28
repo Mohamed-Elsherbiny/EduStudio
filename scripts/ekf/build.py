@@ -4,6 +4,7 @@ import argparse
 import ast
 import hashlib
 import json
+import os
 import shutil
 import tempfile
 from pathlib import Path
@@ -140,6 +141,26 @@ def exercise(values, key, probe):
     return ex, dict(version=hashlib.sha256(json.dumps(ex, sort_keys=True).encode()).hexdigest(), cases=private)
 
 
+def _publish(root, dest, plans, payload):
+    """Keep the instructor plan separate and roll it back if publication fails."""
+    identity = None
+    try:
+        with plans.open("x", encoding="utf-8") as stream:
+            identity = os.fstat(stream.fileno())
+            stream.write(payload)
+        if dest.exists() or dest.is_symlink():
+            raise FileExistsError(dest)
+        root.rename(dest)
+    except (OSError, UnicodeError) as error:
+        if identity is not None:
+            try:
+                if os.path.samestat(identity, plans.lstat()):
+                    plans.unlink()
+            except FileNotFoundError:
+                pass
+        raise OSError("Could not publish the course. Check permissions and retry in a fresh folder.") from error
+
+
 def build(source, parent):
     # Check the literal registry before executing reviewed instructor solutions.
     if __package__:
@@ -218,8 +239,7 @@ def build(source, parent):
                 errors.extend(result.problems())
         if errors:
             raise ValueError(errors)
-        plans.write_text(json.dumps(dict(course=course["course_id"], items=grades), allow_nan=False))
-        root.rename(dest)
+        _publish(root, dest, plans, json.dumps(dict(course=course["course_id"], items=grades), allow_nan=False))
         print(f"Validated {len(grades)} starter/solution pairs in {dest}. Keep the grading plan private.")
 
 
