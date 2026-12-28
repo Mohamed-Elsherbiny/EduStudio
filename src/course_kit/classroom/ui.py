@@ -258,19 +258,51 @@ class SubmissionControls:
         body, revision = st.session_state[key]
         return body if revision else default
 
+    def reload_draft(self, item):
+        """Explicitly replace this editor with the latest saved draft, before widgets render."""
+        try:
+            body, revision = self.room.draft(self.viewer, item)
+        except Exception:
+            st.session_state[self.key(item) + ":reload_error"] = True
+            return
+        st.session_state[self.key(item) + ":saved"] = (body, revision)
+        draft_key = self.key(item) + ":draft"
+        if draft_key in st.session_state:
+            st.session_state[draft_key] = body
+        generation = self.key(item) + ":editor_generation"
+        st.session_state[generation] = st.session_state.get(generation, 0) + 1
+        st.session_state.pop(self.key(item) + ":event", None)
+        st.session_state.pop(self.key(item), None)  # cancel an unconfirmed snapshot, not any submitted work
+
+    def _preserve_draft(self, item, body):
+        st.download_button(
+            "Download my unsaved draft", body, "unsaved-draft.txt", "text/plain", key=self.key(item) + ":download"
+        )
+
     def autosave(self, item, body):
         if not self.save_drafts:
             return
         key = self.key(item) + ":saved"
         previous, revision = st.session_state[key]
+        if st.session_state.pop(self.key(item) + ":reload_error", False):
+            st.warning("Could not load the saved draft. Your current edits are still here.")
         if previous != body:
             try:
                 revision = self.room.save_draft(self.viewer, item, body, revision)
-            except ValueError as error:
-                st.warning(str(error))
+            except ValueError:
+                st.warning("A newer draft exists. Your current edits have not been saved or overwritten.")
+                self._preserve_draft(item, body)
+                st.caption(
+                    "Keep a copy first. Loading the saved draft replaces local edits "
+                    "and cancels an unconfirmed preview."
+                )
+                st.button(
+                    "Load newer saved draft", key=self.key(item) + ":reload", on_click=self.reload_draft, args=(item,)
+                )
                 return
             except Exception:
                 st.warning("Draft could not be saved. Keep this page open and retry.")
+                self._preserve_draft(item, body)
                 st.button("Retry save", key=self.key(item) + ":retry")
                 return
             st.session_state[key] = (body, revision)
@@ -292,8 +324,11 @@ class SubmissionControls:
             return
         work_id, version, answer = pending
         if limit := self.room.attempt_limits.get(item):
-            used = sum(row[1] == item for row in self.room.mine(self.viewer))
-            st.caption(f"{max(0, limit - used)} of {limit} submission attempts left")
+            try:
+                used = sum(row[1] == item for row in self.room.mine(self.viewer))
+                st.caption(f"{max(0, limit - used)} of {limit} submission attempts left")
+            except Exception:
+                st.caption("Attempts remaining are unavailable; confirmation will still check the limit.")
         st.caption("Review the exact answer that will be saved.")
         st.code(answer, language=None)
         if st.button("Confirm submission", key=f"confirm_{work_id}"):
@@ -301,6 +336,15 @@ class SubmissionControls:
                 self.room.submit(self.viewer, work_id, item, version, answer)
             except TimeoutError as error:
                 st.warning(str(error))
+                return
+            except ValueError:
+                st.warning("The submission conflicts with a saved record. Cancel and review a new submission.")
+                return
+            except Exception:
+                st.warning(
+                    "Could not confirm the submission. Your reviewed answer is still here. "
+                    "Check access or retry this confirmation; it will not create a duplicate."
+                )
                 return
             del st.session_state[key]
             st.success("Submission saved. Find your answer and feedback in My submissions.")
@@ -316,6 +360,8 @@ class SubmissionControls:
             st.caption(f"Due {deadline.isoformat(timespec='minutes')}")
         # Never restore another account's sessionStorage after logout.
         scope = st.session_state.setdefault("_editor_scope", str(uuid4()))
+        if generation := st.session_state.get(self.key(item) + ":editor_generation", 0):
+            scope += f":draft-{generation}"
         kwargs["storage_key"] = scope + ":" + kwargs["storage_key"]
         kwargs["key"] = scope + ":" + kwargs["key"]
         kwargs["code"] = self.restore(item, kwargs["code"])

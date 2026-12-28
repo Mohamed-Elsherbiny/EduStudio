@@ -114,10 +114,13 @@ def test_snapshot_survives_failed_save(monkeypatch, tmp_path):
     controls = ui.SubmissionControls(room, learner)
     args = (None, SimpleNamespace(part_id="part", id="S01"), {"id": "task"})
     controls.editor(*args, labels={}, storage_key="editor", key="widget", code="starter")
-    import sqlite3
-
-    with pytest.raises(sqlite3.OperationalError):
-        controls.exercise(*args)
+    warnings = []
+    monkeypatch.setattr(ui.st, "warning", warnings.append)
+    key = controls.key("part/S01/code/task")
+    snapshot = session[key]
+    controls.exercise(*args)
+    assert session[key] == snapshot
+    assert any("reviewed answer is still here" in message for message in warnings)
     room.database.migrate()
     controls.exercise(*args)
     controls.editor(*args, labels={}, storage_key="editor", key="widget", code="starter")
