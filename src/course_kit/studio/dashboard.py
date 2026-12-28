@@ -8,6 +8,7 @@ import webbrowser
 from contextlib import closing
 from pathlib import Path
 from typing import Annotated
+from urllib.parse import unquote
 
 import uvicorn
 from fastapi import FastAPI, Request
@@ -15,7 +16,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from course_kit.studio import job_api
+from course_kit.studio import job_api, planner
 from course_kit.studio.web import ASSETS, Workspace, quick_course
 
 
@@ -86,6 +87,7 @@ def create_app(ws: Workspace, port: int):
     }
     frames = ws.tools.origin if ws.tools else "'none'"
     jobs = job_api.JobAPI(ws.tools.courses if ws.tools else ())
+    plans = app.state.planner = planner.Planner(ws.parent)
 
     @app.middleware("http")
     async def guard(request: Request, call_next):
@@ -126,7 +128,8 @@ def create_app(ws: Workspace, port: int):
     async def post(action: str, request: Request):
         if action == "info":
             return {**ws.info, "dashboard": ws.info["edit"]}
-        limit = 25 * 1024**2 if action == "pdf" else 3200000 if action in ("create", "save") else 512000
+        limits = {"pdf": 25 * 1024**2, "material-file": planner.MAX_FILE, "create": 3200000, "save": 3200000}
+        limit = limits.get(action, 512000)
         raw = bytearray()
         async for part in request.stream():
             if len(raw) + len(part) > limit:
@@ -134,7 +137,22 @@ def create_app(ws: Workspace, port: int):
             raw.extend(part)
         try:
             if action in ("create", "save", "list", "open", "delete"):
-                return await run_in_threadpool(projects, ws.parent, action, json.loads(raw))
+                data = json.loads(raw)
+                result = await run_in_threadpool(projects, ws.parent, action, data)
+                if action == "delete":
+                    await run_in_threadpool(plans.forget, data["id"])
+                return result
+            if action == "material-file":
+                key, name = request.headers.get("x-plan", ""), unquote(request.headers.get("x-name", ""))
+                return await run_in_threadpool(plans.upload, key, name, bytes(raw))
+            if action == "material-create":
+                data = json.loads(raw)
+                course = await run_in_threadpool(plans.course, data["id"], data["plan"])
+                result = await run_in_threadpool(projects, ws.parent, "create", dict(course=course))
+                await run_in_threadpool(plans.link, data["id"], result["id"])
+                return result
+            if action in planner.ACTIONS:
+                return await run_in_threadpool(plans.action, action, json.loads(raw))
             if action in job_api.ACTIONS:
                 return await run_in_threadpool(jobs.action, action, json.loads(raw))
             if not ws.lock.acquire(False):
@@ -161,7 +179,8 @@ def serve(courses, edit, port, no_browser):
         sock.bind(("127.0.0.1", port))
         port = sock.getsockname()[1]
         url = f"http://127.0.0.1:{port}/"
-        server = uvicorn.Server(uvicorn.Config(create_app(ws, port), proxy_headers=False, access_log=False))
+        app = create_app(ws, port)
+        server = uvicorn.Server(uvicorn.Config(app, proxy_headers=False, access_log=False))
         print(f"EduStudio · {url} · Ctrl+C to stop", flush=True)
         sock.listen()
         try:
@@ -169,6 +188,7 @@ def serve(courses, edit, port, no_browser):
                 webbrowser.open(url)
             server.run(sockets=[sock])
         finally:
+            app.state.planner.close()
             if ws.tools:
                 ws.tools.close()
     return 0

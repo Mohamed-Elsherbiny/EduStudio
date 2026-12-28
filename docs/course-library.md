@@ -6,11 +6,22 @@ Start **Course Studio.command** on macOS or **Course Studio.cmd** on Windows fro
 uv run --locked --no-dev --extra factory --extra classroom edustudio studio --edit
 ```
 
-Leave the terminal open. First launch downloads Python dependencies. The course library runs on your computer. It needs no hosting account, Node installation or API key. The released 2.0.1 package predates this workflow.
+Leave the terminal open. First launch downloads Python dependencies. The course library runs on your computer. It needs no hosting account, Node installation or API key. Suggesting a plan from your files also needs the [GitHub Copilot CLI](https://docs.github.com/copilot/how-tos/copilot-cli) signed in with `copilot login`. The released 2.0.1 package predates this workflow.
+
+## Create a course from your material
+
+1. Choose **Create from my material**. Drop in PowerPoint, Word, PDF, Jupyter notebooks, Excel, CSV, code, LaTeX, Markdown, images or a ZIP of a folder. Use up to 60 files of 200 MB each and 1 GB in total. Studio copies and reads them on your computer.
+2. Check the list. Remove anything private, such as student names or grades. Fix or replace a file marked **Could not be read**.
+3. Choose a length and language. Say who the course is for and what to emphasise or leave out.
+4. Choose **Send to Copilot and suggest a plan**. This sends the listed files' text and pictures to GitHub Copilot and uses your allowance. You can leave the page while it works, but keep Studio running.
+5. Review the sections and lessons. Each lesson names the files it came from. Rename, reorder, add or remove lessons and check the listed assumptions. **Change files or suggest again** asks for another version based on your edits.
+6. Choose **Create course**. The sections, goals, key ideas and examples are filled in. Write the practice questions in the editor. Equations, code and figures from your files are not carried over yet.
+
+Unfinished plans stay on the home screen. Studio keeps its private copy of the files with the course and deletes it when you delete the plan or the course.
 
 ## Build a guide
 
-1. Choose **Try a sample** to explore the robot course or **New course** to start with a blank lesson. Each creates a new local project.
+1. Choose **Try a sample** to explore the robot course or **New blank course** to start with an empty lesson. Each creates a new local project.
 2. Name the course. Give the first lesson a title and a goal students can demonstrate. Use the chapter field only on the first lesson of each chapter.
 3. Write scenes or open **Start from notes or a PDF**. Readable PDFs are limited to 25 MB, the first 20 pages and 24,000 characters. Select the useful text by editing it down to 1–12 nonempty lines of up to 300 characters each. Apply the lines before changing lessons. Unapplied source notes are temporary.
 4. Write one question, two different answers and an explanation. Select **Student preview** and try both answers. A wrong answer asks students to try again without showing the explanation. On a wide window the preview updates beside the editor. On a small one choose **Edit lesson** to return.
@@ -35,7 +46,7 @@ Export copies open in the existing browser editor. Changes there do not sync bac
 
 ## Storage and recovery
 
-The local library lives in `~/Course Kit/Studio/library.sqlite3` under your user account. Keep backups on a private device. Check for **Saved locally** before quitting. **Not saved** means the last edits exist only in the open tab. A project can contain up to 100 lessons and 3 MB of course data. Keep original PDFs and lesson drafts separately. Existing course folders stay in place.
+The local library lives in `~/Course Kit/Studio/library.sqlite3` under your user account. Files added for a course plan are copied to `~/Course Kit/Studio/material`. Keep backups on a private device. Check for **Saved locally** before quitting. **Not saved** means the last edits exist only in the open tab. A project can contain up to 100 lessons and 3 MB of course data. Keep original PDFs and lesson drafts separately. Existing course folders stay in place.
 
 If you see only the lesson editor, run the command above from the current source checkout with the factory extra. If the port is busy add `--port 8602`. Without `--edit`, Studio only shows summaries of supplied course folders.
 

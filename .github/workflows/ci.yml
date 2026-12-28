@@ -61,7 +61,7 @@ jobs:
           .wheel-test/bin/python -c 'import playwright.sync_api; from course_kit.studio import dashboard'
           export STUDIO_TEST_CHROMIUM="$(command -v google-chrome || command -v chromium)"
           test -x "$STUDIO_TEST_CHROMIUM"
-          .wheel-test/bin/python -m pytest -rs tests/test_dashboard.py
+          .wheel-test/bin/python -m pytest -rs tests/test_dashboard.py tests/test_planner.py
       - name: Scaffold and preview two courses with overlapping chapter IDs
         run: |
           uv pip install --python .wheel-test/bin/python copier plotly

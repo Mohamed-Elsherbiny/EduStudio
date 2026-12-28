@@ -1,6 +1,8 @@
 import React from "react";
 import { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
+import { api } from "./api";
+import { Planner } from "./planner";
 import "./theme.css";
 type Lesson = {
   chapter: string;
@@ -14,6 +16,7 @@ type Lesson = {
 };
 type Course = { title: string; lessons: Lesson[] };
 type Project = { id: string; rev: number; course: Course };
+type Draft = { id: string; status: string; title: string };
 type Card = { id: string; title: string; count: number; modified: number };
 const blank = (): Lesson => ({
   chapter: "",
@@ -76,25 +79,6 @@ function missing(l: Lesson) {
 }
 const address = (id: string, index: number) => `#course=${id}/${index + 1}`;
 const wideScreen = window.matchMedia("(min-width: 1100px)");
-async function api(path: string, data: unknown = {}) {
-  const result = await fetch("/" + path, {
-    method: "POST",
-    headers: {
-      "X-Studio":
-        document.querySelector<HTMLMetaElement>("meta[name=studio]")!.content,
-    },
-    body: data instanceof File ? data : JSON.stringify(data),
-  });
-  if (!result.ok)
-    throw Error(
-      result.status === 413
-        ? "This file is too large. Split it into smaller courses."
-        : "Reconnect to the launcher. Download a copy before refreshing.",
-    );
-  const r = await result.json();
-  if (r.error) throw Error(r.error);
-  return r;
-}
 function download(course: Course) {
   const data = {
     format: "studio-guide-1",
@@ -355,6 +339,9 @@ function Preview({
 }
 function App() {
   const [cards, list] = useState<Card[]>([]),
+    [drafts, listDrafts] = useState<Draft[]>([]),
+    // null: not planning. "": a new plan. Otherwise the id of a stored plan.
+    [planning, plan] = useState<string | null>(null),
     [loaded, load] = useState(false),
     [project, set] = useState<Project | null>(null),
     [index, select] = useState(0),
@@ -401,6 +388,7 @@ function App() {
     history([]);
     redo([]);
     typing.current.tag = "";
+    plan(null);
     put(p);
     persisted(p.course);
     select(i);
@@ -412,6 +400,7 @@ function App() {
   }
   async function refresh() {
     list((await api("list")).items);
+    listDrafts((await api("material-list")).items);
     load(true);
   }
   async function leave() {
@@ -428,22 +417,32 @@ function App() {
     if (push) window.history.pushState(null, "", "/");
     put(null);
     persisted(null);
+    plan(null);
     filter("");
     return true;
+  }
+  function startPlan(id = "", push = true) {
+    if (push) window.history.pushState(null, "", id ? "#plan=" + id : "#plan");
+    put(null);
+    persisted(null);
+    plan(id);
+    window.scrollTo(0, 0);
   }
   async function route() {
     const [, id, lesson] =
       location.hash.match(/^#course=([a-f0-9]{32})\/(\d+)$/) || [];
+    const planned = location.hash.match(/^#plan(?:=([a-f0-9]{32}))?$/);
     const now = live.current;
     if (now && now.id === id) {
       select(Math.max(0, Math.min(+lesson - 1, now.course.lessons.length - 1)));
       choose("");
       return;
     }
-    if (id ? !(await leave()) : !(await home(false))) {
+    if (id || planned ? !(await leave()) : !(await home(false))) {
       window.history.pushState(null, "", address(now!.id, position.current));
       return;
     }
+    if (planned) startPlan(planned[1], false);
     if (!id) return;
     try {
       open(await api("open", { id }), +lesson - 1, false);
@@ -613,7 +612,14 @@ function App() {
       <main aria-busy={busy}>
         {message && <p role="alert">{message}</p>}
         <fieldset disabled={busy}>
-          {!course ? (
+          {planning !== null ? (
+            <Planner
+              key={planning}
+              start={planning}
+              back={() => run(async () => void (await home()))}
+              created={(id) => run(async () => open(await api("open", { id })))}
+            />
+          ) : !course ? (
             <>
               {loaded ? (
                 <>
@@ -622,17 +628,19 @@ function App() {
                       <small>TEACHER WORKSPACE</small>
                       <h1>My courses</h1>
                       <p>
-                        Build a reading guide with scenes and practice
-                        questions.
+                        Turn your slides, notebooks and notes into a course, or
+                        write one yourself.
                       </p>
                     </div>
+                    <button className="primary" onClick={() => startPlan()}>
+                      ＋ Create from my material
+                    </button>
                     <button
-                      className="primary"
                       onClick={() =>
                         run(() => create({ title: "", lessons: [blank()] }))
                       }
                     >
-                      ＋ New course
+                      New blank course
                     </button>
                   </div>
                   <div className="tools">
@@ -709,6 +717,40 @@ function App() {
                       />
                     </label>
                   </div>
+                  {drafts.length > 0 && (
+                    <section className="drafts" aria-label="Course plans">
+                      <small>COURSE PLANS</small>
+                      {drafts.map((d) => (
+                        <div key={d.id}>
+                          <button onClick={() => startPlan(d.id)}>
+                            <strong>{d.title}</strong>{" "}
+                            {d.status === "running"
+                              ? "· Copilot is working"
+                              : d.status === "planned"
+                                ? "· Ready to review"
+                                : "· Not finished"}
+                          </button>
+                          <button
+                            aria-label={"Delete plan " + d.title}
+                            disabled={d.status === "running"}
+                            onClick={() => {
+                              if (
+                                confirm(
+                                  "Delete this plan and Studio's copy of its files? Your original files stay where they are.",
+                                )
+                              )
+                                run(async () => {
+                                  await api("material-discard", { id: d.id });
+                                  await refresh();
+                                });
+                            }}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      ))}
+                    </section>
+                  )}
                   <div className="grid">
                     {matches.map((c) => (
                       <div className="card" key={c.id}>
@@ -777,12 +819,12 @@ function App() {
                       <h2>
                         {cards.length
                           ? "No matching courses"
-                          : "Start with one question"}
+                          : "Start with your own material"}
                       </h2>
                       <p>
                         {cards.length
                           ? "Try a different title."
-                          : "Try the robot sample or choose New course to start from notes or a PDF."}
+                          : "Add your slides, notebooks or documents and review a suggested course plan. To look around first, try the robot sample."}
                       </p>
                     </div>
                   )}
