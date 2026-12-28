@@ -1,19 +1,33 @@
 # Full Course Studio · from teaching material to a hosted course
 
+Use Full Course Studio when you want students to open a course link and work through chapters. For a single lesson or an offline reading guide, [try the sample in Course Studio](../README.md#try-your-first-lesson).
+
+**Start with one chapter.** Pick one learning objective and one question that shows whether students met it. Preview both locally before setting up hosting. You can stop at the preview and return to publishing later.
+
+### Choose how students will access the course
+
+| Access | Prepare before publishing |
+| --- | --- |
+| **Guest course** for open practice | A new empty private GitHub repository and a Streamlit Community Cloud account. Skip the database and classroom settings. |
+| **Classroom** for individual submissions and results | The same hosting setup, plus an isolated Supabase project, sign-in settings and test accounts for each role. |
+
+Studio prepares the files and guides the checks. You create the provider accounts and repository, enter secrets privately and launch the app in Community Cloud.
+
 This workflow is for standard factory-generated, single-course repositories with one or
 more parts and chapters. Keep your teaching source checkout separate from the learner
 deployment repository. Never point a pilot at the existing EKF production database.
 
 ## Start
 
-Open `Full Course Studio.command` on macOS, `Full Course Studio.cmd` on Windows, or run:
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and extract the [development ZIP](https://github.com/Mohamed-Elsherbiny/manim-course-kit/archive/refs/heads/main.zip). Keep the launcher window open during your session.
+
+Open `Full Course Studio.command` on macOS, `Full Course Studio.cmd` on Windows, or run the following command from the extracted folder.
 
 ```bash
-uv run --locked --extra factory --extra classroom course-kit studio --full --edit
+uv run --locked --no-dev --extra factory --extra classroom course-kit studio --full --edit
 ```
 
-The existing Quick editor remains available. Full Studio uses the existing course
-factory, approval cards and job worker; it is not a second course generator.
+### Build and preview
 
 1. Select the course workspace or create a course from PDFs, slides, notebooks and data
    using the factory workflow. Confirm the course settings, learning objectives and outline.
@@ -22,6 +36,8 @@ factory, approval cards and job worker; it is not a second course generator.
    Review the generated content, labs, quizzes and media before publishing.
 3. Preview the course locally. Build media if required; text-only chapters are permitted
    but partially generated video/caption sets are not.
+### Publish and verify
+
 4. Open **Publish my course**. Select Guest course (no database) or Classroom.
    For Classroom, choose a new isolated Supabase project and planned Streamlit URL.
    Follow the sign-in configuration, create test identities, copy secrets privately,
