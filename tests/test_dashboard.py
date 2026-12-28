@@ -62,9 +62,16 @@ def test_access_and_conflict(studio):
     assert post("save", {**data, "course": course})["rev"] == 2
     assert "Another tab" in post("save", {**data, "course": course})["error"]
     assert "error" in post("create", {"course": {**course, "lessons": []}})
+    other = post("create", {"course": course})
+    assert post("delete", other) == {"id": other["id"]}
+    assert "unavailable" in post("open", other)["error"]
+    assert "unavailable" in post("delete", other)["error"]
+    assert [item["id"] for item in post("list", {})["items"]] == [data["id"]]
     ws.info["edit"] = False
     with pytest.raises(HTTPError, match="403"):
         post("list", {})
+    with pytest.raises(HTTPError, match="403"):
+        post("delete", data)
     with pytest.raises(HTTPError, match="403"):
         post("job-courses", {})
 
@@ -95,14 +102,14 @@ def test_course_to_guide(studio, width):
         click("Student preview")
         click("6 metres")
         page.get_by_text("Correct.", exact=False).wait_for()
-        click("Edit lesson")
+        click("Close preview" if width >= 1100 else "Edit lesson")
         click("＋ Add lesson")
         page.get_by_label("Lesson title").fill("More motion")
         page.get_by_role("button", name="Move lesson 2 up").click()
         click("Save changes")
         page.get_by_text("Saved locally").wait_for()
         page.reload()
-        page.get_by_text("Robots in motion").first.click()
+        page.get_by_text("LESSON 1 OF 2").wait_for()
         assert page.get_by_label("Lesson title").input_value() == "More motion"
         page.on("dialog", lambda dialog: dialog.accept())
         click("Remove lesson")
@@ -169,3 +176,107 @@ def test_import_notes_and_lesson_handoff(studio):
         assert page.locator("#title").input_value() == "Speed"
         assert page.locator("#scenes textarea").first.input_value() == "One"
         browser.close()
+
+
+@pytest.fixture
+def page(studio):
+    playwright = pytest.importorskip("playwright.sync_api")
+    with playwright.sync_playwright() as pw:
+        binary = os.getenv("STUDIO_TEST_CHROMIUM", pw.chromium.executable_path)
+        if not Path(binary).exists():
+            pytest.skip("Install Playwright Chromium")
+        browser = pw.chromium.launch(executable_path=binary)
+        page = browser.new_context(viewport={"width": 1280, "height": 800}).new_page()
+        page.set_default_timeout(5000)
+        page.goto(studio[0])
+        yield page
+        browser.close()
+
+
+def test_undo_restores_a_whole_edit_in_its_lesson(page):
+    title = page.get_by_label("Lesson title")
+    page.get_by_text("Try a sample").click()
+    page.get_by_text("＋ Add lesson").click()
+    title.press_sequentially("Braking")
+    page.get_by_role("button", name="1. How far", exact=False).click()
+    page.get_by_text("Undo", exact=True).click()
+    page.get_by_text("LESSON 2 OF 2").wait_for()
+    assert title.input_value() == ""
+    page.get_by_text("Redo", exact=True).click()
+    assert title.input_value() == "Braking"
+
+
+def test_autosave_keeps_focus_and_reload_returns_to_the_lesson(page):
+    title = page.get_by_label("Lesson title")
+    page.get_by_text("Try a sample").click()
+    page.get_by_text("＋ Add lesson").click()
+    title.press_sequentially("Brak")
+    page.get_by_text("Saved locally").wait_for()
+    page.keyboard.type("ing")
+    page.keyboard.press("ControlOrMeta+s")
+    page.get_by_text("Saved locally").wait_for()
+    page.reload()
+    page.get_by_text("LESSON 2 OF 2").wait_for()
+    assert title.input_value() == "Braking"
+    page.go_back()
+    page.get_by_role("heading", name="My courses").wait_for()
+    page.go_forward()
+    page.get_by_text("LESSON 2 OF 2").wait_for()
+
+
+def test_stale_tab_cannot_overwrite_and_can_save_a_copy(page):
+    page.get_by_text("Try a sample").click()
+    page.get_by_text("COURSE OUTLINE").wait_for()
+    other = page.context.new_page()
+    other.goto(page.url)
+    other.get_by_label("Learning goal").fill("From the second tab")
+    other.get_by_text("Saved locally").wait_for()
+    page.get_by_label("Learning goal").fill("From the first tab")
+    page.get_by_text("Another tab changed this course", exact=False).wait_for()
+    page.get_by_text("Not saved").wait_for()
+    page.get_by_text("Save a copy", exact=True).click()
+    page.get_by_text("Saved locally").wait_for()
+    assert page.get_by_label("Learning goal").input_value() == "From the first tab"
+    other.reload()
+    assert other.get_by_label("Learning goal").input_value() == "From the second tab"
+
+
+def test_preview_beside_editor_hides_the_explanation_until_correct(page):
+    page.get_by_text("Try a sample").click()
+    page.get_by_text("Student preview", exact=True).click()
+    preview = page.get_by_role("region", name="Student preview")
+    page.get_by_label("Learning goal").fill("Estimate distance")
+    preview.get_by_text("Estimate distance").wait_for()
+    preview.get_by_text("5 metres").click()
+    preview.get_by_text("Not quite. Try again.").wait_for()
+    assert "Three groups of two" not in preview.inner_text()
+    preview.get_by_text("6 metres").click()
+    preview.get_by_text("Three groups of two", exact=False).wait_for()
+
+
+def test_unfinished_list_opens_the_missing_field(page):
+    page.get_by_text("Try a sample").click()
+    page.get_by_text("＋ Add lesson").click()
+    page.get_by_label("Lesson title").fill("Braking")
+    page.get_by_role("button", name="1. How far", exact=False).click()
+    page.get_by_role("button", name="Lesson 2 · Learning goal", exact=False).click()
+    page.get_by_text("LESSON 2 OF 2").wait_for()
+    page.locator("#field-goal:focus").wait_for()
+
+
+def test_library_reuses_sample_duplicates_and_deletes(page):
+    cards = page.locator(".card")
+    for _ in range(2):
+        page.get_by_text("Try a sample").click()
+        page.get_by_text("← My courses").click()
+        page.get_by_role("heading", name="My courses").wait_for()
+    assert cards.count() == 1
+    page.get_by_role("button", name="Duplicate Robots in motion").click()
+    page.get_by_role("heading", name="Robots in motion (copy)").wait_for()
+    page.once("dialog", lambda d: d.dismiss())
+    page.get_by_role("button", name="Delete Robots in motion (copy)").click()
+    assert cards.count() == 2
+    page.once("dialog", lambda d: d.accept())
+    page.get_by_role("button", name="Delete Robots in motion (copy)").click()
+    page.get_by_role("heading", name="Robots in motion (copy)").wait_for(state="detached")
+    assert cards.count() == 1

@@ -13,7 +13,7 @@ This walkthrough uses the development version on GitHub. You can try the sample 
 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once. [Download the project ZIP](https://github.com/Mohamed-Elsherbiny/EduStudio/archive/refs/heads/main.zip) and extract it.
 2. Open **Course Studio.cmd** on Windows or **Course Studio.command** on macOS. Leave the launcher open while it downloads dependencies and starts the browser editor.
 3. In **My courses**, choose **Try a sample**. Open **Student preview** and answer the robot question.
-4. Choose **Edit lesson**, change the explanation and select **Save changes**. Return to **My courses** to reopen your work.
+4. Choose **Edit lesson**, change the explanation and wait for **Saved locally**. On a wide window the preview stays beside the editor. Return to **My courses** to reopen your work.
 5. Choose **Review & export HTML** and **Download student guide (.html)**. Open the file offline and check the answers before sharing.
 
 [Course library guide](docs/course-library.md) · [Hosted classroom setup](docs/full-course-studio.md)

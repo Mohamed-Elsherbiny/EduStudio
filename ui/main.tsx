@@ -55,6 +55,27 @@ const ready = (l: Lesson) =>
   fields.every((k) => l[k].trim()) &&
   l.scenes.every((s) => s.trim()) &&
   l.answer.trim().toLowerCase() !== l.alternative.trim().toLowerCase();
+const labels: Record<string, string> = {
+  title: "Lesson title",
+  goal: "Learning goal",
+  scenes: "Scenes",
+  question: "Question",
+  answer: "Correct answer",
+  alternative: "Other choice",
+  feedback: "Explanation",
+};
+function missing(l: Lesson) {
+  const keys = Object.keys(labels).filter((k) =>
+    k === "scenes"
+      ? !l.scenes.every((s) => s.trim())
+      : !l[k as (typeof fields)[number]].trim(),
+  );
+  return keys.length || ready(l)
+    ? keys.map((key) => ({ key, text: labels[key] }))
+    : [{ key: "alternative", text: "Two different answers" }];
+}
+const address = (id: string, index: number) => `#course=${id}/${index + 1}`;
+const wideScreen = window.matchMedia("(min-width: 1100px)");
 async function api(path: string, data: unknown = {}) {
   const result = await fetch("/" + path, {
     method: "POST",
@@ -285,6 +306,53 @@ function Source({
     </details>
   );
 }
+function Preview({
+  lesson,
+  choice,
+  choose,
+}: {
+  lesson: Lesson;
+  choice: string;
+  choose: (answer: string) => void;
+}) {
+  const correct = choice === lesson.answer;
+  return (
+    <>
+      <small>{lesson.chapter}</small>
+      <h2>{lesson.title || "Untitled lesson"}</h2>
+      <strong>{lesson.goal}</strong>
+      {lesson.scenes.map((s, i) => (
+        <p key={i}>{s}</p>
+      ))}
+      <h3>{lesson.question}</h3>
+      {ready(lesson) ? (
+        <>
+          <div className="choices">
+            {[lesson.answer, lesson.alternative].sort().map((a) => (
+              <button
+                key={a}
+                aria-pressed={a === choice}
+                className={a !== choice ? "" : correct ? "right" : "wrong"}
+                onClick={() => choose(a)}
+              >
+                {a}
+              </button>
+            ))}
+          </div>
+          <p role="status">
+            {!choice
+              ? ""
+              : correct
+                ? "✓ Correct. " + lesson.feedback
+                : "Not quite. Try again."}
+          </p>
+        </>
+      ) : (
+        <p>Complete this lesson to test the question.</p>
+      )}
+    </>
+  );
+}
 function App() {
   const [cards, list] = useState<Card[]>([]),
     [loaded, load] = useState(false),
@@ -292,11 +360,30 @@ function App() {
     [index, select] = useState(0),
     [message, error] = useState(""),
     [busy, wait] = useState(false),
-    [saved, mark] = useState(true),
+    [stored, keep] = useState<Course | null>(null),
+    [failed, fail] = useState(false),
     [preview, view] = useState(false),
+    [wide, widen] = useState(wideScreen.matches),
     [search, filter] = useState(""),
     [choice, choose] = useState("");
   const dragged = useRef(-1);
+  // Refs let the autosave timer and window listeners read the latest edits.
+  const live = useRef<Project | null>(null),
+    disk = useRef<Course | null>(null),
+    saving = useRef<Promise<void> | null>(null),
+    typing = useRef({ tag: "", at: 0 }),
+    position = useRef(0);
+  position.current = index;
+  const saved = !project || project.course === stored;
+  function put(p: Project | null) {
+    live.current = p;
+    set(p);
+  }
+  function persisted(c: Course | null) {
+    disk.current = c;
+    keep(c);
+    fail(false);
+  }
   async function run(work: () => Promise<void>) {
     wait(true);
     error("");
@@ -308,62 +395,132 @@ function App() {
       wait(false);
     }
   }
-  function open(p: Project) {
+  function open(p: Project, at = 0, push = true) {
+    const i = Math.max(0, Math.min(at, p.course.lessons.length - 1));
+    if (push) window.history.pushState(null, "", address(p.id, i));
     history([]);
     redo([]);
-    set(p);
-    mark(true);
-    select(0);
-    view(false);
+    typing.current.tag = "";
+    put(p);
+    persisted(p.course);
+    select(i);
     choose("");
     window.scrollTo(0, 0);
   }
   async function create(course: Course) {
     open({ ...(await api("create", { course })), course });
   }
-  async function home() {
-    if (!saved && !confirm("Leave without saving these changes?")) return;
-    const data = await api("list");
-    list(data.items);
+  async function refresh() {
+    list((await api("list")).items);
     load(true);
-    set(null);
-    mark(true);
+  }
+  async function leave() {
+    try {
+      await save();
+      return true;
+    } catch {
+      return confirm("These changes could not be saved. Leave without them?");
+    }
+  }
+  async function home(push = true) {
+    if (!(await leave())) return false;
+    await refresh();
+    if (push) window.history.pushState(null, "", "/");
+    put(null);
+    persisted(null);
     filter("");
+    return true;
+  }
+  async function route() {
+    const [, id, lesson] =
+      location.hash.match(/^#course=([a-f0-9]{32})\/(\d+)$/) || [];
+    const now = live.current;
+    if (now && now.id === id) {
+      select(Math.max(0, Math.min(+lesson - 1, now.course.lessons.length - 1)));
+      choose("");
+      return;
+    }
+    if (id ? !(await leave()) : !(await home(false))) {
+      window.history.pushState(null, "", address(now!.id, position.current));
+      return;
+    }
+    if (!id) return;
+    try {
+      open(await api("open", { id }), +lesson - 1, false);
+    } catch (e) {
+      put(null);
+      persisted(null);
+      window.history.replaceState(null, "", "/");
+      await refresh();
+      throw e;
+    }
   }
   useEffect(() => {
-    run(home);
+    const visit = () => run(route);
+    const resize = () => widen(wideScreen.matches);
+    const shortcut = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        flush();
+      }
+    };
+    visit();
+    window.addEventListener("popstate", visit);
+    window.addEventListener("keydown", shortcut);
+    wideScreen.addEventListener("change", resize);
+    return () => {
+      window.removeEventListener("popstate", visit);
+      window.removeEventListener("keydown", shortcut);
+      wideScreen.removeEventListener("change", resize);
+    };
   }, []);
   useEffect(() => {
+    if (project)
+      window.history.replaceState(null, "", address(project.id, index));
+  }, [project?.id, index]);
+  useEffect(() => {
+    if (saved) return;
+    const timer = setTimeout(flush, 1200);
+    return () => clearTimeout(timer);
+  }, [project?.course, saved]);
+  useEffect(() => {
     function check(e: BeforeUnloadEvent) {
+      if (!live.current || live.current.course === disk.current) return;
       e.preventDefault();
       e.returnValue = true;
     }
-    if (!saved) window.addEventListener("beforeunload", check);
+    window.addEventListener("beforeunload", check);
     return () => window.removeEventListener("beforeunload", check);
-  }, [saved]);
+  }, []);
   const course = project?.course,
     lessons = course?.lessons || [],
     lesson = lessons[index];
-  const [past, history] = useState<Course[]>([]),
-    [future, redo] = useState<Course[]>([]);
-  function restore(next: Course) {
-    set({ ...project!, course: next });
-    select(0);
-    mark(false);
+  type Step = { course: Course; index: number };
+  const [past, history] = useState<Step[]>([]),
+    [future, redo] = useState<Step[]>([]);
+  function restore(step: Step) {
+    typing.current.tag = "";
+    put({ ...live.current!, course: step.course });
+    select(Math.min(step.index, step.course.lessons.length - 1));
     choose("");
-    view(false);
   }
-  function change(part: Partial<Course>) {
-    history([...past.slice(-49), course!]);
+  // Typing in one field without a pause counts as a single undo step.
+  function change(part: Partial<Course>, tag = "") {
+    const { tag: last, at } = typing.current;
+    if (!tag || tag !== last || Date.now() - at > 1000)
+      history([...past.slice(-49), { course: course!, index }]);
+    typing.current = { tag, at: Date.now() };
     redo([]);
-    set({ ...project!, course: { ...course!, ...part } });
-    mark(false);
+    put({ ...live.current!, course: { ...course!, ...part } });
     choose("");
   }
-  function edit(part: Partial<Lesson>) {
-    change({
-      lessons: lessons.map((l, i) => (i === index ? { ...l, ...part } : l)),
-    });
+  function edit(part: Partial<Lesson>, tag = "") {
+    change(
+      {
+        lessons: lessons.map((l, i) => (i === index ? { ...l, ...part } : l)),
+      },
+      tag && index + tag,
+    );
   }
   function move(i: number, j: number) {
     if (i < 0 || j < 0 || i >= lessons.length || j >= lessons.length) return;
@@ -373,9 +530,41 @@ function App() {
     select(j);
   }
   async function save() {
-    const res = await api("save", project);
-    set({ ...project!, ...res });
-    mark(true);
+    while (saving.current) await saving.current.catch(() => {});
+    const p = live.current;
+    if (!p || p.course === disk.current) return;
+    saving.current = (async () => {
+      try {
+        const { rev } = await api("save", p);
+        if (live.current?.id === p.id) {
+          put({ ...live.current, rev });
+          persisted(p.course);
+        }
+      } catch (e) {
+        if (live.current?.id === p.id) fail(true);
+        throw e;
+      }
+    })();
+    try {
+      await saving.current;
+    } finally {
+      saving.current = null;
+    }
+  }
+  // Saves in the background so the cursor stays in the field being edited.
+  async function flush() {
+    try {
+      await save();
+      error("");
+    } catch (e) {
+      error(e instanceof Error ? e.message : "Try again.");
+    }
+  }
+  function visitField(i: number, key: string) {
+    select(i);
+    choose("");
+    if (!wide) view(false);
+    setTimeout(() => document.getElementById("field-" + key)?.focus());
   }
   function field(
     key: Exclude<keyof Lesson, "scenes">,
@@ -386,15 +575,18 @@ function App() {
       <label>
         {name}
         <input
+          id={"field-" + key}
           value={lesson[key]}
           maxLength={key === "chapter" ? 100 : 300}
           placeholder={hint}
-          onChange={(e) => edit({ [key]: e.target.value })}
+          onChange={(e) => edit({ [key]: e.target.value }, key)}
         />
       </label>
     );
   }
   const complete = !!course?.title.trim() && lessons.every(ready);
+  const unfinished = lessons.flatMap((l, i) => (ready(l) ? [] : [i]));
+  const example = cards.find((c) => c.title === sample.title);
   const matches = cards.filter((c) =>
     c.title.toLowerCase().includes(search.toLowerCase()),
   );
@@ -402,7 +594,11 @@ function App() {
     <>
       <header>
         <nav>
-          <button className="brand" onClick={() => run(home)} disabled={busy}>
+          <button
+            className="brand"
+            onClick={() => run(async () => void (await home()))}
+            disabled={busy}
+          >
             <b>◩</b> EduStudio
           </button>
           <span>Local workspace</span>
@@ -447,7 +643,15 @@ function App() {
                       value={search}
                       onChange={(e) => filter(e.target.value)}
                     />
-                    <button onClick={() => run(() => create(sample))}>
+                    <button
+                      onClick={() =>
+                        run(async () =>
+                          example
+                            ? open(await api("open", { id: example.id }))
+                            : create(sample),
+                        )
+                      }
+                    >
                       Try a sample
                     </button>
                     <label className="file">
@@ -507,22 +711,65 @@ function App() {
                   </div>
                   <div className="grid">
                     {matches.map((c) => (
-                      <button
-                        className="card"
-                        key={c.id}
-                        onClick={() =>
-                          run(async () => open(await api("open", { id: c.id })))
-                        }
-                      >
-                        <small>
-                          {c.count} {c.count === 1 ? "LESSON" : "LESSONS"}
-                        </small>
-                        <h2>{c.title || "Untitled course"}</h2>
-                        <span>
-                          {new Date(c.modified * 1000).toLocaleDateString()} ·
-                          Open →
-                        </span>
-                      </button>
+                      <div className="card" key={c.id}>
+                        <button
+                          className="open"
+                          onClick={() =>
+                            run(async () =>
+                              open(await api("open", { id: c.id })),
+                            )
+                          }
+                        >
+                          <small>
+                            {c.count} {c.count === 1 ? "LESSON" : "LESSONS"}
+                          </small>
+                          <h2>{c.title || "Untitled course"}</h2>
+                          <span>
+                            {new Date(c.modified * 1000).toLocaleDateString()} ·
+                            Open →
+                          </span>
+                        </button>
+                        <button
+                          aria-label={
+                            "Duplicate " + (c.title || "Untitled course")
+                          }
+                          onClick={() =>
+                            run(async () => {
+                              const { course } = await api("open", {
+                                id: c.id,
+                              });
+                              const title = course.title || "Untitled course";
+                              await api("create", {
+                                course: {
+                                  ...course,
+                                  title: title.slice(0, 153) + " (copy)",
+                                },
+                              });
+                              await refresh();
+                            })
+                          }
+                        >
+                          Duplicate
+                        </button>
+                        <button
+                          aria-label={
+                            "Delete " + (c.title || "Untitled course")
+                          }
+                          onClick={() => {
+                            if (
+                              confirm(
+                                `Delete “${c.title || "Untitled course"}” from this computer? This cannot be undone. To keep a backup, open it and choose Download JSON first.`,
+                              )
+                            )
+                              run(async () => {
+                                await api("delete", { id: c.id });
+                                await refresh();
+                              });
+                          }}
+                        >
+                          Delete
+                        </button>
+                      </div>
                     ))}
                   </div>
                   {!matches.length && (
@@ -551,15 +798,18 @@ function App() {
           ) : (
             <>
               <div className="tools">
-                <button onClick={() => run(home)}>← My courses</button>
+                <button onClick={() => run(async () => void (await home()))}>
+                  ← My courses
+                </button>
                 <span role="status">
-                  {saved ? "Saved locally" : "Unsaved changes"}
+                  {saved ? "Saved locally" : failed ? "Not saved" : "Saving…"}
                 </span>
                 <button
                   disabled={!past.length}
                   onClick={() => {
-                    redo([...future, course]);
-                    restore(past.at(-1)!);
+                    const step = past.at(-1)!;
+                    redo([...future, { course, index: step.index }]);
+                    restore(step);
                     history(past.slice(0, -1));
                   }}
                 >
@@ -568,8 +818,9 @@ function App() {
                 <button
                   disabled={!future.length}
                   onClick={() => {
-                    history([...past, course]);
-                    restore(future.at(-1)!);
+                    const step = future.at(-1)!;
+                    history([...past, { course, index: step.index }]);
+                    restore(step);
                     redo(future.slice(0, -1));
                   }}
                 >
@@ -579,9 +830,9 @@ function App() {
                   Save a copy
                 </button>
                 <button
-                  className="primary"
-                  disabled={saved}
-                  onClick={() => run(save)}
+                  className={saved ? "" : "primary"}
+                  title="Changes save automatically. Press Ctrl+S or ⌘S to save now."
+                  onClick={flush}
                 >
                   Save changes
                 </button>
@@ -589,13 +840,14 @@ function App() {
               <label>
                 Course title
                 <input
+                  id="field-course"
                   maxLength={160}
                   placeholder="Name your course"
                   value={course.title}
-                  onChange={(e) => change({ title: e.target.value })}
+                  onChange={(e) => change({ title: e.target.value }, "course")}
                 />
               </label>
-              <div className="layout">
+              <div className={preview && wide ? "layout split" : "layout"}>
                 <aside>
                   <small>COURSE OUTLINE</small>
                   {lessons.map((l, i) => (
@@ -642,7 +894,7 @@ function App() {
                     onClick={() => {
                       change({ lessons: [...lessons, blank()] });
                       select(lessons.length);
-                      view(false);
+                      if (!wide) view(false);
                     }}
                   >
                     ＋ Add lesson
@@ -652,13 +904,42 @@ function App() {
                   <p>
                     {complete
                       ? "Ready for review. The student guide includes answers."
-                      : "Name the course and complete every lesson with two different choices to share."}
+                      : "Finish these before sharing."}
                   </p>
+                  {!complete && (
+                    <ul className="todo">
+                      {!course.title.trim() && (
+                        <li>
+                          <button onClick={() => visitField(index, "course")}>
+                            Course title
+                          </button>
+                        </li>
+                      )}
+                      {unfinished.slice(0, 5).map((i) => (
+                        <li key={i}>
+                          <button
+                            onClick={() =>
+                              visitField(i, missing(lessons[i])[0].key)
+                            }
+                          >
+                            <strong>Lesson {i + 1}</strong>
+                            {" · "}
+                            {missing(lessons[i])
+                              .map((m) => m.text)
+                              .join(", ")}
+                          </button>
+                        </li>
+                      ))}
+                      {unfinished.length > 5 && (
+                        <li>and {unfinished.length - 5} more lessons</li>
+                      )}
+                    </ul>
+                  )}
                   <button
                     disabled={!ready(lesson)}
                     onClick={() =>
                       run(async () => {
-                        if (!saved) await save();
+                        await save();
                         location.assign(
                           "/editor#lesson=" + project!.id + ":" + index,
                         );
@@ -685,7 +966,7 @@ function App() {
                     disabled={!complete}
                     onClick={() =>
                       run(async () => {
-                        if (!saved) await save();
+                        await save();
                         location.assign("/editor#guide=" + project!.id);
                       })
                     }
@@ -704,40 +985,15 @@ function App() {
                         choose("");
                       }}
                     >
-                      {preview ? "Edit lesson" : "Student preview"}
+                      {!preview
+                        ? "Student preview"
+                        : wide
+                          ? "Close preview"
+                          : "Edit lesson"}
                     </button>
                   </div>
-                  {preview ? (
-                    <>
-                      <small>{lesson.chapter}</small>
-                      <h2>{lesson.title}</h2>
-                      <strong>{lesson.goal}</strong>
-                      {lesson.scenes.map((s, i) => (
-                        <p key={i}>{s}</p>
-                      ))}
-                      <h3>{lesson.question}</h3>
-                      {ready(lesson) ? (
-                        <>
-                          {[lesson.answer, lesson.alternative]
-                            .sort()
-                            .map((a, i) => (
-                              <button key={i} onClick={() => choose(a)}>
-                                {a}
-                              </button>
-                            ))}
-                          {choice && (
-                            <p role="status">
-                              {choice === lesson.answer
-                                ? "Correct. "
-                                : "Try again. "}
-                              {lesson.feedback}
-                            </p>
-                          )}
-                        </>
-                      ) : (
-                        <p>Complete this lesson to test the question.</p>
-                      )}
-                    </>
+                  {preview && !wide ? (
+                    <Preview lesson={lesson} choice={choice} choose={choose} />
                   ) : (
                     <>
                       {field(
@@ -772,15 +1028,27 @@ function App() {
                           <label>
                             Scene {i + 1}
                             <textarea
+                              id={
+                                i ===
+                                Math.max(
+                                  0,
+                                  lesson.scenes.findIndex((v) => !v.trim()),
+                                )
+                                  ? "field-scenes"
+                                  : undefined
+                              }
                               maxLength={300}
                               rows={3}
                               value={s}
                               onChange={(e) =>
-                                edit({
-                                  scenes: lesson.scenes.map((v, j) =>
-                                    j === i ? e.target.value : v,
-                                  ),
-                                })
+                                edit(
+                                  {
+                                    scenes: lesson.scenes.map((v, j) =>
+                                      j === i ? e.target.value : v,
+                                    ),
+                                  },
+                                  "scene" + i,
+                                )
                               }
                             />
                           </label>
@@ -829,17 +1097,16 @@ function App() {
                         >
                           Remove lesson
                         </button>
-                        <button
-                          className="primary"
-                          disabled={saved}
-                          onClick={() => run(save)}
-                        >
-                          Save changes
-                        </button>
                       </div>
                     </>
                   )}
                 </article>
+                {preview && wide && (
+                  <section className="student" aria-label="Student preview">
+                    <small>STUDENT PREVIEW</small>
+                    <Preview lesson={lesson} choice={choice} choose={choose} />
+                  </section>
+                )}
               </div>
             </>
           )}

@@ -54,6 +54,10 @@ def projects(parent, action, data):
             if not row:
                 raise ValueError("Course unavailable. Return to My courses.")
             return dict(id=key, rev=row[0], course=json.loads(row[1]))
+        if action == "delete":
+            if not db.execute("DELETE FROM projects WHERE id=?", (key,)).rowcount:
+                raise ValueError("Course unavailable. Return to My courses.")
+            return dict(id=key)
         body = Course.model_validate(data["course"]).model_dump_json()
         if len(body.encode()) > 3000000:
             raise ValueError("Split this course into smaller projects.")
@@ -129,7 +133,7 @@ def create_app(ws: Workspace, port: int):
                 return JSONResponse({"error": "File or project too large. Try a smaller one."}, 413)
             raw.extend(part)
         try:
-            if action in ("create", "save", "list", "open"):
+            if action in ("create", "save", "list", "open", "delete"):
                 return await run_in_threadpool(projects, ws.parent, action, json.loads(raw))
             if action in job_api.ACTIONS:
                 return await run_in_threadpool(jobs.action, action, json.loads(raw))

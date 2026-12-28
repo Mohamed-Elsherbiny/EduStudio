@@ -13,13 +13,14 @@ Leave the terminal open. First launch downloads Python dependencies. The course 
 1. Choose **Try a sample** to explore the robot course or **New course** to start with a blank lesson. Each creates a new local project.
 2. Name the course. Give the first lesson a title and a goal students can demonstrate. Use the chapter field only on the first lesson of each chapter.
 3. Write scenes or open **Start from notes or a PDF**. Readable PDFs are limited to 25 MB, the first 20 pages and 24,000 characters. Select the useful text by editing it down to 1–12 nonempty lines of up to 300 characters each. Apply the lines before changing lessons. Unapplied source notes are temporary.
-4. Write one question, two different answers and an explanation. Select **Student preview** and try both answers. Choose **Edit lesson** to revise.
-5. Choose **Add lesson** to continue. Drag a lesson or use the arrow buttons to reorder it. A chapter heading travels with its lesson. Undo and redo cover recent edits while the course is open.
-6. Choose **Save changes** and wait for **Saved locally**. Return to **My courses** to find the project by title. If a second tab saved first, use **Save a copy** to keep both versions.
+4. Write one question, two different answers and an explanation. Select **Student preview** and try both answers. A wrong answer asks students to try again without showing the explanation. On a wide window the preview updates beside the editor. On a small one choose **Edit lesson** to return.
+5. Choose **Add lesson** to continue. Drag a lesson or use the arrow buttons to reorder it. A chapter heading travels with its lesson. Undo and redo cover the last 50 edits while the course is open and return you to the lesson you changed. Typing without a pause counts as one edit.
+6. Edits save automatically after a short pause. Wait for **Saved locally** before closing the tab, or press Ctrl+S (⌘S on macOS) to save at once. Refreshing the page returns to the same lesson. If **Share** lists unfinished lessons, select one to jump to its first missing field.
+7. Return to **My courses** to find the project by title, duplicate it or delete it. Deleting is permanent, so choose **Download JSON** first if you may need it again. If a second tab saved first, use **Save a copy** to keep both versions.
 
 ## Draft with a local model
 
-If you already have Ollama running with a downloaded model, enter your notes and choose **Find local models**. Select the model and press **Draft from notes**. Compare the proposed scenes, question and answers with your material. **Apply reviewed draft** replaces the current lesson after confirmation. Save the changes to keep them. You can always type the lesson manually.
+If you already have Ollama running with a downloaded model, enter your notes and choose **Find local models**. Select the model and press **Draft from notes**. Compare the proposed scenes, question and answers with your material. **Apply reviewed draft** replaces the current lesson after confirmation. The lesson then saves automatically. Undo restores the previous version while the course is open. You can always type the lesson manually.
 
 ## Choose what to share
 
@@ -34,7 +35,7 @@ Export copies open in the existing browser editor. Changes there do not sync bac
 
 ## Storage and recovery
 
-The local library lives in `~/Course Kit/Studio/library.sqlite3` under your user account. Keep backups on a private device. Save explicitly before quitting. A project can contain up to 100 lessons and 3 MB of course data. Keep original PDFs and lesson drafts separately. Existing course folders stay in place.
+The local library lives in `~/Course Kit/Studio/library.sqlite3` under your user account. Keep backups on a private device. Check for **Saved locally** before quitting. **Not saved** means the last edits exist only in the open tab. A project can contain up to 100 lessons and 3 MB of course data. Keep original PDFs and lesson drafts separately. Existing course folders stay in place.
 
 If you see only the lesson editor, run the command above from the current source checkout with the factory extra. If the port is busy add `--port 8602`. Without `--edit`, Studio only shows summaries of supplied course folders.
 

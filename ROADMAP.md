@@ -326,6 +326,14 @@ The [course library](docs/course-library.md) covers local authoring, practice, o
 
 The merged local FastAPI job-controller increment ([#66](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/66), [CI](https://github.com/Mohamed-Elsherbiny/EduStudio/actions/runs/52320043942)) exposes status, cancellation and digest-bound review, submission and resume for validation and draft factory builds in explicitly supplied course folders. It reuses the detached worker; custom agent plans and detailed logs stay in the advanced tools. Next, connect these actions to the React library and verify interrupted builds and recovery in real instructor sessions before migrating classroom settings, credential connections and publishing. Preserve explicit approvals and test rollback with isolated fixtures. Evaluate desktop packaging after the browser workflow passes instructor trials. Retire the Streamlit authoring UI only after feature parity and migration tests.
 
+### Course library usability
+
+A walkthrough on 28 December found problems that would distract from the instructor comparison in #18. Work in this order.
+
+- [x] UI.1 Repair undo, refresh, the export page header and early answer reveal. Add autosave, a link to each unfinished field, a preview beside the editor, and duplicate and delete in **My courses**.
+- [ ] UI.2 Preview and export the full guide inside **My courses** so changes made during review stay in the original course. Keep the single-lesson editor for narration until it has the same features.
+- [ ] UI.3 Support equations, images and code in scenes, then more than two choices and more than one question per lesson. Version the saved format, keep existing projects and JSON files readable, and carry the content through the HTML guide, Markdown and narration.
+
 ### Instructor comparison
 
 The [local prototype and browser measurements](experiments/studio/README.md) cover scene editing,
@@ -345,7 +353,7 @@ This index includes pending work from PRs #4–#6. CI success alone does not mea
 | [#25](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/25) | P0 | P0.3 09.1 | [PR #33](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/33) in review. Four local checks passed. Follow-up in #17. |
 | [#8](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/8) | P0 | 13.2 | PR #23 passed CI. Synthetic narration diagnostics only. |
 | [#12](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/12) | P0 | UX.3 13.1 13.2 | Needs clean Windows and macOS hosts. Verify interrupted setup, offline voice and repair after #8. |
-| [#18](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/18) | P0 | UX.2 ED.5 20.1 | React library, FastAPI and scoped job controls available for comparison. Connect job controls to the React UI, then test with five instructors. Use observed friction to prioritize provider, art, timeline and frontend work. |
+| [#18](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/18) | P0 | UX.2 ED.5 20.1 UI.1 UI.2 UI.3 | React library, FastAPI and scoped job controls available for comparison. UI.1 passed local browser checks. Next UI.2. Connect job controls to the React UI, then test with five instructors. Use observed friction to prioritize provider, art, timeline and frontend work. |
 | [#17](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/17) | P0 | P0.3 09.1 10.4 08.4 | After #11 and #25, rehearse shared publishing, enrollment and rollback. Verify two courses with overlapping IDs. |
 | [#7](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/7) | P1 | 04.7 | PR #22 passed CI for frozen SQLite comparisons. |
 | [#10](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/10) | P1 | 04.7 09.1 | Needs private six-chapter rehearsal after #7 and before wider rollout. |

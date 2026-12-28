@@ -159,6 +159,7 @@ p {
 .card,
 article,
 aside,
+.student,
 .empty {
   background: white;
   border: 1px solid #dfe2ee;
@@ -167,7 +168,6 @@ aside,
   min-width: 0;
 }
 .card {
-  text-align: left;
   border-top: 5px solid #7465e1;
 }
 .card:nth-child(even) {
@@ -175,6 +175,23 @@ aside,
 }
 .card h2 {
   margin: 15px 0 32px;
+}
+.card .open {
+  display: block;
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  background: transparent;
+}
+.card .open:hover h2 {
+  color: #5345c8;
+}
+.card button:not(.open) {
+  margin-right: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
 }
 .empty {
   padding: 36px;
@@ -185,6 +202,54 @@ aside,
   grid-template-columns: 32% 1fr;
   gap: 20px;
   align-items: start;
+}
+main:has(.split) {
+  max-width: 1560px;
+}
+.split {
+  grid-template-columns: minmax(230px, 24%) minmax(0, 1fr) minmax(0, 0.8fr);
+}
+.student {
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+}
+.student small {
+  display: block;
+}
+.choices {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+}
+.choices button {
+  text-align: left;
+}
+.choices button.right,
+.choices button.right:hover:not(:disabled) {
+  background: #dff6ec;
+  border-color: #148579;
+  color: #0b5a50;
+}
+.choices button.wrong,
+.choices button.wrong:hover:not(:disabled) {
+  background: #ffe5de;
+  border-color: #b4412f;
+  color: #821d12;
+}
+.todo {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.todo button {
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 8px 10px;
+  font-weight: 400;
+  text-align: left;
 }
 article .tools:first-child {
   margin-top: 0;
@@ -254,7 +319,8 @@ textarea {
   padding: 16px;
   z-index: 2;
 }
-article p {
+article p,
+.student p {
   white-space: pre-wrap;
 }
 @media (max-width: 760px) {
