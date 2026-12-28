@@ -173,7 +173,10 @@ def classroom_hooks(course, *, session=None, suggestions=None):
         return AppHooks()
     db = Database(config["database_url"])
     policy = config.get("courses", {}).get(course.course_id, {})
-    cohorts = {Identity(row["issuer"], row["subject"]): row["cohort"] for row in policy.get("students", [])}
+    enrollment = {Identity(row["issuer"], row["subject"]): row.get("cohort") for row in policy.get("students", [])}
+    if any(cohort is not None and not isinstance(cohort, str) for cohort in enrollment.values()):
+        raise ValueError("A student cohort must be a name or omitted.")
+    cohorts = {student: cohort for student, cohort in enrollment.items() if cohort and cohort.strip()}
     deadlines = {item: datetime.fromisoformat(value) for item, value in policy.get("deadlines", {}).items()}
     if viewer in cohorts:
         extensions = policy.get("cohort_deadlines", {}).get(cohorts[viewer], {})
@@ -189,6 +192,7 @@ def classroom_hooks(course, *, session=None, suggestions=None):
         policy.get("rubrics", {}),
         suggestions or {},
         policy.get("attempt_limits", {}),
+        students=frozenset(enrollment),
     )
     account = partial(account_page, room, provider=provider, viewer=viewer, settings=policy)
     access = (course.course_id, viewer, room.role(viewer))

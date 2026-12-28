@@ -60,7 +60,8 @@ def test_submission_response_loss_can_retry_the_same_snapshot(tmp_path, monkeypa
 
     monkeypatch.setattr(Classroom, "submit", interrupted)
     app = AppTest.from_string(
-        _script(room) + (
+        _script(room)
+        + (
             "if st.button('Preview'):\n"
             "    control.preview(item, {'prompt': 'Reflect'}, 'Reviewed answer')\n"
             "control.confirm(item)\n"

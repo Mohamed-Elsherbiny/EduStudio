@@ -143,6 +143,7 @@ class Classroom:
     suggestions: Mapping[str, Callable[[str], str]] = field(default_factory=dict)
 
     attempt_limits: Mapping[str, int] = field(default_factory=dict)
+    students: frozenset[Identity] = frozenset()
 
     def role(self, viewer: Identity | None) -> str:
         if viewer is None:
@@ -170,6 +171,20 @@ class Classroom:
                 "WHERE course=? ORDER BY created DESC,work_id",
                 (self.course,),
             ).fetchall()
+
+    def roster(self, viewer: Identity) -> frozenset[Identity]:
+        """Configured enrollment plus historical submitters for this course; instructor only.
+
+        This is not a directory of provider accounts. Signed-in courses without
+        configured enrollment only report known learners with work or cohort grants.
+        """
+        if self.role(viewer) != "instructor":
+            raise PermissionError("Instructor access required.")
+        with self.database.transaction() as conn:
+            submitted = self.database.execute(
+                conn, "SELECT DISTINCT issuer,subject FROM kit_work WHERE course=?", (self.course,)
+            ).fetchall()
+        return self.students.union(self.cohorts, (Identity(issuer, subject) for issuer, subject in submitted))
 
     def submit(self, viewer: Identity, work_id: str, item: str, version: str, answer: str) -> bool:
         """Insert once. Repeat confirmations must match the complete original snapshot."""
