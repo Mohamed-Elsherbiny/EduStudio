@@ -69,4 +69,4 @@ def test_installed_github_release_pins_matching_git_tag(tmp_path, monkeypatch, v
     project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
     source = project["tool"]["uv"]["sources"]["manim-course-kit"]
     assert source["rev"] == f"v{version}"
-    assert source["git"] == "https://github.com/Mohamed-Elsherbiny/manim-course-kit.git"
+    assert source["git"] == "https://github.com/Mohamed-Elsherbiny/EduStudio.git"
