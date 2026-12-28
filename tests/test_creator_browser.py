@@ -182,6 +182,17 @@ def test_creator_walkthrough(width):
         )
         page.get_by_text("Course opened.", exact=True).wait_for()
         assert chapters.last.input_value() == "Practice"
+        assert page.is_disabled("#previousLesson")
+        page.click("#nextLesson")
+        assert page.is_disabled("#nextLesson")
+        assert "Chapter 2 · Practice" in page.inner_text("#bookPreview")
+        assert page.inner_text("#lessonPosition") == "2 of 2"
+        page.select_option("#lessonJump", index=0)
+        assert "Renamed lesson" in page.inner_text("#bookPreview")
+        assert page.inner_text("#bookState") == "Continue later"
+        page.click("#findLesson")
+        assert page.locator("#bookList .active input:focus").count() == 1
+        fit()
         page.click("#guideReview")
         assert page.inner_text("#contents h2:last-of-type") == "Chapter 2 · Practice"
         assert page.locator("#contents ol").last.get_attribute("start") == "2"
@@ -198,6 +209,18 @@ def test_creator_walkthrough(width):
         assert page.is_visible("#error")
         page.click("#courseSpace")
         assert page.inner_text("#bookCount") == "2 lessons"
+        page.once("dialog", lambda dialog: dialog.accept())
+        page.locator("#bookList").get_by_text("Copy as draft").first.click()
+        assert page.input_value("#title") == ""
+        assert page.input_value("#answer") == "12 m"
+        assert "Renamed lesson" in page.inner_text("#lessonTarget")
+        page.fill("#title", "Extra practice")
+        page.click("#sendLesson")
+        assert page.inner_text("#bookCount") == "3 lessons"
+        assert chapters.last.input_value() == ""
+        page.click("#previousLesson")
+        assert "Second lesson" in page.inner_text("#bookPreview")
+        fit()
         assert not errors
         browser.close()
 

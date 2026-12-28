@@ -690,18 +690,52 @@ function renderChapterPreview() {
     : node("p", "Add a lesson to see what your students will read."));
 }
 
+function selectPreview(i) {
+  if (!book[i]) return;
+  const cards = $("bookList").children;
+  cards[selectedLesson].classList.remove("active");
+  selectedLesson = i;
+  cards[i].classList.add("active");
+  $("lessonJump").selectedIndex = i;
+  $("previousLesson").disabled = i === 0;
+  $("nextLesson").disabled = i === book.length - 1;
+  $("lessonPosition").textContent = (i + 1) + " of " + book.length;
+  renderChapterPreview();
+  $("bookPreview").scrollTop = 0;
+}
+$("lessonJump").onchange = () => selectPreview($("lessonJump").selectedIndex);
+$("previousLesson").onclick = () => selectPreview(selectedLesson - 1);
+$("nextLesson").onclick = () => selectPreview(selectedLesson + 1);
+$("findLesson").onclick = () => {
+  const card = $("bookList").children[selectedLesson];
+  card.querySelector("input").focus({ preventScroll: true });
+  card.scrollIntoView({ block: "center" });
+};
+
+function copyLesson(lesson) {
+  // Leave the title blank so adding the draft cannot silently replace its source.
+  if (!replace({ ...lesson, title: "" })) return;
+  switchSpace("lessonSpace");
+  $("lessonTarget").textContent = "Copied from “" + lesson.title +
+    "”. Give this draft a new title, then choose Add to course.";
+  $("title").focus();
+}
+
 function renderBook(message = "") {
   $("bookActionHint").textContent = editingLesson
     ? "Update “" + editingLesson.title + "” with the current draft, including any title change."
     : "Current draft · " + ($("title").value.trim() || "Untitled lesson");
   const list = $("bookList");
   list.replaceChildren();
+  $("lessonBrowser").hidden = book.length < 2;
+  $("findLesson").hidden = !book.length;
+  $("lessonJump").replaceChildren();
   $("chapterHelp").hidden = !book.length;
   $("bookCount").textContent = book.length === 1 ? "1 lesson" : book.length + " lessons";
   if (!book.length) list.append(node("p", "Try the sample in Lesson editor, or import one or more files created with Save draft."));
   book.forEach((lesson, i) => {
     const card = node("div", "");
-    card.classList.toggle("active", i === selectedLesson);
+    $("lessonJump").append(node("option", (i + 1) + ". " + lesson.title));
     const actions = node("div", "");
     actions.className = "row";
     function move(to) {
@@ -713,15 +747,15 @@ function renderBook(message = "") {
     up.disabled = i === 0;
     down.disabled = i === book.length - 1;
     actions.append(button("Preview", () => {
-      selectedLesson = i;
-      renderBook();
-      $("bookHeading").scrollIntoView({ block: "nearest" });
+      selectPreview(i);
+      $("bookPreview").focus({ preventScroll: true });
+      $("bookHeading").scrollIntoView({ block: "start" });
     }), button("Edit lesson", () => {
       if (!replace(lesson)) return;
       linkLesson(lesson);
       switchSpace("lessonSpace");
       $("title").focus();
-    }), up, down, button("Remove", () => {
+    }), button("Copy as draft", () => copyLesson(lesson)), up, down, button("Remove", () => {
       const extra = lesson.chapter ? " This also removes the chapter heading “" + lesson.chapter + "”." : "";
       if (!confirm("Remove “" + lesson.title + "” from this course?" + extra)) return;
       if (editingLesson === lesson) linkLesson(null);
@@ -747,8 +781,8 @@ function renderBook(message = "") {
     card.append(label, node("strong", (i + 1) + ". " + lesson.title), actions);
     list.append(card);
   });
-  renderChapterPreview();
-  $("bookPreview").scrollTop = 0;
+  if (book.length) selectPreview(selectedLesson);
+  else renderChapterPreview();
   $("bookMessage").textContent = message;
   refreshTitle();
 }

@@ -16,6 +16,11 @@ for a reading guide. Save your draft to keep a private copy.
 1. Finish a lesson and choose **Add to course**. Studio takes you to any missing step.
 2. Name the course. Choose **New lesson** to start another or **Import lesson drafts** to add saved lessons.
 3. Use **Edit lesson** and then **Update lesson in course** to revise or rename a lesson in place.
+   Choose **Copy as draft** to reuse a lesson’s goal, scenes and practice. Enter a new
+   title and choose **Add to course**. The original stays in place. Save any private
+   draft first, as the copy replaces the editor contents.
+   In the student preview, use **Jump to a lesson**, **Previous** or **Next** to review
+   a multi-lesson course. **Show in lesson list** takes you to the selected card.
    Use **Move up** and **Move down** to set the order.
    For optional chapters, enter a **Chapter title** on the first lesson of each chapter.
    Leave the other fields blank. Moving that lesson moves its heading. Clear the title

@@ -358,6 +358,10 @@ main:has(#advancedCourse[open]) {
 #bookList > .active { background: #f2f1ff; border-color: #7266dc; }
 #bookList .row { justify-content: flex-start; margin-top: 10px; }
 #bookList button { padding: 7px 10px; font-size: 14px; }
+#lessonBrowser { margin-bottom: 12px; }
+#lessonJump { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+#lessonBrowser button { padding: 9px; }
+#lessonPosition { font-weight: 650; color: #493db0; font-size: 14px; }
 #bookPreview { max-height: 36vh; overflow: auto; }
 #bookPreview details { padding: 12px; }
 #bookMessage { color: #493db0; }

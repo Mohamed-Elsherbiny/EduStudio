@@ -58,7 +58,16 @@
           <aside>
             <small>3 · REVIEW &amp; SHARE</small>
             <h2 id="bookHeading">Student preview</h2>
-            <div id="bookPreview"></div>
+            <div id="lessonBrowser" hidden>
+              <label>Jump to a lesson<select id="lessonJump"></select></label>
+              <div class="row">
+                <button id="previousLesson">Previous</button>
+                <span id="lessonPosition" role="status"></span>
+                <button id="nextLesson">Next</button>
+              </div>
+            </div>
+            <div id="bookPreview" tabindex="0" role="region" aria-label="Student lesson preview"></div>
+            <button id="findLesson" class="link" hidden>Show in lesson list</button>
             <p id="guideHint" role="status"></p>
             <button id="guideReview" disabled>Preview full guide</button>
             <p>Students get the text and answers. Private notes, video and audio stay out of this file.</p>
