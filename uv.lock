@@ -1216,7 +1216,7 @@ requires-dist = [
     { name = "scipy", specifier = ">=1.12" },
     { name = "streamlit", specifier = ">=1.40" },
     { name = "streamlit", extras = ["auth"], marker = "extra == 'classroom'", specifier = ">=1.45" },
-    { name = "torch", marker = "extra == 'narration'", specifier = ">=2.6" },
+    { name = "torch", marker = "extra == 'narration'", specifier = ">=2.6,<2.16" },
     { name = "uvicorn", marker = "extra == 'studio'", specifier = ">=0.35" },
 ]
 provides-extras = ["handouts", "classroom", "render", "narration", "studio", "factory"]

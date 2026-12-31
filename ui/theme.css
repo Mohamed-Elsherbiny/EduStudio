@@ -602,3 +602,94 @@ video {
 .lesson p.bad {
   margin: 8px 0;
 }
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 14px;
+  margin: 12px 0;
+}
+.kinds label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  padding: 18px;
+  background: white;
+  border: 2px solid #dfe2ee;
+  border-radius: 18px;
+  cursor: pointer;
+}
+.kinds label:has(:checked) {
+  border-color: #5345c8;
+  background: #f0efff;
+}
+.kinds input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+  padding: 0;
+  accent-color: #5345c8;
+}
+.kinds span {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+}
+.full a,
+.writer a {
+  color: #5144cf;
+}
+.full progress {
+  width: 100%;
+  height: 12px;
+  accent-color: #148579;
+}
+.full .check {
+  margin: 18px 0;
+}
+.full .check p {
+  margin: 8px 0;
+}
+.full .check .consent {
+  margin: 14px 0 0;
+}
+.full .check details {
+  margin-top: 8px;
+}
+.full pre {
+  max-height: 20rem;
+  padding: 12px;
+  overflow: auto;
+  background: white;
+  border-radius: 8px;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.reason {
+  white-space: pre-wrap;
+}
+.chapter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 8px;
+}
+.chapter > div {
+  flex: 1;
+  min-width: 0;
+}
+.chapter span {
+  display: block;
+  font-size: 14px;
+}
+.chapter .ready {
+  color: #0b6b5f;
+}
+.chapter .working {
+  color: #41349d;
+  font-weight: 700;
+}
+.chapter .failed {
+  color: #821d12;
+}

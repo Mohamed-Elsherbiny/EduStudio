@@ -247,6 +247,7 @@ def test_material_to_course_in_the_browser(page, studio, agent):  # noqa: F811
     assert page.get_by_label("Lesson 1", exact=True).input_value() == "Why readings differ"
     page.reload()
     agent(WRITE)
+    page.get_by_role("radio", name="Quick lessons").check()
     page.get_by_role("button", name="Write the lessons").click()
     page.get_by_role("heading", name="Review the course").wait_for(timeout=15000)
     assert page.get_by_role("button", name="again", exact=False).count() >= 3

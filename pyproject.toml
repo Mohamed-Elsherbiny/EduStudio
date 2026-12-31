@@ -40,7 +40,8 @@ render = [
 narration = [
     "kokoro==0.9.4",
     "misaki[en]==0.9.4",
-    "torch>=2.6",
+    # Kokoro's dependencies use torch.jit.script, which PyTorch 2.16 removed.
+    "torch>=2.6,<2.16",
 ]
 # EduStudio: the local React + FastAPI authoring app, including material conversion.
 studio = [

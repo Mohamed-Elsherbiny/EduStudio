@@ -491,6 +491,30 @@ class Planner:
             folder = self._folder(key)
             self._save(folder, {**self._load(folder), "course": course})
 
+    def reviewed(self, key, value):
+        """The converted files, checked plan and options behind an animated course."""
+        with self.lock:
+            folder = self._folder(key)
+            state = self._load(folder)
+            if state["course"] or folder.name in self.running:
+                raise ValueError("A course was already created from this plan. Open it in My courses.")
+            if not state["digest"]:
+                raise ValueError("The files changed. Review the list again first.")
+            files = self._files(folder)
+            plan = check_plan(value, files)
+            self._save(folder, {**state, "plan": plan})
+            return folder, plan, files, state["options"]
+
+    def release(self, course):
+        """Return a plan to the home screen when its course is discarded before it was built."""
+        with self.lock:
+            for folder in self._folders():
+                state = self._load(folder)
+                if state["course"] == course:
+                    self._save(folder, {**state, "course": ""})
+                    return folder.name
+        return ""
+
     def forget(self, course):
         """Delete the private material behind a deleted course."""
         with self.lock:

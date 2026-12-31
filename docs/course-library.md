@@ -15,7 +15,37 @@ Leave the terminal open. First launch downloads Python dependencies. The course 
 3. Choose a length, language and whether to include **Interactive coding exercises** (`Auto`, `Include in every lesson`, or `No coding exercises`). Say who the course is for and what to emphasise or leave out.
 4. Under **Prepared by**, choose who reads the files and writes the course. See [Choose a model](#choose-a-model). Then suggest a plan. You can leave the page while it works, but keep Studio running.
 5. Review the sections and lessons. Each lesson names the files it came from. Rename, reorder, add or remove lessons and check the listed assumptions. **Change files or suggest again** asks for another version based on your edits.
-6. Choose **Write the lessons**. Each one gets an explanation, a worked example and a practice question. Finished lessons are kept if you stop or a request fails. Use **Write again** for a single lesson.
+
+Then choose what to make.
+
+| | Animated course | Quick lessons |
+| --- | --- | --- |
+| Videos | Manim animations made for each topic, with narration | Narrated slides of the lesson text |
+| Practice | Interactive activities, questions and coding exercises | A question and coding exercises |
+| Changes | Describe them to Copilot | Edit the text yourself |
+| Written by | GitHub Copilot | GitHub Copilot or a model on your computer |
+| Time | Often hours for a whole course | Minutes |
+
+### Animated course
+
+You need the GitHub Copilot CLI, Git and LaTeX with `dvisvgm` (MacTeX, TeX Live or MiKTeX). Studio tells you if one is missing.
+
+1. Select **Animated course**, a teaching approach and, if you like, a Copilot model. Choose **Continue to the animated course**. This makes a course folder on your computer and sends nothing.
+2. Read what the build does, then choose **Build the first chapter**. The first build also downloads the video and voice tools, which can take several GB. You can close the page or Studio while it works. Keep the computer on and awake.
+3. Watch the video, choose **Prepare the student preview** and try the activity. Check every fact, equation and answer.
+4. Write what should change and choose **Ask Copilot for these changes**. Repeat until you like the chapter.
+5. Build one more chapter or all the remaining ones. Studio estimates the time and Copilot requests from the chapters already built.
+6. When you have no more changes, choose **Make 1080p videos**. A change made later turns the videos it affects back into drafts.
+
+If the work stops, choose **Continue where it stopped**. Finished steps are kept. **Details and course folder** shows the full output.
+
+Copilot can edit files and run programs with your user account while it builds. It is told to stay in the course folder, but this is not a sandbox. Remove private data from your files first.
+
+Animated courses are ordinary [complete courses](full-course-studio.md) in `~/Course Kit/Courses`. They also appear in **Tools**, and the `edustudio` commands work in their folders. To put one online, follow [Package and publish](full-course-studio.md#package-and-publish).
+
+### Quick lessons
+
+6. Select **Quick lessons** and choose **Write the lessons**. Each one gets an explanation, a worked example and a practice question. Finished lessons are kept if you stop or a request fails. Use **Write again** for a single lesson.
 7. Open **Read the written lesson** and check every fact and answer. Studio recalculates simple sums, asks for one correction and marks what still looks wrong. It cannot confirm that a lesson is right.
 8. Choose **Create course** and finish it in the editor. Calculation warnings stay on a lesson until it is corrected. Equations, code and figures from your files are described in words and not carried over yet.
 
@@ -51,7 +81,7 @@ You can keep editing while it works. A lesson you change meanwhile is left alone
 4. Choose **Make video for this lesson** or make all missing videos. You can keep editing, but keep Studio running.
 5. Watch the video in the panel or the student preview. Download the MP4, the captions or a lesson website as a ZIP.
 
-Each scene becomes a narrated, captioned Manim slide that shows its text. Drawings and custom animations still need the course factory. Editing a lesson hides its video until you make it again. The offline HTML guide does not include videos.
+Each scene becomes a narrated, captioned Manim slide that shows its text. For drawings and animations make an [animated course](#animated-course). Editing a lesson hides its video until you make it again. The offline HTML guide does not include videos.
 
 ## Interactive coding exercises and Streamlit app
 
@@ -94,7 +124,7 @@ The HTML guide contains text and self-checks. It does not record grades or inclu
 
 ## Storage and recovery
 
-The local library lives in `~/Course Kit/Studio/library.sqlite3` under your user account. Start with `--library DIR` or set `COURSE_KIT_STUDIO_LIBRARY` to use another folder. Files added for a course plan are copied to `~/Course Kit/Studio/material`. Videos are in `~/Course Kit/Studio/video` and are deleted with their course. Keep backups on a private device. Check for **Saved locally** before quitting. **Not saved** means the last edits exist only in the open tab. A project can contain up to 100 lessons and 3 MB of course data. Keep original PDFs and lesson drafts separately. Existing course folders stay in place.
+The local library lives in `~/Course Kit/Studio/library.sqlite3` under your user account. Start with `--library DIR` or set `COURSE_KIT_STUDIO_LIBRARY` to use another folder. Files added for a course plan are copied to `~/Course Kit/Studio/material`. An animated course keeps its own copy in its folder in `~/Course Kit/Courses`. Videos are in `~/Course Kit/Studio/video` and are deleted with their course. Keep backups on a private device. Check for **Saved locally** before quitting. **Not saved** means the last edits exist only in the open tab. A project can contain up to 100 lessons and 3 MB of course data. Keep original PDFs and lesson drafts separately. Existing course folders stay in place.
 
 If you see **EduStudio (read-only)**, restart with `--edit`. Without it Studio only shows the outlines of supplied course folders. If port 8601 is taken, Studio prints the address it uses instead.
 

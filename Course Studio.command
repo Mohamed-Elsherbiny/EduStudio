@@ -1,7 +1,7 @@
 #!/bin/sh
 # Start Studio from a trusted source checkout on macOS.
 cd "$(dirname "$0")" || exit 1
-export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH:/Library/TeX/texbin"
 if ! command -v uv >/dev/null 2>&1; then
     echo "Install uv from https://docs.astral.sh/uv/ and reopen EduStudio."
     read -r answer

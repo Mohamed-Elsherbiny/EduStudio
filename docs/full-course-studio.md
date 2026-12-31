@@ -13,6 +13,8 @@ You create the provider accounts, enter secrets privately and launch the app in 
 
 ## Build and preview
 
+Prefer a browser? [My courses](course-library.md#animated-course) creates, revises and builds the same kind of course without a terminal. Continue below at **Package and publish**.
+
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and extract the [development ZIP](https://github.com/Mohamed-Elsherbiny/EduStudio/archive/refs/heads/main.zip). The factory needs the GitHub Copilot CLI (`copilot login`).
 
 1. In the extracted folder create the course and its first chapter. To continue from **My courses**, choose **Download course material** there and put the Markdown file in the materials folder.

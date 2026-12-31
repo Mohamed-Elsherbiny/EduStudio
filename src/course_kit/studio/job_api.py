@@ -1,7 +1,7 @@
 """Approval-bound job controls for the local Studio API.
 
-Only course folders explicitly supplied when Studio starts are addressable. New
-plans are fixed, server-built presets; the browser never supplies a plan, command,
+Only course folders supplied when Studio starts and animated courses in its library are
+addressable. New plans are fixed, server-built presets; the browser never supplies a plan, command,
 path, provider, or arguments. Logs and agent results stay in the ``course-kit jobs`` commands.
 """
 
@@ -73,11 +73,14 @@ class JobAPI:
     def __init__(self, courses):
         self.roots = {}
         for folder in courses:
-            root = Path(folder).resolve()
-            self.roots[hashlib.sha256(str(root).encode()).hexdigest()] = root
+            self.register(folder)
         # One current review per course. Replacing a preview invalidates the old one.
         self.pending = {}
         self.lock = threading.Lock()
+
+    def register(self, folder):
+        root = Path(folder).resolve()
+        self.roots[hashlib.sha256(str(root).encode()).hexdigest()] = root
 
     def action(self, action, data):
         if (

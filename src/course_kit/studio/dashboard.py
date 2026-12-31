@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from course_kit import lesson_builder, quick_course
-from course_kit.studio import command_api, job_api, planner, practice, streamlit_export, videos
+from course_kit.studio import command_api, full_courses, job_api, planner, practice, streamlit_export, videos
 from course_kit.studio.streamlit_export import CodingExercise
 
 OUTPUTS = {
@@ -178,6 +178,11 @@ def create_app(ws: Workspace, port: int):
         ws.parent, lambda key: projects(ws.parent, "open", dict(id=key))["course"]
     )
 
+    if ws.info["edit"]:
+        full = app.state.full_courses = full_courses.FullCourses(
+            ws.parent, plans, ws.outputs, jobs.roots, jobs.register
+        )
+
     @app.middleware("http")
     async def guard(request: Request, call_next):
         host = request.headers.get("host")
@@ -243,6 +248,8 @@ def create_app(ws: Workspace, port: int):
                 result = await run_in_threadpool(projects, ws.parent, "create", dict(course=course))
                 await run_in_threadpool(plans.link, data["id"], result["id"])
                 return result
+            if action in full_courses.ACTIONS:
+                return await run_in_threadpool(full.action, action, json.loads(raw))
             if action in videos.ACTIONS:
                 return await run_in_threadpool(films.action, action, json.loads(raw))
             if action in streamlit_export.ACTIONS:
@@ -306,4 +313,6 @@ def serve(courses, edit, port, no_browser, library: Path | None = None):
             app.state.videos.close()
             app.state.streamlit_apps.close()
             app.state.practice.close()
+            if edit:
+                app.state.full_courses.close()
     return 0

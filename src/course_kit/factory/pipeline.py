@@ -603,10 +603,12 @@ class Factory:
             changed = self.changed_since(before)
             if any(f.startswith(("animations/", f"content/{pid}/narration/")) for f in changed):
                 self.log(f"  the review changed the scene: re-rendering {cid}")
+                self.state.reset(step)  # stopped here, the next run makes the video again
                 if self.settings.narration:
                     self.timed(f"narration of {pid}/{cid}", lambda: self.media.narrate(pid, cid))
                 self.render_with_fixes(pid, cid)
                 self.commit(f"{step} (re-render after review)")
+                self.state.record(step, "done")
 
     def wrapup_step(self, part: dict) -> None:
         self.agent_step(
@@ -623,6 +625,7 @@ class Factory:
         if self.state.done(step) or not self.settings.media:
             return
         self.log(f"[step] {step}: final-quality videos")
+        self.state.record(step, "running")
         t0 = time.monotonic()
         for ch in part["chapters"]:
             self.render_with_fixes(part["id"], ch["id"], "final")
@@ -690,9 +693,12 @@ class Factory:
             if f"content/{pid}/narration/{cid}.json" in changed or f"animations/{pid}.py" in changed:
                 self.state.reset(f"media:{pid}:{cid}")
                 self.state.reset(f"review:{pid}:{cid}")
-                redo.append(cid)
-                self.media_step(pid, cid)
-        return redo
+                self.state.reset(f"final:{pid}")
+                redo.append((pid, cid))
+        # Every changed chapter is marked first, so a failed render cannot leave a later video out of date.
+        for pid, cid in redo:
+            self.media_step(pid, cid)
+        return [cid for _, cid in redo]
 
     # ---------------------------------------------------------------- report
 

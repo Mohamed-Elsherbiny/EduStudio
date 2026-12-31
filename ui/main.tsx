@@ -8,6 +8,7 @@ import {
   ExercisePreview,
   type CodingExercise,
 } from "./exercises";
+import { FullCourse, cardStatus, type FullCard } from "./full";
 import { Planner } from "./planner";
 import { PracticeWriter, target, type PracticeResult } from "./practice";
 import { StreamlitPanel } from "./streamlit";
@@ -427,6 +428,8 @@ function App() {
     [drafts, listDrafts] = useState<Draft[]>([]),
     // null: not planning. "": a new plan. Otherwise the id of a stored plan.
     [planning, plan] = useState<string | null>(null),
+    [fulls, listFull] = useState<FullCard[]>([]),
+    [animated, showFull] = useState(""),
     [films, showFilms] = useState<VideoInfo | null>(null),
     [loaded, load] = useState(false),
     [summaries, summarize] = useState<Summary[] | null>(null),
@@ -476,6 +479,7 @@ function App() {
     redo([]);
     typing.current.tag = "";
     plan(null);
+    showFull("");
     showFilms(null);
     put(p);
     persisted(p.course);
@@ -496,6 +500,7 @@ function App() {
     summarize(null);
     list((await api("list")).items);
     listDrafts((await api("material-list")).items);
+    listFull((await api("full-list")).items);
     load(true);
   }
   async function leave() {
@@ -513,6 +518,7 @@ function App() {
     put(null);
     persisted(null);
     plan(null);
+    showFull("");
     filter("");
     return true;
   }
@@ -521,23 +527,34 @@ function App() {
     put(null);
     persisted(null);
     plan(id);
+    showFull("");
+    window.scrollTo(0, 0);
+  }
+  function startFull(id: string, push = true) {
+    if (push) window.history.pushState(null, "", "#full=" + id);
+    put(null);
+    persisted(null);
+    plan(null);
+    showFull(id);
     window.scrollTo(0, 0);
   }
   async function route() {
     const [, id, lesson] =
       location.hash.match(/^#course=([a-f0-9]{32})\/(\d+)$/) || [];
     const planned = location.hash.match(/^#plan(?:=([a-f0-9]{32}))?$/);
+    const [, built] = location.hash.match(/^#full=([\w-]+)$/) || [];
     const now = live.current;
     if (now && now.id === id) {
       select(Math.max(0, Math.min(+lesson - 1, now.course.lessons.length - 1)));
       choose("");
       return;
     }
-    if (id || planned ? !(await leave()) : !(await home(false))) {
+    if (id || planned || built ? !(await leave()) : !(await home(false))) {
       window.history.pushState(null, "", address(now!.id, position.current));
       return;
     }
     if (planned) startPlan(planned[1], false);
+    if (built) startFull(built, false);
     if (!id) return;
     try {
       open(await api("open", { id }), +lesson - 1, false);
@@ -707,9 +724,10 @@ function App() {
   const complete = !!course?.title.trim() && lessons.every(ready);
   const unfinished = lessons.flatMap((l, i) => (ready(l) ? [] : [i]));
   const example = cards.find((c) => c.title === sample.title);
-  const matches = cards.filter((c) =>
-    c.title.toLowerCase().includes(search.toLowerCase()),
-  );
+  const found = (c: { title: string }) =>
+    c.title.toLowerCase().includes(search.toLowerCase());
+  const matches = cards.filter(found),
+    animations = fulls.filter(found);
   return (
     <>
       <header>
@@ -765,6 +783,14 @@ function App() {
               start={planning}
               back={() => run(async () => void (await home()))}
               created={(id) => run(async () => open(await api("open", { id })))}
+              animated={startFull}
+            />
+          ) : animated ? (
+            <FullCourse
+              key={animated}
+              id={animated}
+              back={() => run(async () => void (await home()))}
+              openPlan={startPlan}
             />
           ) : !course ? (
             <>
@@ -903,6 +929,20 @@ function App() {
                     </section>
                   )}
                   <div className="grid">
+                    {animations.map((c) => (
+                      <div className="card" key={c.id}>
+                        <button
+                          className="open"
+                          onClick={() => startFull(c.id)}
+                        >
+                          <small>
+                            ANIMATED COURSE · {c.ready} OF {c.total} CHAPTERS
+                          </small>
+                          <h2>{c.title}</h2>
+                          <span>{cardStatus(c)} · Open →</span>
+                        </button>
+                      </div>
+                    ))}
                     {matches.map((c) => (
                       <div className="card" key={c.id}>
                         <button
@@ -965,15 +1005,15 @@ function App() {
                       </div>
                     ))}
                   </div>
-                  {!matches.length && (
+                  {!matches.length && !animations.length && (
                     <div className="empty">
                       <h2>
-                        {cards.length
+                        {cards.length + fulls.length
                           ? "No matching courses"
                           : "Start with your own material"}
                       </h2>
                       <p>
-                        {cards.length
+                        {cards.length + fulls.length
                           ? "Try a different title."
                           : "Add your slides, notebooks or documents and review a suggested course plan. To look around first, try the sample course."}
                       </p>

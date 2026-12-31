@@ -31,6 +31,7 @@ uv run --locked --no-dev --extra factory --extra classroom edustudio studio --ed
 | Goal | Where to start | What students get |
 | --- | --- | --- |
 | Turn existing slides, notebooks and documents into a course | [My courses](docs/course-library.md#create-a-course-from-your-material) → **Create from my material** (GitHub Copilot or an open-source model on your computer) | A course plan and lessons you review, with optional narrated videos |
+| Make a course with real Manim animations | [My courses](docs/course-library.md#animated-course) → **Create from my material** → **Animated course** (GitHub Copilot and LaTeX) | Narrated animations, interactive activities and questions. You check the first chapter before the rest is built |
 | Explain one idea from your slides or notes | [My courses](docs/course-library.md#build-a-guide) → **New blank course** → **Start from notes or a PDF** | A lesson with practice, an optional narrated video and a lesson website |
 | Combine several lessons for revision | [My courses](docs/course-library.md#build-a-guide) → **Add lesson** → **Download student guide (.html)** | One offline HTML guide with answers for self-checks |
 | Offer interactive chapters online | [My courses](docs/course-library.md#publish-the-streamlit-app) → **Export Streamlit app (.zip)** | A hosted Streamlit course without accounts or a database |
@@ -844,7 +845,7 @@ uv run --locked --no-dev --extra factory --extra classroom edustudio studio --ed
 | `--port N` | The default is 8601. Studio uses another free port and prints it when this one is taken. |
 | `--no-browser` | Prints the address without opening a browser. |
 
-- **My courses** creates courses from your material, writes and edits lessons, adds practice and
+- **My courses** builds animated courses with the course factory, creates quick lessons from your material, writes and edits lessons, adds practice and
   coding exercises, makes narrated videos, and exports a student guide or a Streamlit app.
   See the [course library guide](docs/course-library.md).
 - **Tools** reviews and runs `edustudio` commands in existing course folders as local jobs.

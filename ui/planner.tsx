@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { api } from "./api";
+import type { FullOptions } from "./full";
 import { WriterPicker, writerReady, type Writer } from "./writer";
 
 type Chapter = {
@@ -71,10 +72,12 @@ export function Planner({
   start,
   back,
   created,
+  animated,
 }: {
   start: string;
   back: () => void;
   created: (course: string) => void;
+  animated: (course: string) => void;
 }) {
   const [info, show] = useState<Info | null>(null),
     [plan, edit] = useState<Plan | null>(null),
@@ -287,6 +290,22 @@ export function Planner({
                 copilot={!!info?.copilot}
               />
             }
+            provider={options.provider}
+            animate={(strategy, model) =>
+              attempt("Preparing the course folder…", async () =>
+                animated(
+                  (
+                    await api("full-create", {
+                      plan_id: id.current,
+                      plan,
+                      strategy,
+                      model,
+                      exercises: options.exercises || "auto",
+                    })
+                  ).id,
+                ),
+              )
+            }
             create={() =>
               attempt("Creating the course…", async () =>
                 created(
@@ -421,7 +440,9 @@ export function Planner({
                     choose({ ...options, exercises: e.target.value })
                   }
                 >
-                  <option value="auto">Auto · when a lesson teaches code or a method</option>
+                  <option value="auto">
+                    Auto · when a lesson teaches code or a method
+                  </option>
                   <option value="always">Include in every lesson</option>
                   <option value="never">No coding exercises</option>
                 </select>
@@ -487,6 +508,8 @@ function Review({
   write,
   canWrite,
   picker,
+  provider,
+  animate,
   create,
 }: {
   plan: Plan;
@@ -498,6 +521,8 @@ function Review({
   write: (again?: number) => void;
   canWrite: boolean;
   picker: React.ReactNode;
+  provider: string;
+  animate: (strategy: string, model: string) => void;
   create: () => void;
 }) {
   const parts = (change: (parts: Part[]) => void) => {
@@ -523,6 +548,15 @@ function Review({
   const done = status.filter((s) => s === "written").length;
   const left = lessons.length - done;
   const doubtful = texts.flatMap((t, i) => (t?.doubts.length ? [i + 1] : []));
+  const [kind, pick] = useState<"animated" | "quick">(
+      done ? "quick" : "animated",
+    ),
+    [strategy, teach] = useState("pwer"),
+    [model, name] = useState(""),
+    [full, offer] = useState<FullOptions | null>(null);
+  useEffect(() => {
+    api("full-list").then(offer, () => {});
+  }, []);
   let number = 0;
   return (
     <>
@@ -740,33 +774,117 @@ function Review({
           </button>
         </section>
       ))}
-      {picker}
-      <div className="consent">
-        <p>
-          {left
-            ? `Next, write the explanations, worked example and practice question for ${left === lessons.length ? "each lesson" : `the ${left} remaining ${left === 1 ? "lesson" : "lessons"}`}. This takes one request per lesson, or two when a calculation needs correcting. You can make narrated videos from the finished course.`
-            : "Every lesson is written. Create the course to check the text and answers, then make narrated videos."}
-        </p>
-        {left > 0 && (
-          <button
-            className="primary"
-            disabled={!named || !canWrite}
-            onClick={() => write()}
-          >
-            {left === lessons.length
-              ? "Write the lessons"
-              : `Write ${left} remaining`}
-          </button>
-        )}
-        <button
-          className={left ? "" : "primary"}
-          disabled={!named}
-          onClick={create}
-        >
-          {left ? "Create course as it is" : "Create course"}
-        </button>
-        <button onClick={again}>Change files or suggest again</button>
+      <h2>What do you want to make?</h2>
+      <div className="kinds" role="radiogroup" aria-label="Kind of course">
+        <label>
+          <input
+            type="radio"
+            name="kind"
+            checked={kind === "animated"}
+            onChange={() => pick("animated")}
+          />
+          <div>
+            Animated course
+            <span>
+              Manim animations made for each topic, with narration, interactive
+              activities and questions. You check the first chapter before the
+              rest is built. A whole course can take hours.
+            </span>
+          </div>
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="kind"
+            checked={kind === "quick"}
+            onChange={() => pick("quick")}
+          />
+          <div>
+            Quick lessons
+            <span>
+              Text lessons with a practice question that you edit here. Videos
+              are narrated slides of the text, without drawings.
+            </span>
+          </div>
+        </label>
       </div>
+      {kind === "animated" ? (
+        <>
+          <div className="writer">
+            <label>
+              Teaching approach
+              <select value={strategy} onChange={(e) => teach(e.target.value)}>
+                {full?.strategies.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Copilot model (optional)
+              <input
+                maxLength={120}
+                placeholder="Your Copilot default"
+                value={model}
+                onChange={(e) => name(e.target.value)}
+              />
+            </label>
+            <p>
+              Animated courses are written by GitHub Copilot.
+              {provider !== "copilot" &&
+                " Your plan was made on this computer. Building it sends your files to Copilot."}{" "}
+              The build starts only when you approve it on the next page.
+            </p>
+            {!!full?.missing.length && (
+              <p className="bad">
+                Install these first, then restart Studio:{" "}
+                {full.missing.join("; ")}.
+              </p>
+            )}
+          </div>
+          <div className="consent">
+            <button
+              className="primary"
+              disabled={!named || !full || full.missing.length > 0}
+              onClick={() => animate(strategy, model)}
+            >
+              Continue to the animated course
+            </button>
+            <button onClick={again}>Change files or suggest again</button>
+          </div>
+        </>
+      ) : (
+        <>
+          {picker}
+          <div className="consent">
+            <p>
+              {left
+                ? `Next, write the explanations, worked example and practice question for ${left === lessons.length ? "each lesson" : `the ${left} remaining ${left === 1 ? "lesson" : "lessons"}`}. This takes one request per lesson, or two when a calculation needs correcting. You can make narrated videos from the finished course.`
+                : "Every lesson is written. Create the course to check the text and answers, then make narrated videos."}
+            </p>
+            {left > 0 && (
+              <button
+                className="primary"
+                disabled={!named || !canWrite}
+                onClick={() => write()}
+              >
+                {left === lessons.length
+                  ? "Write the lessons"
+                  : `Write ${left} remaining`}
+              </button>
+            )}
+            <button
+              className={left ? "" : "primary"}
+              disabled={!named}
+              onClick={create}
+            >
+              {left ? "Create course as it is" : "Create course"}
+            </button>
+            <button onClick={again}>Change files or suggest again</button>
+          </div>
+        </>
+      )}
     </>
   );
 }

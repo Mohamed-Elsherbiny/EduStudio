@@ -7,6 +7,14 @@ This removes public names and options, so release it as a new major version.
 - EduStudio is one React and FastAPI app. The Streamlit authoring workspace, `studio --full`, `studio --legacy` and
   the **Full Course Studio** launchers are gone, with `studio_command`, `studio_environment`, `COURSES_ENV`,
   `EDIT_ENV` and `APP` of `course_kit.studio.launch`. Course folders and learner apps are unchanged.
+- **My courses** builds animated courses with the course factory: plan, first chapter, change requests, remaining
+  chapters and 1080p videos, without a terminal ([guide](docs/course-library.md#animated-course)).
+- New courses install PyTorch below 2.16, which removed a function that Kokoro's dependencies need. In an existing
+  course set `"torch>=2.6,<2.16"` in `pyproject.toml` and run `uv lock`.
+- `revise` no longer fails its checks when narration changes: the template's media test skips a video that is out of
+  date until the factory renders it again. Copy `tests/test_content.py` to existing courses with `copier update`.
+- After `revise`, `build --quality final` renders the changed parts in 1080p again. A stopped revision or visual review
+  no longer leaves an outdated video marked as done.
 - Guided publishing is replaced by `deploy package`, which now accepts complete multi-chapter courses and portals.
 - **My courses** writes practice and coding exercises, sets a course language (English or French) with a French
   voice, and previews and exports a Streamlit app that is ready to host.
