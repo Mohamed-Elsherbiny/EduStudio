@@ -1,26 +1,24 @@
-"""``course-kit``: one command line for authoring a course.
+"""``edustudio`` / ``course-kit``: one command line for authoring a course.
 
 Build a course from source material (needs the ``factory`` extra and the GitHub Copilot CLI):
-    course-kit new MATERIALS [COURSE_DIR] [--lang en|fr]   scaffold + outline + first chapter, open the app
-    course-kit revise "feedback"                           apply the author's feedback
-    course-kit build [--limit N] [--quality final]         every remaining chapter and part (resumable)
-    course-kit progress                                    factory state and report
+    edustudio new MATERIALS [COURSE_DIR] [--lang en|fr]   scaffold + outline + first chapter
+    edustudio revise "feedback"                           apply the author's feedback
+    edustudio build [--limit N] [--quality final]         every remaining chapter and part (resumable)
+    edustudio progress                                    factory state and report
 
-Author by hand (run inside a course, or set COURSE_ROOT):
-    course-kit check                                   environment report
-    course-kit validate                                content checks (lessons, questions, narration, scenes)
-    course-kit scripts [--part ID]                     readable narration scripts (content/<part>/narration/*_script.md)
-    course-kit exercises check [--part ID] [--chapter ID]          solutions pass, starters fail (course environment)
-    course-kit exercises notebooks [--part ID] [--out DIR] [--solutions]   Jupyter notebooks of the exercises
-    course-kit narrate setup|status|lexicon|preview|generate ...
-    course-kit render --part ID --chapter ID [--quality final]
-    course-kit render --part ID --all [--quality final]
-    course-kit package --part ID [--chapter ID] [--quality final]
-    course-kit probe FILE | course-kit frames FILE T1 T2 ...
-    course-kit tools list | describe NAME | run NAME [--arg KEY=VALUE ...] [--json] [--approve DIGEST]
-    course-kit jobs list | show ID | log ID [STEP] | cancel ID | resume ID --approve DIGEST
-    course-kit media plan | update [--part ID] [--chapter ID] [--quality Q] [--approve DIGEST]   incremental builds
-    course-kit studio [--course DIR ...] [--port 8601] [--edit]   EduStudio, the authoring app
+Author and publish (run inside a course, or set COURSE_ROOT):
+    edustudio studio [--course DIR ...] [--port 8601] [--edit] [--library DIR]   React + FastAPI Studio
+    edustudio check                                       environment report
+    edustudio validate                                    content checks (lessons, questions, narration, scenes)
+    edustudio scripts [--part ID]                         readable narration scripts
+    edustudio exercises check|notebooks ...               coding exercise checks and Jupyter notebooks
+    edustudio narrate setup|status|lexicon|preview|generate ...
+    edustudio render|package|probe|frames ...             Manim rendering and video packaging
+    edustudio media plan|update ...                       incremental media builds
+    edustudio tools list|describe|run ...                 educational tool registry
+    edustudio jobs list|show|log|cancel|resume ...        approved background jobs
+    edustudio deploy|static-site|handouts|editions|distribution ...   packaging and publishing
+    edustudio visuals|canva|storyboard|benchmark|quality|recovery|migrate|lesson ...
 
 Every course command reads the course from ``content/course.json``.
 """
@@ -29,33 +27,9 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
-from course_kit import (
-    benchmark,
-    canva_sync,
-    check_cli,
-    deploy_cli,
-    distribution,
-    editions,
-    exercises_cli,
-    handouts,
-    jobs_cli,
-    lesson_builder,
-    media_cli,
-    migrate,
-    narrate_cli,
-    quality,
-    recovery,
-    render_cli,
-    static_site,
-    storyboard,
-    tools_cli,
-    validate,
-    visuals,
-)
-from course_kit.factory import commands as factory_commands
 from course_kit.registry import available_parts, parts_if_in_course
-from course_kit.studio import launch as studio_launch
 
 
 def cmd_scripts(args) -> int:
@@ -67,12 +41,41 @@ def cmd_scripts(args) -> int:
     return 0
 
 
+def _prog_name() -> str:
+    name = Path(sys.argv[0]).name if sys.argv else ""
+    return name if name in {"edustudio", "course-kit"} else "edustudio"
+
+
 def build_parser(
     *, parser_class: type[argparse.ArgumentParser] = argparse.ArgumentParser, parts: list[str] | None = None
 ) -> argparse.ArgumentParser:
-    ap = parser_class(
-        prog="course-kit", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    from course_kit import (
+        benchmark,
+        canva_sync,
+        check_cli,
+        deploy_cli,
+        distribution,
+        editions,
+        exercises_cli,
+        handouts,
+        jobs_cli,
+        lesson_builder,
+        media_cli,
+        migrate,
+        narrate_cli,
+        quality,
+        recovery,
+        render_cli,
+        static_site,
+        storyboard,
+        tools_cli,
+        validate,
+        visuals,
     )
+    from course_kit.factory import commands as factory_commands
+    from course_kit.studio import launch as studio_launch
+
+    ap = parser_class(prog=_prog_name(), description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     if parts is None:
         parts = parts_if_in_course()
     sub = ap.add_subparsers(dest="command", required=True)

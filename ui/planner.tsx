@@ -16,6 +16,7 @@ type Options = Writer & {
   notes: string;
   length: string;
   language: string;
+  exercises: string;
 };
 type Written = {
   scenes: string[];
@@ -82,6 +83,7 @@ export function Planner({
       notes: "",
       length: "medium",
       language: "source",
+      exercises: "auto",
       provider: "copilot",
       model: "",
       endpoint: "",
@@ -409,6 +411,19 @@ export function Planner({
                   <option value="source">Same as my material</option>
                   <option value="en">English</option>
                   <option value="fr">French</option>
+                </select>
+              </label>
+              <label>
+                Interactive coding exercises
+                <select
+                  value={options.exercises || "auto"}
+                  onChange={(e) =>
+                    choose({ ...options, exercises: e.target.value })
+                  }
+                >
+                  <option value="auto">Auto · when a lesson teaches code or a method</option>
+                  <option value="always">Include in every lesson</option>
+                  <option value="never">No coding exercises</option>
                 </select>
               </label>
             </div>

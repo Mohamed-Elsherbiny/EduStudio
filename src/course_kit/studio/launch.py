@@ -1,41 +1,12 @@
-"""Launch the browser editor or the optional legacy workspace."""
+"""Launch EduStudio (local React + FastAPI authoring workspace)."""
 
 from __future__ import annotations
 
 import os
-import subprocess
-import sys
 from pathlib import Path
 
-COURSES_ENV = "COURSE_KIT_STUDIO_COURSES"
-EDIT_ENV = "COURSE_KIT_STUDIO_EDIT"
 DEFAULT_PORT = 8601
-APP = Path(__file__).resolve().parent / "app.py"
-
-
-def studio_command(port: int, headless: bool) -> list[str]:
-    return [
-        sys.executable,
-        "-m",
-        "streamlit",
-        "run",
-        str(APP),
-        "--server.address",
-        "localhost",  # local only: an editing Studio can start jobs
-        "--server.port",
-        str(port),
-        "--server.headless",
-        "true" if headless else "false",
-        "--browser.gatherUsageStats",
-        "false",
-    ]
-
-
-def studio_environment(courses: list[Path], edit: bool) -> dict[str, str]:
-    env = {**os.environ, COURSES_ENV: os.pathsep.join(str(c) for c in courses), EDIT_ENV: "1" if edit else ""}
-    env.setdefault("STREAMLIT_SERVER_MAX_UPLOAD_SIZE", "500")
-    env.pop("COURSE_ROOT", None)  # Studio passes explicit roots; never an implicit course
-    return env
+LIBRARY_ENV = "COURSE_KIT_STUDIO_LIBRARY"
 
 
 def _default_courses(args) -> list[Path]:
@@ -48,40 +19,44 @@ def _default_courses(args) -> list[Path]:
     return []
 
 
+def default_library(library: str | None = None) -> Path:
+    configured = library or os.environ.get(LIBRARY_ENV, "").strip()
+    if configured:
+        return Path(configured).expanduser().resolve()
+    return Path.home() / "Course Kit"
+
+
 def cmd_studio(args) -> int:
     courses = _default_courses(args)
     missing = [c for c in courses if not (c / "content" / "course.json").is_file()]
     if missing:
         print(f"not a course folder (no content/course.json): {', '.join(map(str, missing))}")
         return 2
-    if not args.legacy:
-        try:
-            from course_kit.studio.dashboard import serve
-        except ModuleNotFoundError as exc:
-            if exc.name not in {"fastapi", "uvicorn"}:
-                raise
-            from course_kit.studio.web import serve
-
-        return serve(courses, args.edit, args.port, args.no_browser)
     try:
-        import streamlit  # noqa: F401
-    except ImportError:
-        print("EduStudio needs Streamlit in this environment")
+        from course_kit.studio.dashboard import serve
+    except ModuleNotFoundError as exc:
+        if exc.name not in {"fastapi", "uvicorn"}:
+            raise
+        print("EduStudio needs the studio extra (install with: uv sync --extra studio or --extra factory)")
         return 2
-    print(f"EduStudio on http://localhost:{args.port} ({'editing allowed' if args.edit else 'read-only'})")
-    proc = subprocess.run(
-        studio_command(args.port, args.no_browser), cwd=APP.parent, env=studio_environment(courses, args.edit)
+
+    return serve(
+        courses,
+        args.edit,
+        args.port,
+        args.no_browser,
+        library=default_library(getattr(args, "library", None)),
     )
-    return proc.returncode
 
 
 def add_parsers(sub) -> None:
-    p = sub.add_parser("studio", help="start EduStudio, the local authoring app (read-only unless --edit)")
+    p = sub.add_parser("studio", help="start EduStudio, the local React + FastAPI authoring app")
     p.add_argument("--course", action="append", help="course folder (repeatable); default: the current course")
     p.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"default {DEFAULT_PORT} (course apps use 8501)")
-    p.add_argument("--edit", action="store_true", help="allow creating new projects")
+    p.add_argument("--edit", action="store_true", help="allow creating and editing projects")
     p.add_argument("--no-browser", action="store_true", help="do not open a browser window")
     p.add_argument(
-        "--full", "--legacy", dest="legacy", action="store_true", help="open full course creation and deployment Studio"
+        "--library",
+        help=f"workspace folder for My courses (default: ${LIBRARY_ENV} or ~/Course Kit)",
     )
     p.set_defaults(func=cmd_studio)

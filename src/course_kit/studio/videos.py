@@ -73,6 +73,7 @@ class Videos:
         self.root = parent / "Studio" / "video"
         self.course, self.outputs = course, outputs
         self.tickets = {}
+        self.started = set()  # another Studio may use the same library
 
     def _folder(self, key):
         if not isinstance(key, str) or not re.fullmatch(r"[a-f0-9]{32}", key):
@@ -165,6 +166,7 @@ class Videos:
             )
         report = _report(job, proc.pid)
         write_json(folder / "status.json", report)
+        self.started.add(folder)
         # The worker waits for this file, so its own reports always come after the first one.
         (folder / "go").touch()
 
@@ -180,8 +182,8 @@ class Videos:
         shutil.rmtree(folder, ignore_errors=True)
 
     def close(self):
-        for status in self.root.glob("*/status.json"):
-            self.stop(status.parent)
+        for folder in self.started:
+            self.stop(folder)
 
 
 def _report(job, pid):

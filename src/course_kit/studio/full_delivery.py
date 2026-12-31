@@ -187,12 +187,12 @@ def _media(root, pairs):
     return names
 
 
-def snapshot(root, access, repository):
-    """Read/scan a bounded runtime package, bind it to a destination and access policy."""
+def snapshot(root, access, repository=None):
+    """Read/scan a bounded runtime package, bind it to an access policy and, for an upload, a destination."""
     root = Path(root).resolve()
     if access not in {"guest", "signed_in", "enrolled"}:
         raise ValueError("Choose guest, signed-in or enrolled access.")
-    if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repository):
+    if repository is not None and not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9_.-]+", repository):
         raise ValueError("Use owner/repository.")
     pairs = chapters(root)
     module = renderer(root)
@@ -265,7 +265,7 @@ def package(data):
     return output.getvalue()
 
 
-def shared_snapshot(roots, access, repository):
+def shared_snapshot(roots, access, repository=None):
     """Build a new trusted-team catalog with one shared, exactly matching runtime profile.
 
     No existing catalog or database is modified. Reuse snapshot's allowlist and scan

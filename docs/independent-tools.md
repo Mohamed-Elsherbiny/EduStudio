@@ -17,9 +17,7 @@ The check asks for READY and never reads a course. A different answer can indica
 
 ## Review and publish
 
-In **Share → Static website**, open the publishing requirements to download local reports. For recorded chapters, enable **Review rendered scenes**, select a chapter and jump to a narration cue. The preview uses the packaged MP4 with its measured VTT track. Whole-second seeking may include a fraction of the preceding cue. Rebuild stale captions before previewing. Large videos over 150 MiB use a local player instead.
-
-From a course directory, generate the same reports without uploading files.
+From a course directory, generate local reports without uploading files.
 
 ```sh
 course-kit site --plan

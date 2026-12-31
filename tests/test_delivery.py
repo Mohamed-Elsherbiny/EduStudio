@@ -3,7 +3,6 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from streamlit.testing.v1 import AppTest
 
 from course_kit import deploy_cli
 from course_kit.studio import delivery
@@ -36,19 +35,6 @@ def test_first_upload(tmp_path, monkeypatch):
     )
     with pytest.raises(ValueError, match="branches"):
         delivery.upload(root, repo, digest)
-
-
-def test_publishing_steps():
-    root = Path(__file__).resolve().parents[1] / "examples/classroom"
-    at = AppTest.from_string(
-        f"from course_kit.studio.publish import panel\nfrom pathlib import Path\npanel(Path({str(root)!r}),True)"
-    ).run()
-    at.radio[0].set_value("Classroom").run()
-    at.text_input(key=f"url_{root}").input("https://test.streamlit.app").run()
-    assert not at.exception
-    assert any("oauth2callback" in item.value for item in at.code)
-    at.checkbox(key=f"codes_{root}").check().run()
-    assert any("email_codes" in item.value for item in at.code)
 
 
 def test_storage_probe_rolls_back(tmp_path):

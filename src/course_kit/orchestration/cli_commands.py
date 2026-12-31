@@ -23,7 +23,7 @@ _JOB = ("subprocess", "job:control")
 _CLI_ONLY = {
     "studio": "Launch or configure another Studio session in a terminal.",
     "new": "The factory creates a new course folder. Run it in your terminal, then register the resulting folder.",
-    "revise": "The CLI revision edits the course directly. Use the advanced Studio Assistant to review a change set.",
+    "revise": "The revision edits the course directly. Commit first, run it in your terminal and review the diff.",
 }
 POLICIES = {
     "validate": (), "check": ("subprocess",), "scripts": ("write:content",),
@@ -206,7 +206,7 @@ def _terminal(root: Path, name: str, args, paths: dict, related: set[Path]) -> s
         if plan.root != root or plan.compute_digest() != plan.digest:
             raise ValueError("The saved job does not match the selected course or its plan.")
         if any(step.kind == "operation" and step.tool != OPERATION for step in plan.steps):
-            return "Review and resume this advanced operation in the advanced Studio or in your terminal."
+            return "Review and resume this operation in your terminal."
     return ""
 
 
@@ -249,16 +249,16 @@ def build_inputs(root: Path) -> dict:
         raise ValueError("Use a regular factory state file.")
     config = json.loads(state.read_text(encoding="utf-8")).get("config", {}) if state.is_file() else {}
     if not isinstance(config, dict) or config.get("agent") not in (None, "", "copilot") or config.get("agent_command"):
-        raise ValueError("Review custom agent configuration in the advanced tools.")
+        raise ValueError("Review custom agent configuration and run course-kit build in a terminal.")
     model = config.get("model") or "Configured default"
     if not isinstance(model, str) or not re.fullmatch(r"[A-Za-z0-9._:/ -]{1,120}", model):
-        raise ValueError("Review model configuration in the advanced tools.")
+        raise ValueError("Review model configuration and run course-kit build in a terminal.")
     sources = root / "sources"
     if sources.resolve() != sources:
         raise ValueError("Use regular course source files.")
     files = [outline, *sorted(sources.rglob("*"))]
     if len(files) > 2000:
-        raise ValueError("Review this large source collection in the advanced tools.")
+        raise ValueError("Review this large source collection and run course-kit build in a terminal.")
     digest = hashlib.sha256(json.dumps(config, sort_keys=True).encode())
     total, count = 0, 0
     for path in files:
@@ -272,7 +272,7 @@ def build_inputs(root: Path) -> dict:
             for block in iter(lambda: stream.read(1024 * 1024), b""):
                 total += len(block)
                 if total > 256 * 1024**2:
-                    raise ValueError("Review this large source collection in the advanced tools.")
+                    raise ValueError("Review this large source collection and run course-kit build in a terminal.")
                 file_digest.update(block)
         digest.update(path.relative_to(root).as_posix().encode() + b"\0" + file_digest.digest())
     return {

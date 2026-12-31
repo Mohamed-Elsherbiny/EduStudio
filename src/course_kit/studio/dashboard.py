@@ -1,13 +1,16 @@
-"""Local React workspace. No remote access or provider credentials."""
+"""Local React + FastAPI workspace. No remote access or provider credentials."""
 
+import base64
 import json
+import re
 import secrets
 import socket
 import sqlite3
+import threading
 import webbrowser
 from contextlib import closing
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 from urllib.parse import unquote
 
 import uvicorn
@@ -16,8 +19,82 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from course_kit.studio import command_api, job_api, planner, videos
-from course_kit.studio.web import ASSETS, Workspace, quick_course
+from course_kit import lesson_builder, quick_course
+from course_kit.studio import command_api, job_api, planner, practice, streamlit_export, videos
+from course_kit.studio.streamlit_export import CodingExercise
+
+OUTPUTS = {
+    "site.zip": ("site.zip", "application/zip"),
+    "lesson.mp4": (quick_course.VIDEO, "video/mp4"),
+    "lesson.vtt": (quick_course.CAPTIONS, "text/vtt"),
+}
+
+
+def describe(root: Path) -> dict:
+    try:
+        data = json.loads((root / "content/course.json").read_text(encoding="utf-8"))
+        return dict(title=data["title"], parts=list(data["parts"].values()), folder=str(root))
+    except (ValueError, KeyError, TypeError, AttributeError, OSError):
+        return dict(title="Cannot read course details", parts=[], folder=str(root))
+
+
+class Workspace:
+    def __init__(self, courses, edit: bool, parent: Path):
+        self.courses = [Path(c).resolve() for c in courses]
+        self.info = dict(courses=[describe(c) for c in self.courses], edit=edit, voices=list(quick_course.VOICES))
+        self.parent = Path(parent)
+        self.token = secrets.token_urlsafe()
+        self.outputs = {}
+        self.preview = None
+        self.lock = threading.Lock()
+
+    def action(self, path: str, data: dict) -> dict:
+        if path == "/models":
+            return dict(
+                models=[m for m in lesson_builder.local_models() if not m.lower().endswith((":cloud", "-cloud"))]
+            )
+        if path == "/outline":
+            if data["model"] not in self.action("/models", {})["models"]:
+                raise ValueError("Refresh the local models and choose one.")
+            return quick_course.outline(data["notes"], data["model"])
+        if path not in ("/preview", "/generate"):
+            raise ValueError("Unknown action.")
+        draft = data["draft"]
+        lesson_builder.check(draft)
+        if any(len(draft[k]) > 300 for k in lesson_builder.FIELDS):
+            raise ValueError("Keep each field within 300 characters.")
+        numbers = r"\d+(?:[.,]\d+)?"
+        values = re.findall(numbers, draft["answer"])
+        if values and values == re.findall(numbers, draft["alternative"]) and data.get("checked") is not True:
+            raise ValueError("Check that the two choices have different meanings.")
+        voice = data["voice"]
+        key = (voice, draft["cues"][0]["text"])
+        if path == "/preview":
+            sound = quick_course.preview(draft, voice, allow_setup=data.get("setup") is True)
+            self.preview = key
+            return dict(audio=base64.b64encode(sound).decode())
+        video = data.get("video") is True
+        if video and key != self.preview:
+            raise ValueError("Preview the first scene with this voice before creating the video.")
+        saved = []
+
+        def progress(label, root):
+            saved.append(root)
+
+        try:
+            root = quick_course.generate(draft, voice, self.parent, progress, video=video)
+        except (ValueError, RuntimeError, OSError) as exc:
+            if saved:
+                raise ValueError(f"Your project was saved in {saved[0]}. {exc}") from exc
+            raise
+        ticket = secrets.token_urlsafe()
+        files = {}
+        for name, (relative, mime) in OUTPUTS.items():
+            if (root / relative).is_file():
+                url = f"/download/{ticket}/{name}"
+                self.outputs[url] = (root / relative, mime)
+                files[name] = url
+        return dict(folder=str(root), files=files)
 
 
 class Lesson(BaseModel):
@@ -30,11 +107,13 @@ class Lesson(BaseModel):
     answer: str
     alternative: str
     feedback: str
+    exercises: list[CodingExercise] = Field(default_factory=list, max_length=6)
 
 
 class Course(BaseModel):
     model_config = ConfigDict(extra="forbid")
     title: str = Field(max_length=160)
+    language: Literal["en", "fr"] = "en"
     lessons: list[Lesson] = Field(min_length=1, max_length=100)
 
 
@@ -79,19 +158,24 @@ def projects(parent, action, data):
 def create_app(ws: Workspace, port: int):
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
     assets = {
-        **ASSETS,
-        "/editor": ASSETS["/"],
-        "/": ("dashboard.html", "text/html") if ws.info["edit"] else ASSETS["/"],
+        "/": ("dashboard.html", "text/html"),
         **({"/commands": ("dashboard.html", "text/html")} if ws.info["edit"] else {}),
         "/studio.js": ("studio.js", "text/javascript"),
         "/studio.css": ("studio.css", "text/css"),
     }
-    frames = ws.tools.origin if ws.tools else "'none'"
-    jobs = job_api.JobAPI(ws.tools.courses if ws.tools else ())
+    frames = "'none'"
+    jobs = job_api.JobAPI(ws.courses if ws.info["edit"] else ())
     commands = command_api.CommandAPI(jobs.roots)
     plans = app.state.planner = planner.Planner(ws.parent)
     films = app.state.videos = videos.Videos(
         ws.parent, lambda key: projects(ws.parent, "open", dict(id=key))["course"], ws.outputs
+    )
+    apps = app.state.streamlit_apps = streamlit_export.StreamlitApps(
+        ws.parent, lambda key: projects(ws.parent, "open", dict(id=key))["course"], ws.outputs
+    )
+
+    helper = app.state.practice = practice.Practice(
+        ws.parent, lambda key: projects(ws.parent, "open", dict(id=key))["course"]
     )
 
     @app.middleware("http")
@@ -147,6 +231,8 @@ def create_app(ws: Workspace, port: int):
                 if action == "delete":
                     await run_in_threadpool(plans.forget, data["id"])
                     await run_in_threadpool(films.forget, data["id"])
+                    await run_in_threadpool(apps.forget, data["id"])
+                    await run_in_threadpool(helper.forget, data["id"])
                 return result
             if action == "material-file":
                 key, name = request.headers.get("x-plan", ""), unquote(request.headers.get("x-name", ""))
@@ -159,6 +245,10 @@ def create_app(ws: Workspace, port: int):
                 return result
             if action in videos.ACTIONS:
                 return await run_in_threadpool(films.action, action, json.loads(raw))
+            if action in streamlit_export.ACTIONS:
+                return await run_in_threadpool(apps.action, action, json.loads(raw))
+            if action in practice.ACTIONS:
+                return await run_in_threadpool(helper.action, action, json.loads(raw))
             if action in planner.ACTIONS:
                 return await run_in_threadpool(plans.action, action, json.loads(raw))
             if action in job_api.ACTIONS:
@@ -183,11 +273,25 @@ def create_app(ws: Workspace, port: int):
     return app
 
 
-def serve(courses, edit, port, no_browser):
-    ws = Workspace(courses, edit, Path.home() / "Course Kit")
+def _bind_port(sock: socket.socket, port: int) -> int:
+    """Bind to ``port``, or to another free localhost port when ``port`` is not available."""
+    for candidate in (*range(port, min(port + 20, 65536)), 0):
+        try:
+            sock.bind(("127.0.0.1", candidate))
+            break
+        except OSError:
+            if not candidate:
+                raise
+    chosen = sock.getsockname()[1]
+    if port and chosen != port:
+        print(f"Port {port} is not available; using port {chosen} instead.", flush=True)
+    return chosen
+
+
+def serve(courses, edit, port, no_browser, library: Path | None = None):
+    ws = Workspace(courses, edit, library or (Path.home() / "Course Kit"))
     with socket.socket() as sock:
-        sock.bind(("127.0.0.1", port))
-        port = sock.getsockname()[1]
+        port = _bind_port(sock, port)
         url = f"http://127.0.0.1:{port}/"
         app = create_app(ws, port)
         server = uvicorn.Server(uvicorn.Config(app, proxy_headers=False, access_log=False))
@@ -200,6 +304,6 @@ def serve(courses, edit, port, no_browser):
         finally:
             app.state.planner.close()
             app.state.videos.close()
-            if ws.tools:
-                ws.tools.close()
+            app.state.streamlit_apps.close()
+            app.state.practice.close()
     return 0

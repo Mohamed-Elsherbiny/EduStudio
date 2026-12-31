@@ -1,5 +1,7 @@
 # From your notes to a live course
 
+> **Release 2.0.1.** These screens belong to the editor of [release 2.0.1](https://github.com/Mohamed-Elsherbiny/EduStudio/releases/tag/v2.0.1). In the development version use [My courses](../course-library.md) for lessons and [complete courses](../full-course-studio.md) for publishing.
+
 [**Open the live MkDocs guide**](https://manim-course-kit-guide.mose-05.chatgpt.site/) · [Watch the full render and playback](https://manim-course-kit-guide.mose-05.chatgpt.site/render.html)
 
 [**Start the walkthrough →**](start.md) · [Example notes](sensor-fusion.txt)

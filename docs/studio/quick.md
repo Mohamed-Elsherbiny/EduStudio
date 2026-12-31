@@ -13,7 +13,7 @@ alt: Ten steps showing a PDF upload, local draft, corrections, Heart preview, vi
 
 ## Open Studio
 
-1. Install [uv](https://docs.astral.sh/uv/) and extract the [latest source ZIP](https://github.com/Mohamed-Elsherbiny/manim-course-kit/archive/refs/heads/main.zip).
+1. Install [uv](https://docs.astral.sh/uv/) and extract the [2.0.1 source ZIP](https://github.com/Mohamed-Elsherbiny/manim-course-kit/archive/refs/tags/v2.0.1.zip).
 2. Open **Course Studio.command** on macOS or **Course Studio.cmd** on Windows. On Linux, run `uv run --locked --no-dev --extra factory course-kit studio --edit` in the extracted folder.
 3. Choose **Quick course**. Upload the PDF or paste a passage. Studio reads up to 20 pages and 24,000 characters from searchable PDFs.
 

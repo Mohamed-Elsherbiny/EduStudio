@@ -15,11 +15,18 @@ from course_kit import lesson_builder as builder
 from course_kit import static_site
 from course_kit.narration import kokoro_engine, tts
 
-# LFS SHA-256 values for the same pinned revision as the English template.
+# LFS SHA-256 values for the same pinned revision as the course templates.
 VOICES = {
     "Heart": ("af_heart", "0ab5709b8ffab19bfd849cd11d98f75b60af7733253ad0d67b12382a102cb4ff"),
     "Bella": ("af_bella", "8cb64e02fcc8de0327a8e13817e49c76c945ecf0052ceac97d3081480e8e48d6"),
     "Michael": ("am_michael", "9a443b79a4b22489a5b0ab7c651a0bcd1a30bef675c28333f06971abbd47bd37"),
+    "Siwis (French)": ("ff_siwis", "8073bf2d2c4b9543a90f2f0fd2144de4ed157e2d4b79ddeb0d5123066171fbc9"),
+}
+VOICE_LANG_CODES = {
+    "Heart": ("en", "a"),
+    "Bella": ("en", "a"),
+    "Michael": ("en", "a"),
+    "Siwis (French)": ("fr", "f"),
 }
 SOURCE = Path(__file__).resolve().parents[2]
 VIDEO = "assets/video/part01/S01.mp4"
@@ -78,7 +85,20 @@ def make_project(draft, parent, voice, art=None):
     root = builder.create(draft, parent, art)
     settings = tts.TTSSettings.load(root)
     name, checksum = VOICES[voice]
-    settings.data["voice"].update(name=name, sha256=checksum, description=voice)
+    lang, lang_code = VOICE_LANG_CODES.get(voice, ("en", "a"))
+    settings.data["voice"].update(name=name, sha256=checksum, lang_code=lang_code, description=voice)
+    if lang == "fr":
+        settings.data["g2p"] = {
+            "engine": "espeak-ng",
+            "description": (
+                "French G2P: misaki/phonemizer with the bundled espeak-ng library "
+                "(espeakng-loader); no spaCy model is needed."
+            ),
+        }
+        course_path = root / "content/course.json"
+        course_data = json.loads(course_path.read_text(encoding="utf-8"))
+        course_data["language"] = "fr"
+        course_path.write_text(json.dumps(course_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     settings.path.write_text(json.dumps(settings.data, indent=2) + "\n", encoding="utf-8")
     return root
 

@@ -14,7 +14,15 @@ from course_kit.authoring.artifacts import captions_match, read_timing, timing_m
 from course_kit.lesson_builder import create
 from course_kit.registry import course_context, load_part
 from course_kit.studio.delivery import package
-from course_kit.studio.start import EXAMPLE
+
+EXAMPLE = {
+    "title": "Steady speed",
+    "goal": "Find distance from a steady speed and travel time.",
+    "question": "How far does a train travel at 2 m/s for 3 s?",
+    "answer": "6 m",
+    "alternative": "5 m",
+    "feedback": "Multiply speed by time: 2 m/s for 3 s gives 6 m.",
+}
 
 
 def main():
@@ -22,10 +30,9 @@ def main():
         root = create(
             dict(
                 EXAMPLE,
-                alternative="14 m",
                 cues=[
-                    {"text": "The robot predicts ten metres and the sensor reads fourteen.", "pause": 1.0},
-                    {"text": "Add a quarter of the difference. The estimate becomes eleven metres.", "pause": 1.0},
+                    {"text": "A train moves at two metres per second.", "pause": 1.0},
+                    {"text": "After three seconds it has travelled six metres.", "pause": 1.0},
                 ],
             ),
             Path(folder),

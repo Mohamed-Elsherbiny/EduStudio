@@ -25,4 +25,4 @@ Run `uv run --locked --with av --with pillow python scripts/check_teaching.py` o
 
 Single local run on 2026-12-17. The third request returned HTTP 404 in each case. The compatible path reserved three simulated cents including the failure. Actual external spend was zero. This exercises the wire protocol and numerical reading task. It does not measure a general vision model's teaching judgment or a provider's token charges.
 
-Studio pairs frames by cue and phase. Older logs without these identifiers show no matching baseline. Regenerate evidence to compare edited cues. Reviews are advisory and do not write approvals.
+Evidence frames carry their cue and phase, so you can compare an edited cue with an earlier log. Reviews are advisory and do not write approvals.

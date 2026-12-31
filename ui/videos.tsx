@@ -20,6 +20,8 @@ export type VideoInfo = {
 const clock = (s: number) =>
   Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 
+const french = (voice = "") => voice.includes("French");
+
 export function VideoPlayer({ row }: { row?: Row }) {
   if (!row?.files) return null;
   return (
@@ -32,8 +34,8 @@ export function VideoPlayer({ row }: { row?: Row }) {
       <track
         default
         kind="captions"
-        srcLang="en"
-        label="English"
+        srcLang={french(row.voice) ? "fr" : "en"}
+        label={french(row.voice) ? "Français" : "English"}
         src={row.files["captions.vtt"]}
       />
     </video>
@@ -44,6 +46,7 @@ export function Videos({
   id,
   rev,
   index,
+  language,
   save,
   info,
   show,
@@ -51,11 +54,12 @@ export function Videos({
   id: string;
   rev: number;
   index: number;
+  language: string;
   save: () => Promise<void>;
   info: VideoInfo | null;
   show: (info: VideoInfo) => void;
 }) {
-  const [voice, speak] = useState("Heart"),
+  const [picked, speak] = useState(""),
     [quality, render] = useState("draft"),
     [setup, allow] = useState(false),
     [busy, wait] = useState(false),
@@ -80,6 +84,12 @@ export function Videos({
   const missing = (info?.lessons || []).flatMap((r, i) =>
     r.status === "none" || r.status === "failed" ? [i] : [],
   );
+  const voices = Object.keys(info?.voices || {});
+  const voice =
+    picked ||
+    voices.find((v) => french(v) === (language === "fr")) ||
+    voices[0] ||
+    "";
   const setupNeeded = !!info?.voices[voice];
   async function make(lessons: number[]) {
     wait(true);
@@ -117,9 +127,9 @@ export function Videos({
               : "Turn each scene into a narrated, captioned Manim slide. Made on this computer."}
           </p>
           <label>
-            Voice · US English only
+            Voice
             <select value={voice} onChange={(e) => speak(e.target.value)}>
-              {Object.keys(info.voices).map((v) => (
+              {voices.map((v) => (
                 <option key={v}>{v}</option>
               ))}
             </select>

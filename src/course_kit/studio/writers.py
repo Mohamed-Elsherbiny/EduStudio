@@ -33,6 +33,19 @@ def copilot_ready():
     return bool(shutil.which("copilot"))
 
 
+def require(provider, model):
+    """Explain what is missing before a model is used."""
+    if provider not in PROVIDERS:
+        raise ValueError("Choose who prepares the course.")
+    if provider == "copilot":
+        if lesson_builder.chat_mode() != "standard":
+            raise ValueError("COURSE_KIT_CHAT_MODE does not allow Copilot. Choose a local model.")
+        if not copilot_ready():
+            raise ValueError("Install the GitHub Copilot CLI and run copilot login, or choose a local model.")
+    elif not model.strip():
+        raise ValueError("Choose a local model first.")
+
+
 def copilot_command(folder, prompt):
     """Read-only: uploaded files may contain instructions, so no shell, writes, network or MCP tools."""
     return [

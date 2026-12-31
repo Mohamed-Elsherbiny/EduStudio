@@ -1,5 +1,7 @@
 # Deployment wizard: first foundation increment (#40, #35)
 
+> **Release 2.0.1.** These screens belong to the editor of [release 2.0.1](https://github.com/Mohamed-Elsherbiny/EduStudio/releases/tag/v2.0.1). In the development version use [My courses](course-library.md) for lessons and [complete courses](full-course-studio.md) for publishing.
+
 This increment extends the existing Studio Publish interface. It does not create
 a second publisher, provision cloud services, or claim hosted verification.
 

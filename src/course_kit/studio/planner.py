@@ -20,10 +20,10 @@ from typing import Annotated
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError
 
-from course_kit import lesson_builder
 from course_kit.factory import ingest
 from course_kit.studio import writers
 from course_kit.studio.checks import doubts
+from course_kit.studio.streamlit_export import written_exercise
 
 ACTIONS = frozenset(
     "material-" + name for name in "list new file remove read status plan write cancel edit create discard".split()
@@ -42,12 +42,26 @@ MAX_FILE = 200 * 1024**2
 MAX_TOTAL = 1024**3
 MAX_FILES = 60
 MAX_LESSONS = 100
+QUESTION = ("question", "answer", "alternative", "feedback")
 LENGTHS = {
     "short": "Plan three to five lessons in one or two sections. Keep only the central ideas.",
     "medium": "Plan six to twelve lessons in two to four sections.",
     "full": "Cover the material completely, with at most forty lessons.",
 }
 LANGUAGES = {"source": "the main language of the source material", "en": "English", "fr": "French"}
+FRENCH_WORDS = frozenset("le la les des du et est une dans pour avec sur que qui au aux".split())
+ENGLISH_WORDS = frozenset("the of and is an in for with on that which to are by from".split())
+EXERCISE_MODES = {
+    "auto": (
+        "If this lesson teaches a calculation, algorithm or code, include 1 short interactive Python coding "
+        'exercise in "exercises" (otherwise return an empty list []).'
+    ),
+    "always": (
+        'Include 1 short, self-contained interactive Python coding exercise in "exercises" that lets students '
+        "implement and test this lesson's concept in Python."
+    ),
+    "never": 'Return an empty list [] for "exercises" (no coding exercise for this lesson).',
+}
 
 
 def _clip(size):
@@ -86,6 +100,7 @@ class Options(BaseModel):
     notes: str = Field("", max_length=4000)
     length: str = "medium"
     language: str = "source"
+    exercises: str = "auto"
     provider: str = "copilot"
     model: str = Field("", max_length=200)
     endpoint: str = Field("", max_length=300)
@@ -135,7 +150,16 @@ def find_plan(reply, field="parts"):
     raise ValueError("No plan in the reply.")
 
 
-def to_course(plan, written):
+def course_language(choice, text):
+    """The chosen language, or English or French by the common words in ``text``."""
+    if choice in ("en", "fr"):
+        return choice
+    words = re.findall(r"[^\W\d_]+", text.casefold())
+    french, english = (sum(w in common for w in words) for common in (FRENCH_WORDS, ENGLISH_WORDS))
+    return "fr" if french > english else "en"
+
+
+def to_course(plan, written, language="source"):
     """A My courses project. Lessons without written text start from the plan's idea and example."""
     lessons = []
     for part in plan["parts"]:
@@ -150,10 +174,12 @@ def to_course(plan, written):
                     answer="",
                     alternative="",
                     feedback="",
+                    exercises=[],
                 )
                 | written.get(lesson_key(c), {})
             )
-    return dict(title=plan["title"], lessons=lessons)
+    text = " ".join([plan["title"], *(t for x in lessons for t in (x["title"], x["goal"], *x["scenes"]))])
+    return dict(title=plan["title"], language=course_language(language, text), lessons=lessons)
 
 
 def _object(**properties):
@@ -180,7 +206,43 @@ PLAN_SCHEMA = _object(
     ),
     open_questions=_list(_TEXT, 0, 5),
 )
-LESSON_SCHEMA = _object(scenes=_list(_TEXT, 4, 8), question=_TEXT, answer=_TEXT, alternative=_TEXT, feedback=_TEXT)
+_EXERCISE_SCHEMA = _object(
+    id=_TEXT,
+    title=_TEXT,
+    prompt=_TEXT,
+    starter=_TEXT,
+    solution=_TEXT,
+    tests=_TEXT,
+    packages=_list(_TEXT, 0, 4),
+)
+LESSON_SCHEMA = _object(
+    scenes=_list(_TEXT, 4, 8),
+    question=_TEXT,
+    answer=_TEXT,
+    alternative=_TEXT,
+    feedback=_TEXT,
+    exercises=_list(_EXERCISE_SCHEMA, 0, 2),
+)
+
+
+def _clean_exercises(raw):
+    if not isinstance(raw, list):
+        return []
+    found = [written_exercise(item, i) for i, item in enumerate(raw[:2], 1) if isinstance(item, dict)]
+    return [ex for ex, problems in found if not problems]
+
+
+def check_question(value):
+    """One question with two different answers and an explanation, each at most 300 characters."""
+    found = {}
+    for key in QUESTION:
+        text = value.get(key)
+        found[key] = re.sub(r"\s+", " ", text).strip() if isinstance(text, str) else ""
+        if not 0 < len(found[key]) <= 300:
+            raise ValueError("The lesson is incomplete.")
+    if found["answer"].casefold() == found["alternative"].casefold():
+        raise ValueError("The lesson is incomplete.")
+    return found
 
 
 def check_lesson(value):
@@ -198,14 +260,11 @@ def check_lesson(value):
             scene = scene[cut:].strip()
         if scene:
             scenes.append(scene)
-    lesson = dict(scenes=scenes)
-    for key in ("question", "answer", "alternative", "feedback"):
-        text = value.get(key)
-        lesson[key] = re.sub(r"\s+", " ", text).strip() if isinstance(text, str) else ""
-        if not 0 < len(lesson[key]) <= 300:
-            raise ValueError("The lesson is incomplete.")
-    if not 2 <= len(scenes) <= 12 or lesson["answer"].casefold() == lesson["alternative"].casefold():
+    lesson = dict(scenes=scenes, **check_question(value))
+    if not 2 <= len(scenes) <= 12:
         raise ValueError("The lesson is incomplete.")
+    if exercises := _clean_exercises(value.get("exercises")):
+        lesson["exercises"] = exercises
     return lesson
 
 
@@ -425,7 +484,7 @@ class Planner:
                 raise ValueError("A course was already created from this plan. Open it in My courses.")
             plan = check_plan(value, self._files(folder))
             self._save(folder, {**state, "plan": plan})
-            return to_course(plan, state["written"])
+            return to_course(plan, state["written"], state["options"]["language"])
 
     def link(self, key, course):
         with self.lock:
@@ -460,22 +519,18 @@ class Planner:
 
     def _approved(self, folder, state, data):
         options = Options.model_validate(data["options"])
-        if options.length not in LENGTHS or options.language not in LANGUAGES:
-            raise ValueError("Choose a course length and language from the list.")
-        if options.provider not in writers.PROVIDERS:
-            raise ValueError("Choose who prepares the course.")
+        if (
+            options.length not in LENGTHS
+            or options.language not in LANGUAGES
+            or options.exercises not in EXERCISE_MODES
+        ):
+            raise ValueError("Choose a course length, language and coding exercise setting from the list.")
         if not state["digest"] or data["approval"] != state["digest"]:
             raise ValueError("The files changed. Review the list again before sending it.")
         if not self._describe(folder)["readable"]:
             raise ValueError("None of these files could be read. Add another file.")
-        if options.provider == "copilot":
-            if lesson_builder.chat_mode() != "standard":
-                raise ValueError("COURSE_KIT_CHAT_MODE does not allow Copilot. Choose a local model.")
-            if not writers.copilot_ready():
-                raise ValueError("Install the GitHub Copilot CLI and run copilot login, or choose a local model.")
-        elif not options.model.strip():
-            raise ValueError("Choose a local model first.")
-        elif not any(f["chars"] for f in self._files(folder)):
+        writers.require(options.provider, options.model)
+        if options.provider != "copilot" and not any(f["chars"] for f in self._files(folder)):
             raise ValueError("Local models read text only, and these files contain only pictures.")
         if self.running:
             raise ValueError("Another plan is being prepared. Wait for it to finish.")
@@ -633,6 +688,7 @@ class Planner:
                 LESSON_SCHEMA,
                 self._wanted(folder, chapter),
                 correction=correction,
+                exercises=EXERCISE_MODES[options.exercises],
                 **values,
             )
             self.running[folder.name] = writer

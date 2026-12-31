@@ -155,11 +155,8 @@ def test_course_to_guide(studio, width):
         assert page.get_by_label("Lesson title").input_value() == "More motion"
         page.on("dialog", lambda dialog: dialog.accept())
         click("Remove lesson")
-        click("Review & export HTML →")
-        page.locator("#bookExport").wait_for()
-        fit()
         with page.expect_download() as download:
-            page.locator("#bookExport").click()
+            click("Download student guide (.html)")
         assert "6 metres" in download.value.path().read_text(encoding="utf-8")
         assert not errors
         browser.close()
@@ -213,10 +210,7 @@ def test_import_notes_and_lesson_handoff(studio):
         page.get_by_text("Apply reviewed draft").click()
         assert page.get_by_label("Lesson title").input_value() == "New draft"
         page.get_by_text("Undo", exact=True).click()
-        page.get_by_text("Open in Lesson studio").click()
-        page.get_by_text("Export copy", exact=False).wait_for()
-        assert page.locator("#title").input_value() == "Speed"
-        assert page.locator("#scenes textarea").first.input_value() == "One"
+        assert page.get_by_label("Lesson title").input_value() == "Speed"
         browser.close()
 
 
@@ -313,12 +307,48 @@ def test_library_reuses_sample_duplicates_and_deletes(page):
         page.get_by_text("← My courses").click()
         page.get_by_role("heading", name="My courses").wait_for()
     assert cards.count() == 1
-    page.get_by_role("button", name="Duplicate Robots in motion").click()
-    page.get_by_role("heading", name="Robots in motion (copy)").wait_for()
+    page.get_by_role("button", name="Duplicate Motion at steady speed").click()
+    page.get_by_role("heading", name="Motion at steady speed (copy)").wait_for()
     page.once("dialog", lambda d: d.dismiss())
-    page.get_by_role("button", name="Delete Robots in motion (copy)").click()
+    page.get_by_role("button", name="Delete Motion at steady speed (copy)").click()
     assert cards.count() == 2
     page.once("dialog", lambda d: d.accept())
-    page.get_by_role("button", name="Delete Robots in motion (copy)").click()
-    page.get_by_role("heading", name="Robots in motion (copy)").wait_for(state="detached")
+    page.get_by_role("button", name="Delete Motion at steady speed (copy)").click()
+    page.get_by_role("heading", name="Motion at steady speed (copy)").wait_for(state="detached")
     assert cards.count() == 1
+
+
+def test_read_only_lists_supplied_courses(page, studio):
+    url, ws = studio
+    ws.info["edit"] = False
+    page.goto(url)
+    page.get_by_text("No course folder is open.").wait_for()
+    ws.info["courses"] = [dict(title="Estimation", parts=["Filters"], folder="/courses/estimation")]
+    page.reload()
+    page.get_by_role("heading", name="Estimation").wait_for()
+    page.get_by_text("Filters").wait_for()
+    assert not page.get_by_text("Tools ↗").count()
+
+
+def test_exercise_packages_can_be_typed(page):
+    page.get_by_text("New blank course").click()
+    page.get_by_text("＋ Add coding exercise").click()
+    packages = page.get_by_label("Extra Python packages", exact=False)
+    packages.press_sequentially("numpy, pandas")
+    assert packages.input_value() == "numpy, pandas"
+    page.get_by_text("Saved locally").wait_for()
+    page.reload()
+    assert packages.input_value() == "numpy, pandas"
+
+
+def test_french_course_guide(page):
+    page.get_by_text("Try a sample").click()
+    page.get_by_label("Course language").select_option("fr")
+    page.get_by_text("Saved locally").wait_for()
+    page.reload()
+    assert page.get_by_label("Course language").input_value() == "fr"
+    assert page.get_by_role("combobox", name="Voice").input_value() == "Siwis (French)"
+    with page.expect_download() as download:
+        page.get_by_role("button", name="Download student guide (.html)").click()
+    html = download.value.path().read_text(encoding="utf-8")
+    assert '<html lang="fr">' in html and "Afficher la réponse" in html

@@ -9,7 +9,7 @@ alt: Guided course creation from a blank lesson to the saved robot position exer
 
 ## Open Studio
 
-Download the [source ZIP](https://github.com/Mohamed-Elsherbiny/manim-course-kit/archive/refs/heads/main.zip) and install [uv](https://docs.astral.sh/uv/). Extract the project and run this in the folder containing `pyproject.toml`. This includes the render tools for the next step.
+Download the [source ZIP](https://github.com/Mohamed-Elsherbiny/manim-course-kit/archive/refs/tags/v2.0.1.zip) and install [uv](https://docs.astral.sh/uv/). Extract the project and run this in the folder containing `pyproject.toml`. This includes the render tools for the next step.
 
     uv run --locked --no-dev --extra factory --extra render course-kit studio --edit
 

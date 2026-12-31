@@ -322,9 +322,9 @@ The tutoring runtime is independent of the course-generation/authoring agent (#1
 
 ## Studio migration · React and FastAPI
 
-The [course library](docs/course-library.md) covers local authoring, practice, ordering, persistence and handoff to the browser editor. Keep the existing Streamlit player and Full Course Studio available.
+The [course library](docs/course-library.md) covers local authoring, practice, ordering, persistence and Streamlit export. The Streamlit authoring workspace was removed on 31 December. The Streamlit player stays. Its guided classroom setup, provider connections and first upload have no screen in the React app yet; `course-kit deploy` covers packaging and publishing.
 
-The merged local FastAPI job-controller increment ([#66](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/66), [CI](https://github.com/Mohamed-Elsherbiny/EduStudio/actions/runs/52320043942)) exposes status, cancellation and digest-bound review, submission and resume for validation and draft factory builds in explicitly supplied course folders. It reuses the detached worker; custom agent plans and detailed logs stay in the advanced tools. Next, connect these actions to the React library and verify interrupted builds and recovery in real instructor sessions before migrating classroom settings, credential connections and publishing. Preserve explicit approvals and test rollback with isolated fixtures. Evaluate desktop packaging after the browser workflow passes instructor trials. Retire the Streamlit authoring UI only after feature parity and migration tests.
+The merged local FastAPI job-controller increment ([#66](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/66), [CI](https://github.com/Mohamed-Elsherbiny/EduStudio/actions/runs/52320043942)) exposes status, cancellation and digest-bound review, submission and resume for validation and draft factory builds in explicitly supplied course folders. It reuses the detached worker; custom agent plans and detailed logs stay in the `course-kit jobs` commands. Next, verify interrupted builds and recovery in real instructor sessions, then add classroom settings, credential connections and publishing to the React app. Preserve explicit approvals and test rollback with isolated fixtures. Evaluate desktop packaging after the browser workflow passes instructor trials.
 
 ### Create a course from material
 
@@ -343,15 +343,15 @@ This comes before the remaining usability work. Teachers should correct a draft 
 A walkthrough on 28 December found problems that would distract from the instructor comparison in #18. Work in this order.
 
 - [x] UI.1 Repair undo, refresh, the export page header and early answer reveal. Add autosave, a link to each unfinished field, a preview beside the editor, and duplicate and delete in **My courses**.
-- [ ] UI.2 Preview and export the full guide inside **My courses** so changes made during review stay in the original course. Keep the single-lesson editor for narration until it has the same features.
+- [x] UI.2 Export the full guide inside **My courses** and retire the separate single-lesson editor.
 - [ ] UI.3 Support equations, images and code in scenes, then more than two choices and more than one question per lesson. Version the saved format, keep existing projects and JSON files readable, and carry the content through the HTML guide, Markdown and narration.
 
 ### Instructor comparison
 
-The [local prototype and browser measurements](experiments/studio/README.md) cover scene editing,
-export and an automated accessibility check. Keep Streamlit until instructor testing is complete.
+The [local prototype and browser measurements](https://github.com/Mohamed-Elsherbiny/EduStudio/blob/75e06fd/experiments/studio/README.md) cover scene editing,
+export and an automated accessibility check. The React app replaced the Streamlit editor on 31 December, before instructor testing.
 
-- [ ] 20.1 Compare the Streamlit editor with a React and FastAPI prototype using the same editing and publishing tasks. Measure teacher task completion, timeline responsiveness, accessibility and maintenance cost. Proceed with migration only if the results justify it. Keep the Python core, CLI, existing course files and Streamlit player usable independently.
+- [ ] 20.1 Compare the React editor with release 2.0.1 using the same editing and publishing tasks. Measure teacher task completion, timeline responsiveness, accessibility and maintenance cost. Keep the Python core, CLI, existing course files and Streamlit player usable independently.
 
 ## Ticket queue and evidence
 

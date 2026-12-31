@@ -7,9 +7,11 @@ app and the import boundaries of the learner app. They use only the fixture cour
 
 from __future__ import annotations
 
+import argparse
 import ast
 import dataclasses
 import json
+import re
 import shlex
 import subprocess
 import sys
@@ -45,7 +47,7 @@ PUBLIC_NAMES = {
     "get_build_status BuildPlan BuildAction ChapterBuild BuildStatus",
     "video/inputs": "INPUTS_FORMAT render_inputs changed_inputs",
     "media_cli": "cmd_media_plan cmd_media_update add_parsers",
-    "studio/launch": "cmd_studio add_parsers studio_command studio_environment COURSES_ENV EDIT_ENV DEFAULT_PORT APP",
+    "studio/launch": "cmd_studio add_parsers default_library DEFAULT_PORT LIBRARY_ENV",
     "scripts_md": "chapter_script write_scripts",
     "cli": "main build_parser cmd_scripts",
     "tools/__init__": "list_tools describe_tool invoke_tool load_declarations TOOLS_FILE Param ToolSpec ToolCatalog "
@@ -441,3 +443,14 @@ def test_authoring_services_import_only_the_standard_library_and_light_engine_mo
         assert [m for m in loaded if not m.startswith("course_kit.")] == [], package
         heavy_engine = ("course_kit.ui", "course_kit.narration", "course_kit.factory", "course_kit.narrate_cli")
         assert not [m for m in loaded if m.startswith(heavy_engine)], package
+
+
+def test_documented_studio_and_deploy_options_exist():
+    root = SRC.parents[1]
+    commands = next(a for a in cli.build_parser(parts=[])._actions if isinstance(a, argparse._SubParsersAction)).choices
+    for page in (root / "README.md", *(root / "docs").rglob("*.md"), *(root / "template").rglob("*.jinja")):
+        for name, rest in re.findall(
+            r"(?:edustudio|course-kit) (studio|deploy)\b([^`#\n]*)", page.read_text(encoding="utf-8")
+        ):
+            unknown = set(re.findall(r"--[a-z-]+", rest)) - set(commands[name]._option_string_actions)
+            assert not unknown, f"{page}: {name} has no {unknown}"

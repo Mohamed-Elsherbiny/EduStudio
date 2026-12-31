@@ -95,7 +95,7 @@ native desktop launchers. See the [open tasks](../ROADMAP.md) for provider and p
 
 **2026-12-18 · UX.4 and 20.1** — The guided draft now shows changes scene by scene before
 acceptance, supports undo and restores downloaded scripts after a session restart. Nine focused
-tests passed. The [local React comparison](../experiments/studio/README.md) found faster scene
+tests passed. The [local React comparison](https://github.com/Mohamed-Elsherbiny/EduStudio/blob/75e06fd/experiments/studio/README.md) found faster scene
 insertion in the smaller prototype. The teacher comparison remains open. See the [CI run for
 the preceding guided build](https://github.com/Mohamed-Elsherbiny/EduStudio/actions/runs/50255414478).
 

@@ -3,7 +3,14 @@ import { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { api } from "./api";
 import { Commands } from "./commands";
+import {
+  ExerciseEditor,
+  ExercisePreview,
+  type CodingExercise,
+} from "./exercises";
 import { Planner } from "./planner";
+import { PracticeWriter, target, type PracticeResult } from "./practice";
+import { StreamlitPanel } from "./streamlit";
 import { VideoPlayer, Videos, type VideoInfo } from "./videos";
 import "./theme.css";
 type Lesson = {
@@ -15,8 +22,10 @@ type Lesson = {
   answer: string;
   alternative: string;
   feedback: string;
+  exercises?: CodingExercise[];
 };
-type Course = { title: string; lessons: Lesson[] };
+type Course = { title: string; language?: "en" | "fr"; lessons: Lesson[] };
+type Summary = { title: string; parts: string[]; folder: string };
 type Project = { id: string; rev: number; course: Course };
 type Draft = { id: string; status: string; title: string };
 type Card = { id: string; title: string; count: number; modified: number };
@@ -31,14 +40,14 @@ const blank = (): Lesson => ({
   feedback: "",
 });
 const sample: Course = {
-  title: "Robots in motion",
+  title: "Motion at steady speed",
   lessons: [
     {
       chapter: "Measuring motion",
-      title: "How far will the robot go?",
+      title: "How far will the train go?",
       goal: "Predict distance from speed and time.",
       scenes: [
-        "A robot travels at a steady 2 metres per second. Imagine marking its position each second.",
+        "A train travels at a steady 2 metres per second. Imagine marking its position each second.",
         "After three seconds it has crossed three equal intervals. Multiply speed by time to find the distance.",
       ],
       question: "How far does it travel in three seconds?",
@@ -85,6 +94,7 @@ function download(course: Course) {
   const data = {
     format: "studio-guide-1",
     title: course.title,
+    language: course.language || "en",
     lessons: course.lessons.map(({ scenes, ...rest }) => ({
       ...rest,
       cues: scenes.map((text) => ({ text })),
@@ -95,6 +105,75 @@ function download(course: Course) {
     new Blob([JSON.stringify(data)], { type: "application/json" }),
   );
   a.download = "course.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+function escapeHtml(text: string) {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+const guideText = {
+  en: {
+    contents: "Contents",
+    goal: "Learning goal:",
+    check: "Check:",
+    answer: "Show answer",
+  },
+  fr: {
+    contents: "Sommaire",
+    goal: "Objectif :",
+    check: "Vérifiez :",
+    answer: "Afficher la réponse",
+  },
+};
+function exportGuide(course: Course) {
+  const language = course.language || "en";
+  const words = guideText[language];
+  const toc = course.lessons
+    .map(
+      (l, i) =>
+        `<li><a href="#lesson-${i + 1}">${i + 1}. ${escapeHtml(l.title)}</a></li>`,
+    )
+    .join("");
+  const body = course.lessons
+    .map((l, i) => {
+      const choices = [l.answer, l.alternative]
+        .sort((a, b) => a.localeCompare(b))
+        .map((c) => `<li>${escapeHtml(c)}</li>`)
+        .join("");
+      const scenes = l.scenes.map((s) => `<p>${escapeHtml(s)}</p>`).join("");
+      return [
+        l.chapter ? `<h2>${escapeHtml(l.chapter)}</h2>` : "",
+        `<section id="lesson-${i + 1}">`,
+        `<h3>${i + 1}. ${escapeHtml(l.title)}</h3>`,
+        `<p><strong>${words.goal}</strong> ${escapeHtml(l.goal)}</p>`,
+        scenes,
+        `<div class="check"><p><strong>${words.check}</strong> ${escapeHtml(l.question)}</p><ul>${choices}</ul>`,
+        `<details><summary>${words.answer}</summary><p><strong>${escapeHtml(l.answer)}</strong> — ${escapeHtml(l.feedback)}</p></details></div>`,
+        `</section>`,
+      ].join("\n");
+    })
+    .join("\n");
+  const html = `<!doctype html>
+<html lang="${language}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHtml(course.title)}</title>
+<style>body{font-family:system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#111}section{margin:2rem 0;padding-top:1rem;border-top:1px solid #ddd}.check{background:#f6f7f9;padding:1rem;border-radius:.5rem}summary{cursor:pointer;font-weight:600}</style>
+</head>
+<body>
+<h1>${escapeHtml(course.title)}</h1>
+<nav aria-label="${words.contents}"><ol>${toc}</ol></nav>
+${body}
+</body>
+</html>`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+  a.download = "student-guide.html";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
@@ -339,6 +418,7 @@ function Preview({
       ) : (
         <p>Complete this lesson to test the question.</p>
       )}
+      <ExercisePreview exercises={lesson.exercises} />
     </>
   );
 }
@@ -349,6 +429,7 @@ function App() {
     [planning, plan] = useState<string | null>(null),
     [films, showFilms] = useState<VideoInfo | null>(null),
     [loaded, load] = useState(false),
+    [summaries, summarize] = useState<Summary[] | null>(null),
     [project, set] = useState<Project | null>(null),
     [index, select] = useState(0),
     [message, error] = useState(""),
@@ -406,6 +487,13 @@ function App() {
     open({ ...(await api("create", { course })), course });
   }
   async function refresh() {
+    const info = await api("info");
+    if (!info.edit) {
+      summarize(info.courses);
+      load(true);
+      return;
+    }
+    summarize(null);
     list((await api("list")).items);
     listDrafts((await api("material-list")).items);
     load(true);
@@ -528,6 +616,32 @@ function App() {
       tag && index + tag,
     );
   }
+  // Replies arrive while the teacher edits, so this reads the live course.
+  function applyPractice(results: PracticeResult[]) {
+    const now = live.current;
+    if (!now || now.id !== project?.id) throw Error("Open this course again.");
+    const lessons = [...now.course.lessons];
+    const skipped: string[] = [];
+    for (const r of results) {
+      const i = target(lessons, r);
+      if (i < 0) skipped.push(r.id);
+      else
+        lessons[i] = {
+          ...lessons[i],
+          ...r.question,
+          ...(r.exercises.length ? { exercises: r.exercises } : {}),
+        };
+    }
+    if (skipped.length < results.length) {
+      const step = { course: now.course, index: position.current };
+      history((past) => [...past.slice(-49), step]);
+      redo([]);
+      typing.current.tag = "";
+      put({ ...now, course: { ...now.course, lessons } });
+      choose("");
+    }
+    return skipped;
+  }
   function move(i: number, j: number) {
     if (i < 0 || j < 0 || i >= lessons.length || j >= lessons.length) return;
     const arr = [...lessons];
@@ -573,7 +687,7 @@ function App() {
     setTimeout(() => document.getElementById("field-" + key)?.focus());
   }
   function field(
-    key: Exclude<keyof Lesson, "scenes">,
+    key: Exclude<keyof Lesson, "scenes" | "exercises">,
     name: string,
     hint: string,
   ) {
@@ -608,21 +722,44 @@ function App() {
             <b>◩</b> EduStudio
           </button>
           <span>Local workspace</span>
-          <a href="/commands" target="_blank" rel="noopener">
-            Tools ↗
-          </a>
-          <a href="/editor" target="_blank" rel="noopener">
-            Lesson studio ↗
-          </a>
-          <a href="/editor#publish" target="_blank" rel="noopener">
-            Cloud publishing ↗
-          </a>
+          {!summaries && (
+            <a href="/commands" target="_blank" rel="noopener">
+              Tools ↗
+            </a>
+          )}
         </nav>
       </header>
       <main aria-busy={busy}>
         {message && <p role="alert">{message}</p>}
         <fieldset disabled={busy}>
-          {planning !== null ? (
+          {summaries ? (
+            <>
+              <h1>EduStudio (read-only)</h1>
+              <p>
+                To open My courses and create, edit or export courses, restart
+                with <code>edustudio studio --edit</code>.
+              </p>
+              {summaries.map((c) => (
+                <section key={c.folder} aria-label={c.title}>
+                  <h2>{c.title}</h2>
+                  <ol>
+                    {c.parts.map((part, i) => (
+                      <li key={i}>{part}</li>
+                    ))}
+                  </ol>
+                  <small>{c.folder}</small>
+                </section>
+              ))}
+              {!summaries.length && (
+                <div className="empty">
+                  <p>
+                    No course folder is open. Start in a course folder or add{" "}
+                    <code>--course FOLDER</code> to see its outline here.
+                  </p>
+                </div>
+              )}
+            </>
+          ) : planning !== null ? (
             <Planner
               key={planning}
               start={planning}
@@ -714,12 +851,16 @@ function App() {
                                   scenes: l.cues.map(
                                     (c: { text: string }) => c?.text,
                                   ),
+                                  ...(Array.isArray(l.exercises)
+                                    ? { exercises: l.exercises }
+                                    : {}),
                                 } as Lesson;
                               });
                               await create({
                                 title: value.draft
                                   ? value.draft.title.slice(0, 160)
                                   : value.title,
+                                language: value.language === "fr" ? "fr" : "en",
                                 lessons,
                               });
                             });
@@ -834,13 +975,14 @@ function App() {
                       <p>
                         {cards.length
                           ? "Try a different title."
-                          : "Add your slides, notebooks or documents and review a suggested course plan. To look around first, try the robot sample."}
+                          : "Add your slides, notebooks or documents and review a suggested course plan. To look around first, try the sample course."}
                       </p>
                     </div>
                   )}
                   <p>
-                    Saved on this computer. Download JSON for a portable copy.
-                    Use Cloud publishing for separate hosted course projects.
+                    Saved on this computer. Download JSON for a portable copy,
+                    or export a student guide or Streamlit course app from any
+                    open project.
                   </p>
                 </>
               ) : (
@@ -898,6 +1040,19 @@ function App() {
                   value={course.title}
                   onChange={(e) => change({ title: e.target.value }, "course")}
                 />
+              </label>
+              <label>
+                Course language
+                <select
+                  title="Used for the student guide, the Streamlit app and the suggested voice"
+                  value={course.language || "en"}
+                  onChange={(e) =>
+                    change({ language: e.target.value as "en" | "fr" })
+                  }
+                >
+                  <option value="en">English</option>
+                  <option value="fr">French</option>
+                </select>
               </label>
               <div className={preview && wide ? "layout split" : "layout"}>
                 <aside>
@@ -957,9 +1112,16 @@ function App() {
                     id={project!.id}
                     rev={project!.rev}
                     index={index}
+                    language={course.language || "en"}
                     save={save}
                     info={films}
                     show={showFilms}
+                  />
+                  <hr />
+                  <StreamlitPanel
+                    id={project!.id}
+                    complete={complete}
+                    save={save}
                   />
                   <hr />
                   <small>SHARE</small>
@@ -997,20 +1159,6 @@ function App() {
                       )}
                     </ul>
                   )}
-                  <button
-                    disabled={!ready(lesson)}
-                    title="Preview the voice or change this lesson in the single-lesson editor"
-                    onClick={() =>
-                      run(async () => {
-                        await save();
-                        location.assign(
-                          "/editor#lesson=" + project!.id + ":" + index,
-                        );
-                      })
-                    }
-                  >
-                    Open in Lesson studio →
-                  </button>
                   <button onClick={() => download(course)}>
                     Download JSON
                   </button>
@@ -1020,21 +1168,12 @@ function App() {
                   >
                     Download course material
                   </button>
-                  <p>
-                    Use this Markdown file as input in Cloud publishing. Review
-                    the generated course separately.
-                  </p>
                   <button
                     className="primary"
                     disabled={!complete}
-                    onClick={() =>
-                      run(async () => {
-                        await save();
-                        location.assign("/editor#guide=" + project!.id);
-                      })
-                    }
+                    onClick={() => exportGuide(course)}
                   >
-                    Review & export HTML →
+                    Download student guide (.html)
                   </button>
                 </aside>
                 <article>
@@ -1151,6 +1290,14 @@ function App() {
                         ＋ Add scene
                       </button>
                       <h2>Practice</h2>
+                      <PracticeWriter
+                        key={project!.id}
+                        id={project!.id}
+                        lessons={lessons}
+                        index={index}
+                        save={save}
+                        apply={applyPractice}
+                      />
                       {field("question", "Question", "Check understanding")}
                       {field("answer", "Correct answer", "")}
                       {field("alternative", "Other choice", "")}
@@ -1159,6 +1306,10 @@ function App() {
                         "Explanation",
                         "Why is the answer correct?",
                       )}
+                      <ExerciseEditor
+                        exercises={lesson.exercises || []}
+                        onChange={(exercises) => edit({ exercises })}
+                      />
                       <div className="tools">
                         <button
                           disabled={lessons.length === 1}

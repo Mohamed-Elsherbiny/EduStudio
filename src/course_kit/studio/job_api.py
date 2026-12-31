@@ -2,7 +2,7 @@
 
 Only course folders explicitly supplied when Studio starts are addressable. New
 plans are fixed, server-built presets; the browser never supplies a plan, command,
-path, provider, or arguments. Logs and agent results stay in the advanced tools.
+path, provider, or arguments. Logs and agent results stay in the ``course-kit jobs`` commands.
 """
 
 import hashlib
@@ -129,8 +129,8 @@ class JobAPI:
             if job.status not in RESUMABLE:
                 raise ValueError("Only failed, interrupted or cancelled jobs can resume.")
             plan = orchestration.job_plan(root, job.job_id)
-            # Other (including arbitrary agent) plans remain reviewable in the
-            # advanced tools rather than serializing their prompts to the browser.
+            # Other (including arbitrary agent) plans remain reviewable in a
+            # terminal rather than serializing their prompts to the browser.
             if (
                 plan.root != root
                 or plan.compute_digest() != plan.digest
@@ -140,7 +140,7 @@ class JobAPI:
                 or plan.steps[0].tool not in {"validate", "factory_build"}
                 or set(plan.steps[0].arguments) - {"quality", "limit"}
             ):
-                raise ValueError("Review this job in the advanced tools.")
+                raise ValueError("Review this job in a terminal with course-kit jobs show and course-kit jobs log.")
             review = _preview(root, plan)
             self.pending[root] = ("job-resume", job.job_id, plan, review["digest"])
             return review

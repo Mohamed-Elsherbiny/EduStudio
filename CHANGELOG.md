@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+This removes public names and options, so release it as a new major version.
+
+- EduStudio is one React and FastAPI app. The Streamlit authoring workspace, `studio --full`, `studio --legacy` and
+  the **Full Course Studio** launchers are gone, with `studio_command`, `studio_environment`, `COURSES_ENV`,
+  `EDIT_ENV` and `APP` of `course_kit.studio.launch`. Course folders and learner apps are unchanged.
+- Guided publishing is replaced by `deploy package`, which now accepts complete multi-chapter courses and portals.
+- **My courses** writes practice and coding exercises, sets a course language (English or French) with a French
+  voice, and previews and exports a Streamlit app that is ready to host.
+- The new `studio` extra installs Studio with document conversion. `factory` includes it.
+- `studio --library DIR` or `COURSE_KIT_STUDIO_LIBRARY` selects the library folder. Without `--edit`, Studio lists
+  the supplied courses.
+- A busy port no longer stops Studio. Closing one Studio leaves the previews and videos of another running.
+
 ## 2.0.1 · Streamlit deployment
 
 - Download a ready-to-extract Quick lesson app in Studio or combine several courses with `course-kit deploy package`.

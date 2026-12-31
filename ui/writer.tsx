@@ -12,10 +12,13 @@ export function WriterPicker({
   value,
   change,
   copilot,
+  material = true,
 }: {
   value: Writer;
   change: (writer: Writer) => void;
   copilot: boolean;
+  /** Whether uploaded files are sent, or only lesson text. */
+  material?: boolean;
 }) {
   const [models, list] = useState<string[] | null>(null),
     [problem, report] = useState("");
@@ -105,9 +108,13 @@ export function WriterPicker({
       )}
       <p>
         {value.provider !== "copilot"
-          ? "Your material stays on this computer. Local models read text only, and long files are shortened to excerpts. Results depend on the model, so check them closely."
+          ? material
+            ? "Your material stays on this computer. Local models read text only, and long files are shortened to excerpts. Results depend on the model, so check them closely."
+            : "Your lessons stay on this computer. Results depend on the model, so check them closely."
           : copilot
-            ? "The text and pictures from your files are sent to GitHub Copilot and use your Copilot allowance. Remove anything private first, such as student names or grades."
+            ? !material
+              ? "The text of the chosen lessons is sent to GitHub Copilot and uses your Copilot allowance."
+              : "The text and pictures from your files are sent to GitHub Copilot and use your Copilot allowance. Remove anything private first, such as student names or grades."
             : "GitHub Copilot is not installed. Install the Copilot CLI and run copilot login, or choose a model on this computer."}
       </p>
     </div>

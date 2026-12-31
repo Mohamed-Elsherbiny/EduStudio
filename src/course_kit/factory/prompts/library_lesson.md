@@ -32,6 +32,11 @@ How to write it:
    correct answer works and what the mistake was. Keep each of these under 250 characters.
 7. For a question with numbers, calculate the result first and write that exact result as the answer.
    The explanation must show the same calculation and end at the same value.
+8. Coding exercises: $exercises
+   Every coding exercise must be valid Python with an id (letters, digits, '_' or '-'), a short title,
+   a clear prompt, starter code with a TODO placeholder that fails the tests, a working solution that
+   passes all tests, tests defining at least one top-level `def test_...():` function using `assert`,
+   and a list of any extra Pyodide packages (e.g. `["numpy"]`, or `[]` for standard library only).
 
 $correction
 
@@ -44,5 +49,6 @@ Reply with one JSON object and nothing else, without a code fence:
   "question": "The question",
   "answer": "The correct answer only",
   "alternative": "The wrong answer only",
-  "feedback": "Why the correct answer works and what the mistake was."
+  "feedback": "Why the correct answer works and what the mistake was.",
+  "exercises": []
 }

@@ -9,10 +9,9 @@ from unittest.mock import Mock
 from zipfile import ZipFile
 
 import pytest
-from streamlit.testing.v1 import AppTest
 
 from course_kit.provider_connections import ProjectPlan, create_project, create_repository, repository_plan
-from course_kit.studio import connections, full_delivery
+from course_kit.studio import full_delivery
 from course_kit.studio.private_settings import email_settings, save_settings, settings_digest
 
 REF = "abcdefghijklmnopqrst"
@@ -143,51 +142,3 @@ def test_generated_shared_portal_loads_distinct_course_modules(tmp_path, monkeyp
     )
     with pytest.raises(ValueError, match="same locked"):
         full_delivery.shared_snapshot(roots, "guest", "teacher/portal")
-
-
-def test_studio_github_creation_clicks_only_after_approval(tmp_path, monkeypatch):
-    check = Mock(return_value="teacher")
-    create = Mock(return_value="teacher/course")
-    monkeypatch.setattr(connections, "github_account", check)
-    monkeypatch.setattr(connections, "create_repository", create)
-    app = AppTest.from_string(
-        f"from pathlib import Path\nfrom course_kit.studio.connections import github_panel\n"
-        f"github_panel(Path({str(tmp_path)!r}), 'teacher/course')"
-    ).run()
-    check.assert_not_called()
-    app.button(key="github_connection_").click().run()
-    assert not app.exception
-    create.assert_not_called()
-    app.checkbox[0].check().run()
-    create.assert_not_called()
-    next(button for button in app.button if button.label == "Create private repository").click().run()
-    assert not app.exception
-    create.assert_called_once_with("teacher", "teacher/course", repository_plan("teacher", "teacher/course"))
-
-
-def test_studio_supabase_no_calls_on_open_and_disconnect(tmp_path, monkeypatch):
-    orgs = Mock(return_value=["school"])
-    create = Mock(return_value=REF)
-    monkeypatch.setattr(connections, "organizations", orgs)
-    monkeypatch.setattr(connections, "create_project", create)
-    monkeypatch.delenv("SUPABASE_ACCESS_TOKEN", raising=False)
-    app = AppTest.from_string(
-        f"from pathlib import Path\nfrom course_kit.studio.connections import supabase_panel\n"
-        f"supabase_panel(Path({str(tmp_path)!r}), {URL!r})"
-    ).run()
-    orgs.assert_not_called()
-    app.text_input(key="supabase_management_token").input("synthetic-token").run()
-    key = "supabase_connection_" + str(tmp_path)
-    app.button(key=key).click().run()
-    assert not app.exception
-    app.text_input(key=key + "name").input("course-test").run()
-    app.text_input(key=key + "password").input(PASSWORD).run()
-    create.assert_not_called()
-    app.checkbox[0].check().run()
-    next(button for button in app.button if button.label == "Create isolated Supabase project").click().run()
-    assert not app.exception
-    create.assert_called_once()
-    app.button(key="supabase_disconnect_" + str(tmp_path)).click().run()
-    assert not app.exception
-    assert app.text_input(key="supabase_management_token").value == ""
-    assert not app.selectbox
