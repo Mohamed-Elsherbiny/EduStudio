@@ -36,6 +36,7 @@ video{width:100%;display:block;aspect-ratio:16/9;border-radius:13px;background:#
 .bar button{background:#e5f5ee;border:0;padding:8px 13px;color:#045745;font:inherit;font-weight:650;cursor:pointer;border-radius:6px}
 .bar a{margin-left:auto}
 article{min-width:0;font-size:16px}
+.reading{max-width:72ch;margin-top:28px}
 article h2{margin-top:24px}
 article h2:first-child{margin-top:0}
 article ul,article ol{padding-left:23px}

@@ -41,11 +41,9 @@ For example, ask students to predict what happens when a sensor becomes noisier.
 
 ## Guides and releases
 
-These videos show the editor of release 2.0.1. Use the walkthrough above for the current editor.
+[EduStudio user guide](docs/studio/index.md) · [Make your first lesson](docs/studio/quick.md) · [Use your own materials](docs/studio/create.md) · [Make a narrated video](docs/studio/render.md) · [Share your lesson](docs/studio/publish.md)
 
-[![Open the MkDocs video guide](docs/studio/sample/guide.svg)](https://manim-course-kit-guide.mose-05.chatgpt.site/)
-
-[Quick course · PDF to narrated video](https://manim-course-kit-guide.mose-05.chatgpt.site/quick.html) · [Create a lesson](https://manim-course-kit-guide.mose-05.chatgpt.site/create.html) · **[Watch Studio generate a video](https://manim-course-kit-guide.mose-05.chatgpt.site/render.html)** · [Publish with captions](https://manim-course-kit-guide.mose-05.chatgpt.site/publish.html)
+The guide in this checkout follows **My courses**. The [older hosted video guide](https://manim-course-kit-guide.mose-05.chatgpt.site/) shows the 2.0.1 editor.
 
 [Development roadmap](ROADMAP.md) · [Current checkpoint](docs/progress.md) · [Upgrade and release guide](docs/release.md)
 

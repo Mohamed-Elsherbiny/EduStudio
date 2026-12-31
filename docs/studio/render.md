@@ -1,28 +1,21 @@
 ---
-title: Render a video
-heading: Render a video
+title: Make a narrated video
+heading: Make a narrated video
 label: 03 / RENDER
-film: render
-summary: Add narration, watch Manim build an MP4 and play all three scenes in Studio.
-alt: Studio checks three recordings, prepares a draft job, renders the chapter and plays the resulting video.
+sample_video: robot
+summary: Turn finished scenes into narrated slides and check the voice, captions and timing.
 ---
 
-## Add the sample voice
+## Make a draft
 
-[Download the three WAV files](sample/voice.zip). Extract **voice.zip** into the new lesson folder beside **streamlit_app.py**. The first file should be at:
+1. Open a finished lesson in **My courses** and find **Narrated videos** beside the editor. If Studio says **Finish this lesson to make its video**, complete the missing fields listed in **Share**.
+2. Choose a **Voice** and set **Quality** to **Draft · faster**. If prompted, allow the first download of the video tools and voice. This can take several GB and is separate from installing Ollama. You do not need a model or Copilot to render lesson text you already have.
+3. Click **Make video for this lesson**. You can keep editing other lessons, but leave Studio running.
+4. When the player appears, play the video. Check that each caption matches the narration, that the slides are readable, and that the pacing gives students time to think.
 
-    assets/audio/part01/S01_c01.wav
+## Revise and export
 
-The folder should also contain **S01_c02.wav** and **S01_c03.wav**. These are prerecorded synthetic lines for [robot.txt](sample/robot.txt). Use your own matching recordings if you change the text.
-
-## Build and preview
-
-1. Click **Refresh** in Studio. Enable **Guided workspace** if needed, then **Enable editing for this course**.
-2. Open **Narration**. Look for three green **recording** entries. If one is missing, check the file names and folder before continuing.
-3. Select **Build → chapter → draft**. Click **Prepare build job**.
-4. Check the planned actions. For this example you should see **Render and package chapters**. Approve only a course you trust, then choose **Approve … and start**.
-5. Wait for **succeeded**. The recording shortens the wait. Click **Preview**, scroll to the player and press **Play**.
-
-If the job fails, open **Jobs** and inspect the log. If you see **Everything in scope is up to date**, go straight to **Preview**.
-
-The finished file is **assets/video/part01/S01.mp4**. Switch from **draft** to **final** for a higher-resolution render.
+- **Change the lesson:** Editing its content hides the old video until you make it again. Play the new version before sharing.
+- **Make a sharper copy:** Choose **Final · 1080p** and select **Make this video again** if the lesson already has a video.
+- **Download the result:** In **Narrated videos**, choose **Video**, **Captions** or **Lesson website (.zip)**. [Choose a sharing format](publish.md).
+- **If a render fails:** Read the message in **Narrated videos**. If it reports a Manim setup problem, check the [platform prerequisites](https://docs.manim.community/en/stable/installation.html). You can still [share the text guide](publish.md#share-without-video).

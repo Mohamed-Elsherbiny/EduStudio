@@ -56,8 +56,8 @@ Unfinished plans stay on the home screen. Studio keeps its private copy of the f
 | Prepared by | What happens to your files |
 | --- | --- |
 | **GitHub Copilot** | The text and pictures are sent to GitHub Copilot and use your allowance. Needs the Copilot CLI signed in. |
-| **Ollama** | An open-source model runs on this computer. Install [Ollama](https://ollama.com), download a model such as `ollama pull qwen3:8b` and choose it from the list. |
-| **Another local server** | Uses a server on this computer with a chat completions address, such as LM Studio or llama.cpp. |
+| **Ollama** | A downloaded model runs on this computer. [Install Ollama and download a model](studio/quick.md#draft-with-ollama-optional), then choose it from the list. Studio lists downloaded models but does not install Ollama or pull models. |
+| **Another local server** | Start a local chat completions server such as LM Studio or llama.cpp. Enter its **Server address** (for example `http://127.0.0.1:1234/v1` for LM Studio) and the exact **Model name** exposed by the server. |
 
 Local models read text only. Long files are shortened to excerpts from every section, and Studio shows how much was read. Small models make more mistakes, especially in calculations. Studio never switches from a local model to an online one.
 

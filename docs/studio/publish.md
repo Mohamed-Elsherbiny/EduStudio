@@ -1,28 +1,28 @@
 ---
-title: Publish a lesson
-heading: Share the video lesson
-label: 04 / PUBLISH
-film: publish
-summary: Export the video and captions, test the student view and publish the folder.
-alt: Studio exports a static website with video and captions, followed by playback and practice in the learner view.
+title: Share your lesson
+heading: Share your lesson
+label: 04 / SHARE
+summary: Give students an offline reading guide, a narrated lesson website, or a video with captions.
 ---
 
-## Export the website
+## Share without video
 
-1. With editing enabled, select **Share → Static website**.
-2. Choose **Video and captions**, then **Prepare website → Download website**.
-3. Extract **site.zip** to an empty folder. Keep **index.html** and the **media** folder together.
+Finish every lesson, then open **Share** and choose **Download student guide (.html)**. Send the HTML file to students so they can open it in a browser. It includes practice answers, not videos or grade tracking.
 
-[Try the finished student lesson](demo/index.html). Play the video, seek to the final scene and select **11 m**. The recording shows the export and student check. Practice responses are ungraded.
+## Share a narrated lesson
 
-## Make the link public
+After [making a narrated video](render.md), choose the download that fits:
 
-Only publish material cleared for sharing. Review the text and the hosting plan first.
+- **Video** and **Captions**: upload the MP4 to your learning platform and attach the VTT file if your player supports captions.
+- **Lesson website (.zip)**: extract the ZIP, keeping **index.html** and the **media** folder together. Send the ZIP as-is for offline use, or publish the extracted folder with a static website host. It is an export of the selected lesson, not the whole course.
 
-1. Sign in to your Netlify team and open [Netlify Drop](https://app.netlify.com/drop).
-2. Drag in the extracted folder containing **index.html**. Leave the source project and any private files on your computer.
-3. Wait for deployment. Open the resulting HTTPS address in a private window. Check video playback and captions again before sharing the link.
+[Open the sample student lesson](demo/index.html). Play the video, turn captions on, and try the practice question. The website does not sign students in or record their answers.
 
-A 404 usually means you selected the parent folder. A missing video can mean the **media** folder was left out. For later updates use **Deploys** in the same project.
+## Make a website link
 
-[Netlify deployment help](https://docs.netlify.com/manage/projects/add-new-project/)
+1. Review the exported content for private material and publishing rights. Upload only the folder containing the exported **index.html** and **media** to a host your school or organisation approves, not the authoring project.
+2. Open the published HTTPS link in a private browser window. Check playback, captions and both practice answers. Share the link only after that check.
+
+If the page returns 404, check that **index.html** is at the root of what you uploaded. If the page loads without video, check that the **media** folder was uploaded with it.
+
+For a full course with accounts, submissions or grades, use the [complete-course guide](https://github.com/Mohamed-Elsherbiny/EduStudio/blob/main/docs/full-course-studio.md).

@@ -1,26 +1,26 @@
 ---
-title: Create a course
-heading: Create a course
-label: 02 / CREATE
-film: create
-summary: Import the robot example, review three scenes and add a question.
-alt: Guided course creation from a blank lesson to the saved robot position exercise.
+title: Use your own materials
+heading: Use your own materials
+label: 02 / YOUR MATERIALS
+summary: Choose the simplest path for one lesson or a whole course.
 ---
 
-## Open Studio
+## One lesson from notes or a PDF
 
-Download the [source ZIP](https://github.com/Mohamed-Elsherbiny/manim-course-kit/archive/refs/tags/v2.0.1.zip) and install [uv](https://docs.astral.sh/uv/). Extract the project and run this in the folder containing `pyproject.toml`. This includes the render tools for the next step.
+1. In **My courses**, choose **New blank course**. Give the course a name, then give the first lesson a title and one learning goal.
+2. Open **Start from notes or a PDF**. Paste a short passage into **Source notes**, or upload a searchable PDF up to 25 MB. Studio reads the first 20 pages and at most 24,000 characters. For a scanned page, paste text you already have instead.
+3. Keep only the material needed for the goal. For a manual draft, use one idea per line: 1–12 lines, up to 300 characters each. Select **Use … lines as scenes**. To draft with a local model instead, follow [Draft with Ollama](quick.md#draft-with-ollama-optional). Apply or copy notes before leaving the lesson; unapplied notes are temporary.
+4. Add a question that checks the learning goal. Make the wrong choice a plausible mistake and use the explanation to show why the right answer works. In **Student preview**, try both choices. Wait for **Saved locally** before you leave.
 
-    uv run --locked --no-dev --extra factory --extra render course-kit studio --edit
+Use **Add lesson** to continue in the same course. If this is your first time, [try the sample PDF first](quick.md).
 
-If Manim installation fails, check the [platform prerequisites](https://docs.manim.community/en/stable/installation.html). Keep the terminal open.
+## A course from several files
 
-## Follow the recording
+1. In **My courses**, choose **Create from my material**. Add the slides, notebooks, documents or other files you want to teach from. Remove private material and check that Studio can read each file.
+2. Describe your audience and what they should learn. Under **Prepared by**, choose who reads your material: **GitHub Copilot**, **Ollama**, or **Another local server** such as LM Studio. With a local server, use its local chat address and exact model name. Studio does not fall back from a local model to Copilot.
+3. Suggest a plan, then review the proposed sections, lessons and assumptions before choosing how to build it.
 
-1. Choose **Create a lesson → Guided course**. Enter **Robot position estimation** and the goal **Update a position estimate using a Kalman gain.**
-2. Save [robot.txt](sample/robot.txt). Leave **Teaching notes** empty. Upload the file and click **Extract text locally**.
-3. Keep **My own notes**. Choose **Use one scene per line**. Keep the three lines unchanged to match the supplied audio.
-4. Ask **What is the updated position?** Enter **11 m** as correct and **14 m** as the alternative. Explain that 10 + 0.25 × (14 − 10) = 11 m.
-5. Click **Approve and save course**. Note the new lesson folder under **Course Kit** in your home directory.
+- **Quick lessons** gives you editable lesson text and optional narrated slides. Use it if you want to stay local and avoid Copilot.
+- **Animated course** makes custom Manim animations and requires Copilot. Choose it only if you want that workflow.
 
-The lesson is saved when you see **Prediction** and **Reflection**. Next, add the voice files and render it.
+See the [My courses reference](https://github.com/Mohamed-Elsherbiny/EduStudio/blob/main/docs/course-library.md) for supported file types, course settings and model choices.

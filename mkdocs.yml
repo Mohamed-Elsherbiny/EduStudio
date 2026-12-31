@@ -1,5 +1,5 @@
 site_name: EduStudio
-site_description: Create, render and share a narrated Manim lesson.
+site_description: Make, check, narrate and share a lesson in the current EduStudio editor.
 docs_dir: docs/studio
 use_directory_urls: false
 plugins: []
@@ -8,7 +8,7 @@ theme:
   custom_dir: docs/studio-theme
 nav:
   - Overview: index.md
-  - Quick course: quick.md
-  - Create: create.md
+  - First lesson: quick.md
+  - Your materials: create.md
   - Render: render.md
-  - Publish: publish.md
+  - Share: publish.md
