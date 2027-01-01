@@ -332,9 +332,12 @@ class FullCourses:
         return {key: info[key] for key in ("id", "title", "status", "ready", "total")}
 
     def _status(self, folder):
+        # A worker can finish between reads. Observe activity first so an idle result
+        # uses the final job and factory state, never a stale running snapshot.
+        active = orchestration.active_job(folder)
         state, record = factory_runs.factory_state(folder), _record(folder)
         jobs = self._jobs(folder)
-        job, active = jobs[0] if jobs else None, orchestration.active_job(folder)
+        job = jobs[0] if jobs else None
         steps = state["steps"]
         running = [(e.get("updated", ""), s) for s, e in steps.items() if e["status"] == "running"] if active else []
         current = max(running)[1] if running else ""

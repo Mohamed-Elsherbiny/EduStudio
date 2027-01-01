@@ -108,6 +108,27 @@ def launch(full, course, action, **data):
     return review
 
 
+def test_worker_finishes_during_status_poll(made, monkeypatch):
+    from types import SimpleNamespace
+
+    full, course, _ = made
+    finished = False
+
+    def observe_exit(folder):
+        nonlocal finished
+        finished = True
+        return None
+
+    def snapshot(folder):
+        status = "succeeded" if finished else "running"
+        return [SimpleNamespace(status=status, job_id="sample", error="", steps=[SimpleNamespace(message="")])]
+
+    monkeypatch.setattr(full_courses.orchestration, "active_job", observe_exit)
+    monkeypatch.setattr(full, "_jobs", snapshot)
+    monkeypatch.setattr(full_courses, "read_log", lambda *args: ("", 0))
+    assert full._status(full.root / course)["status"] == "review"
+
+
 def test_plan_to_complete_course(made):
     full, course, key = made
     root = full.root / course
