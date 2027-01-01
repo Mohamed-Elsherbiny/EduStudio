@@ -237,6 +237,9 @@ class FakeMedia:
     def frames(self, part, chapter):
         return [f"build/frames/{chapter}_0001.0s.png"]
 
+    def layout_problems(self, part, chapter):
+        return []
+
 
 def _course(tmp_path: Path) -> Path:
     course = tmp_path / "course"
@@ -260,7 +263,11 @@ def _script(review_changes_scene: bool = False):
             _, pid, cid = step_id.split(":")
             with (course / "animations" / f"{pid}.py").open("a", encoding="utf-8") as f:
                 f.write(f"# {cid}\n")
-        elif step_id.startswith("review:") and review_changes_scene:
+        elif step_id.startswith("review:"):
+            (course / "docs/reviews").mkdir(parents=True, exist_ok=True)
+            (course / "docs/reviews/S01_frames.md").write_text("S01_0001.0s.png is clear", encoding="utf-8")
+            if not review_changes_scene:
+                return "reviewed"
             with (course / "animations" / "part01.py").open("a", encoding="utf-8") as f:
                 f.write("# layout fix\n")
         return f"did {step_id}"
@@ -367,6 +374,57 @@ def test_revise_rerenders_only_chapters_whose_scene_or_narration_changed(tmp_pat
     factory = Factory(course, ScriptedAgent(revise_scene), Settings(review_frames=False), media=media, **kwargs)
     assert factory.revise("Shorter intro") == ["S01"]
     assert ("render", "S01", "draft") in media.calls and factory.state.data["revisions"] == 2
+
+
+def test_layout_problems_go_back_to_the_agent_until_the_render_is_clean(tmp_path):
+    course = _course(tmp_path)
+
+    class Crowded(FakeMedia):
+        def layout_problems(self, part, chapter):
+            fixed = "# moved label" in (course / "animations/part01.py").read_text(encoding="utf-8")
+            return [] if fixed else ['c02, 12.4 s: "Satellite" and "ECEF" overlap']
+
+    def script(step_id, prompt, course):
+        if step_id.startswith("layout:"):
+            with (course / "animations/part01.py").open("a", encoding="utf-8") as f:
+                f.write("# moved label\n")
+        return _script()(step_id, prompt, course)
+
+    agent, media = ScriptedAgent(script), Crowded()
+    kwargs = {"gate": lambda _: [], "log": lambda _: None}
+    factory = Factory(course, agent, Settings(), media=media, **kwargs)
+    factory.preview()
+    assert agent.calls[-2:] == ["review:part01:S01", "layout:part01:S01"]
+    assert media.calls.count(("render", "S01", "draft")) == 2
+    for name in ("review_part01_S01", "layout_part01_S01_fix1"):
+        prompt = (course / f"build/factory/prompts/{name}.md").read_text(encoding="utf-8")
+        assert '"Satellite" and "ECEF" overlap' in prompt
+    assert factory.state.steps["layout:part01:S01"]["open_problems"] == []
+
+
+def test_old_review_notes_do_not_pass_and_open_problems_are_reported(tmp_path):
+    course = _course(tmp_path)
+    notes = course / "docs/reviews/S01_frames.md"
+    notes.parent.mkdir(parents=True)
+    notes.write_text("S01_0001.0s.png was fine last time", encoding="utf-8")
+
+    class Crowded(FakeMedia):
+        def layout_problems(self, part, chapter):
+            return ['c01, 1.0 s: a line or arrow runs through "craft"']
+
+    def lazy(step_id, prompt, course):
+        return "nothing to do" if step_id.startswith("review:") else _script()(step_id, prompt, course)
+
+    agent = ScriptedAgent(lazy)
+    kwargs = {"gate": lambda _: [], "log": lambda _: None}
+    factory = Factory(course, agent, Settings(max_fix_rounds=2), media=Crowded(), **kwargs)
+    factory.preview()
+    assert not notes.exists() and agent.calls.count("layout:part01:S01") == 2
+    prompt = (course / "build/factory/prompts/layout_part01_S01_fix1.md").read_text(encoding="utf-8")
+    assert "do not describe S01_0001.0s.png" in prompt
+    assert 'part01/S01: c01, 1.0 s: a line or arrow runs through "craft"' in factory.report().read_text(
+        encoding="utf-8"
+    )
 
 
 def test_stopping_after_the_visual_review_keeps_the_video_marked_as_outdated(tmp_path):

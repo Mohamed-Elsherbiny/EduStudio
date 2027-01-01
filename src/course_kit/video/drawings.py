@@ -152,6 +152,68 @@ def ship():
     return _made(rudder, mast, hull, funnel, deck, hull=hull, deck=deck, rudder=rudder)
 
 
+def ship_above():
+    hull = _poly(
+        [(-1.8, 0.48), (0.7, 0.55), (1.35, 0.4), (1.95, 0), (1.35, -0.4), (0.7, -0.55), (-1.8, -0.48)], RED, 0.12
+    )
+    deck = VGroup(
+        _box(2.3, 0.68, SAND, (-0.35, 0), 0.08, stroke=LIGHT),
+        _box(1.0, 0.56, LIGHT, (-0.75, 0), 0.06, stroke=STEEL),
+        _box(0.16, 0.8, SKY, (-0.16, 0), 0.04, stroke=STEEL),
+        _disc(0.15, BLUE, (-0.9, 0)),
+    )
+    return _made(hull, deck, hull=hull, deck=deck)
+
+
+def ship_behind():
+    hull = _poly([(-0.95, 0.1), (0.95, 0.1), (0.7, -0.75), (-0.7, -0.75)], RED, 0.12)
+    deck = VGroup(
+        _rod((0, 1.2), (0, 1.7), STEEL, 4),
+        _box(0.36, 0.5, BLUE, (0, 1.1)),
+        _box(1.45, 0.45, LIGHT, (0, 0.33), stroke=STEEL),
+        _box(1.05, 0.4, LIGHT, (0, 0.75), stroke=STEEL),
+        *[_box(0.2, 0.18, SKY, (x, 0.77), stroke=STEEL, line=1) for x in (-0.32, 0, 0.32)],
+    )
+    return _made(deck, hull, hull=hull, deck=deck)
+
+
+def airplane_above():
+    wings = VGroup(
+        *[_poly([(0.55, s * 0.15), (-0.35, s * 1.7), (-0.7, s * 1.7), (-0.35, s * 0.15)], BLUE) for s in (-1, 1)]
+    )
+    tail = VGroup(
+        *[_poly([(-1.3, s * 0.1), (-1.75, s * 0.65), (-1.98, s * 0.65), (-1.8, s * 0.1)], BLUE) for s in (-1, 1)]
+    )
+    outline = [(-1.95, 0.06), (-1.4, 0.2), (1.3, 0.2), (1.75, 0.12), (1.95, 0)]
+    body = _poly([*outline, *[(x, -y) for x, y in reversed(outline[:-1])]], LIGHT, 0.06, stroke=STEEL)
+    window = _poly([(1.35, 0.13), (1.6, 0.09), (1.6, -0.09), (1.35, -0.13)], BLUE, line=0)
+    return _made(wings, tail, body, window, body=body, wings=wings, tail=tail)
+
+
+def airplane_behind():
+    wings = VGroup(
+        *[_poly([(s * 0.25, -0.12), (s * 1.9, 0.14), (s * 1.9, 0.2), (s * 0.25, 0.04)], BLUE) for s in (-1, 1)]
+    )
+    engines = VGroup(*[_disc(0.15, STEEL, (s * 0.85, -0.16)) for s in (-1, 1)])
+    tail = VGroup(
+        _poly([(-0.05, 0.25), (-0.03, 1.05), (0.03, 1.05), (0.05, 0.25)], BLUE), _box(1.2, 0.07, BLUE, (0, 0.38))
+    )
+    body = VGroup(_disc(0.34, LIGHT, stroke=STEEL), _disc(0.1, STEEL, line=0))
+    return _made(wings, engines, tail, body, body=body, wings=wings, tail=tail)
+
+
+def car_above():
+    tyres = VGroup(*[_box(0.5, 0.16, DARK, (x, y), 0.05) for x in (-0.95, 0.95) for y in (-0.72, 0.72)])
+    body = _box(3.5, 1.4, RED, radius=0.35)
+    roof = _box(1.3, 1.05, RED, (-0.2, 0), 0.12)
+    glass = VGroup(
+        _poly([(0.45, 0.5), (0.85, 0.58), (0.85, -0.58), (0.45, -0.5)], SKY),
+        _poly([(-0.85, 0.48), (-1.15, 0.54), (-1.15, -0.54), (-0.85, -0.48)], SKY),
+    )
+    lamps = VGroup(*[_box(0.1, 0.26, AMBER, (1.67, y), line=1) for y in (-0.42, 0.42)])
+    return _made(tyres, body, lamps, glass, roof, body=body, tyres=tyres)
+
+
 def submarine():
     propeller = VGroup(*[_oval(0.14, 0.42, STEEL, (-1.85, s * 0.2), line=1) for s in (-1, 1)])
     hull = _oval(3.4, 1.1, AMBER)
@@ -282,6 +344,15 @@ DRAWINGS = {
     "tree": tree,
     "truck": truck,
     "wind-turbine": wind_turbine,
+}
+
+
+# Seen from above, vehicles face right, so starboard points down the screen. Seen from behind,
+# starboard points right and a roll to starboard is a clockwise rotation.
+VIEWS = {
+    "airplane": {"above": airplane_above, "behind": airplane_behind},
+    "car": {"above": car_above},
+    "ship": {"above": ship_above, "behind": ship_behind},
 }
 
 

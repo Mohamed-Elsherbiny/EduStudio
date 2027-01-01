@@ -33,6 +33,12 @@ Build, in this order:
       `VGroup` with named pieces. Do this for the chapter's main objects, and whenever a part moves
       or the geometry matters. Use several shapes, so that a learner recognises it without the label.
    c. The ready-made pictures in the same list, only for secondary or background things.
+   Lay out each beat so that nothing collides: labels beside their objects with `next_to`, no arrow through a
+   label, no object over the origin or axes it explains, and no heading left from an earlier beat. The factory
+   measures this. Choose the view that shows the axes: `self.picture("ship", view="above")` for heading, surge and
+   sway (starboard points down the screen), `view="behind"` for roll (`Rotate(ship, -angle)` rolls to starboard),
+   the side view for pitch. Group an object with its axes and rotate the group about its origin. Show the motion
+   the narration describes in every beat that describes one, with more than a fade.
    Bring drawings in with `Create` or `DrawBorderThenFill`. Keep equations, axes and plots where they
    carry the idea, attached to the object they describe. This replaces any older rule that allows
    basic shapes only.

@@ -24,7 +24,52 @@ def caption_bounds(style=None):
     return [x / width, y / height, (x + w) / width, (y + h) / height]
 
 
-def geometry(objects, background, captions=None):
+def _measured(sample):
+    extra = (sample.get("strokes", ()), sample.get("pictures", ()))  # absent in older timing files
+    return geometry(sample["objects"], sample["background"], sample["captions"], *extra)
+
+
+def _inner(box):
+    """A text box without its margins, so that touching the edge is fine."""
+    x0, y0, x1, y1 = box
+    dx, dy = 0.06 * (x1 - x0), 0.2 * (y1 - y0)
+    return x0 + dx, y0 + dy, x1 - dx, y1 - dy
+
+
+def _covered(box, outline):
+    """The share of a text box inside the convex outline of a picture."""
+    x0, y0, x1, y1 = box
+    points = outline
+    for axis, limit, sign in ((0, x0, 1), (0, x1, -1), (1, y0, 1), (1, y1, -1)):
+        kept = []
+        for a, b in zip(points, points[1:] + points[:1], strict=True):
+            da, db = sign * (a[axis] - limit), sign * (b[axis] - limit)
+            if da >= 0:
+                kept.append(a)
+            if da * db < 0:
+                t = da / (da - db)
+                kept.append([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])])
+        points = kept
+    area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(points, points[1:] + points[:1], strict=True))
+    size = (x1 - x0) * (y1 - y0)
+    return abs(area) / 2 / size if size > 0 else 0
+
+
+def _crosses(stroke, box):
+    """Whether a straight stroke runs through a text box."""
+    x0, y0, x1, y1 = _inner(box)
+    enter, leave = 0.0, 1.0
+    for start, end, low, high in ((stroke[0], stroke[2], x0, x1), (stroke[1], stroke[3], y0, y1)):
+        if abs(end - start) < 1e-9:
+            if not low < start < high:
+                return False
+            continue
+        a, b = sorted(((low - start) / (end - start), (high - start) / (end - start)))
+        enter, leave = max(enter, a), min(leave, b)
+    return enter < leave
+
+
+def geometry(objects, background, captions=None, strokes=(), pictures=()):
     if captions is None:
         captions = caption_bounds()
 
@@ -42,10 +87,61 @@ def geometry(objects, background, captions=None):
         a, b = sorted([luminance(background), luminance(obj["color"])])
         if (b + 0.05) / (a + 0.05) < 3:
             yield "contrast", str(i)
+        if any(_crosses(stroke, box) for stroke in strokes):
+            yield "crossed", str(i)
+        for picture in pictures:
+            if picture["id"] != obj.get("picture") and _covered(box, picture["outline"]) > 0.01:
+                yield "covered", str(i)
+                break
     for (i, a), (j, b) in combinations(enumerate(objects), 2):
         a, b = a["box"], b["box"]
         if intersection(a, b) > 0.15 * min(intersection(a, a), intersection(b, b)):
             yield "overlap", f"{i},{j}"
+
+
+def strokes(scene):
+    """Arrows and straight lines outside axes, as normalized ``[x0, y0, x1, y1]``."""
+    from manim import Line, NumberLine
+    from manim.mobject.graphing.coordinate_systems import CoordinateSystem
+
+    def lines(obj):
+        if isinstance(obj, (NumberLine, CoordinateSystem)):
+            return
+        if isinstance(obj, Line):
+            yield obj
+            return
+        for child in obj.submobjects:
+            yield from lines(child)
+
+    w, h = scene.camera.frame_width, scene.camera.frame_height
+    result = []
+    for group in scene.mobjects:
+        for line in lines(group):
+            if line.has_points() or line.submobjects:
+                (ax, ay, _), (bx, by, _) = line.get_start(), line.get_end()
+                result.append([round(float(v), 5) for v in (0.5 + ax / w, 0.5 - ay / h, 0.5 + bx / w, 0.5 - by / h)])
+    return result
+
+
+def outlines(scene):
+    """The convex outline of every ``NarratedScene.picture`` on screen, in normalized coordinates."""
+    import numpy as np
+    from scipy.spatial import ConvexHull, QhullError
+
+    w, h = scene.camera.frame_width, scene.camera.frame_height
+    result = {}
+    for group in scene.mobjects:
+        for obj in group.get_family():
+            key = getattr(obj, "picture_id", None)
+            if key is None:
+                continue
+            points = np.vstack([obj.get_all_points(), np.empty((0, 3))])[:, :2]
+            try:
+                points = points[ConvexHull(points).vertices]
+            except (QhullError, ValueError):  # nothing drawn yet, or shrunk to a line
+                continue
+            result[key] = [[round(float(0.5 + x / w), 4), round(float(0.5 - y / h), 4)] for x, y in points]
+    return [dict(id=key, outline=outline) for key, outline in result.items()]
 
 
 def capture(scene):
@@ -65,8 +161,10 @@ def capture(scene):
             if obj.width <= 0 or obj.height <= 0:
                 continue
             x, y, _ = obj.get_center()
+            owner = getattr(obj, "picture_label", None)
             result.append(
                 dict(
+                    **({} if owner is None else {"picture": owner}),
                     box=[
                         round(v, 5)
                         for v in (
@@ -78,6 +176,7 @@ def capture(scene):
                     ],
                     size=round(float(obj.font_size), 2),
                     color=obj.get_color().to_hex(),
+                    text=str(getattr(obj, "original_text", None) or getattr(obj, "tex_string", ""))[:60],
                 )
             )
     return result
@@ -105,11 +204,42 @@ def inspect(timing, exceptions=None):
             add("unmeasured", "render again for geometry")
         seen = set()
         for sample in cue.get("layout", []):
-            for issue in geometry(sample["objects"], sample["background"], sample["captions"]):
+            for issue in _measured(sample):
                 if issue not in seen:
                     add(*issue, at=sample["time"])
                     seen.add(issue)
     return findings
+
+
+PROBLEMS = {
+    "overlap": "{} overlap",
+    "crossed": "a line or arrow runs through {}",
+    "covered": "a picture overlaps {}",
+    "clipping": "{} is cut off at the frame edge",
+    "captions": "{} is in the caption area",
+    "small_type": "{} is too small to read",
+    "contrast": "{} has too little contrast with the background",
+}
+
+
+def layout_problems(timing, exceptions=None):
+    """Layout problems a viewer has time to notice, named by their text. Short fades are left out."""
+    exceptions = exceptions or {}
+    lines = []
+    for cue in timing["cues"]:
+        samples = cue.get("layout", [])
+        seen = {}
+        for number, sample in enumerate(samples):
+            found = _measured(sample)
+            for kind, detail in found:
+                if exceptions.get(f"{cue['cue']}/{kind}/{detail}"):
+                    continue
+                names = [sample["objects"][int(i)].get("text") or "a label" for i in detail.split(",")]
+                seen.setdefault((kind, " and ".join(f'"{n}"' for n in names)), []).append(number)
+        for (kind, names), at in seen.items():
+            if len(at) >= 3 or at[-1] == len(samples) - 1:
+                lines.append(f"{cue['cue']}, {samples[at[0]]['time']:.1f} s: {PROBLEMS[kind].format(names)}")
+    return lines
 
 
 def audit(root, chapter):

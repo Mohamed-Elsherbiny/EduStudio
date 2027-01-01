@@ -1,7 +1,7 @@
 {
   "ignore": {"en": ["data set", "training set", "train and test", "a train set", "light year", "driving force", "crane fly", "on the other hand", "bank angle", "control surface", "phone number", "fire rate", "home position", "water line", "gear ratio of", "real world", "world frame", "world coordinates", "sea level", "in the long run", "in time", "at the same time", "time constant", "of course", "car park", "tree diagram", "decision tree", "binary tree", "search tree", "hot dog", "hill climbing", "ball bearing", "star connection", "tire of", "drug store", "chain rule", "ground truth"], "fr": ["en même temps", "tout le monde", "niveau de la mer", "temps constant", "arbre de décision", "de l'argent colloïdal", "base orthonormée", "au fur et à mesure", "voiture-balai", "but de", "feu vert", "en feu"]},
   "pictures": {
-    "car": {"source": "automobile", "parts": ["body", "wheels"], "move": true, "flip": true, "en": ["car", "automobile", "vehicle"], "fr": ["voiture", "automobile", "véhicule"]},
+    "car": {"source": "automobile", "parts": ["body", "wheels"], "views": ["above"], "move": true, "flip": true, "en": ["car", "automobile", "vehicle"], "fr": ["voiture", "automobile", "véhicule"]},
     "taxi": {"source": "taxi", "move": true, "flip": true, "en": ["taxi", "cab"], "fr": ["taxi"]},
     "truck": {"source": "delivery-truck", "parts": ["cargo", "wheels"], "move": true, "flip": true, "en": ["truck", "lorry", "van"], "fr": ["camion", "camionnette"]},
     "bus": {"source": "bus", "move": true, "flip": true, "en": ["bus", "buses"], "fr": ["bus", "autobus"]},
@@ -12,11 +12,11 @@
     "racing-car": {"source": "racing-car", "move": true, "flip": true, "en": ["racing car", "race car"], "fr": ["voiture de course"]},
     "ambulance": {"source": "ambulance", "move": true, "flip": true, "en": ["ambulance"], "fr": ["ambulance"]},
     "tractor": {"source": "tractor", "move": true, "flip": true, "en": ["tractor"], "fr": ["tracteur"]},
-    "airplane": {"source": "airplane", "parts": ["body", "wings", "tail"], "move": true, "en": ["airplane", "aeroplane", "aircraft", "plane flies", "plane lands", "by plane", "jet"], "fr": ["avion", "aéronef"]},
+    "airplane": {"source": "airplane", "parts": ["body", "wings", "tail"], "views": ["above", "behind"], "move": true, "en": ["airplane", "aeroplane", "aircraft", "plane flies", "plane lands", "by plane", "jet"], "fr": ["avion", "aéronef"]},
     "helicopter": {"source": "helicopter", "move": true, "flip": true, "en": ["helicopter"], "fr": ["hélicoptère"]},
     "rocket": {"source": "rocket", "parts": ["flame", "body"], "move": true, "en": ["rocket", "spacecraft", "space shuttle"], "fr": ["fusée", "vaisseau spatial"]},
     "drone": {"source": "own", "parts": ["rotors", "camera", "body"], "move": true, "en": ["drone", "quadcopter", "quadrotor", "UAV"], "fr": ["drone", "quadricoptère"]},
-    "ship": {"source": "ship", "parts": ["hull", "deck", "rudder"], "move": true, "flip": true, "en": ["ship", "vessel", "marine craft", "surface craft"], "fr": ["navire", "bateau", "paquebot"]},
+    "ship": {"source": "ship", "parts": ["hull", "deck", "rudder"], "views": ["above", "behind"], "move": true, "flip": true, "en": ["ship", "vessel", "marine craft", "surface craft"], "fr": ["navire", "bateau", "paquebot"]},
     "sailboat": {"source": "sailboat", "move": true, "en": ["sailboat", "sailing boat", "yacht"], "fr": ["voilier"]},
     "boat": {"source": "speedboat", "move": true, "flip": true, "en": ["boat", "speedboat", "motorboat"], "fr": ["vedette", "canot"]},
     "submarine": {"source": "own", "parts": ["hull", "propeller"], "move": true, "en": ["submarine", "underwater vehicle", "AUV", "ROV"], "fr": ["sous-marin"]},

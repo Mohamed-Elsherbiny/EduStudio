@@ -52,6 +52,10 @@ class FitTheModel(PartNScene):
      `VGroup` with named pieces. Do this for main objects, moving parts and exact geometry.
   3. The other, ready-made pictures in that list, for background things only.
 - Bring drawings in with `Create` or `DrawBorderThenFill`. Vehicles face right; `.flip()` turns them.
+- Choose the view that shows the axes: `view="above"` for heading (starboard points down the screen),
+  `view="behind"` for roll, the side view for pitch. Group an object with its axes and rotate them together.
+- Show the motion the narration describes, with more than a fade. Keep labels beside their objects, and
+  arrows out of the labels. Remove a heading when its beat ends.
 - Original drawings only; one meaning per accent color and a label or marker besides color.
 
 ## Check
@@ -59,6 +63,7 @@ class FitTheModel(PartNScene):
 ```powershell
 uv run course-kit render --part <part> --chapter <id>                 # draft 854x480@15 + package
 uv run course-kit frames assets/video/<part>/<id>.mp4 5 20 40 60      # PNGs in build/frames
+uv run course-kit quality --part <part> --chapter <id>                # overlaps, crossed labels, clipping
 ```
 
 Look at the frames (overlaps, clipping, text over the caption area, unreadable labels) before

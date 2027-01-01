@@ -92,7 +92,10 @@ def test_guided_lesson_draws_what_it_names(tmp_path, monkeypatch):
     with tempconfig({"dry_run": True, "quality": "low_quality", "media_dir": str(tmp_path / "media")}):
         Lesson().render()
     assert [d[:2] for d in drawn] == [("robot", "robot"), ("person", "person"), ("ship", "ship")]
+    from course_kit.quality import layout_problems
+
     timing = json.loads(next((root / "build/timings").rglob("S01.json")).read_text(encoding="utf-8"))
+    assert len(timing["cues"][0]["layout"][-1]["pictures"]) == 2 and layout_problems(timing) == []
     assert timing["cues"][0]["start"] < drawn[1][2] < timing["cues"][0]["end"]
 
 
@@ -100,7 +103,11 @@ def test_manim_drawings(course_root, tmp_path):
     pytest.importorskip("manim")
     from manim import RIGHT, VGroup
 
-    from course_kit.video.drawings import DRAWINGS, travel
+    from course_kit.video.drawings import DRAWINGS, VIEWS, travel
+
+    views = {name: set(entry["views"]) for name, entry in INDEX["pictures"].items() if "views" in entry}
+    assert {name: set(drawn) for name, drawn in VIEWS.items()} == views
+    assert all(draw().parts for drawn in VIEWS.values() for draw in drawn.values())
 
     listed = {name: entry["parts"] for name, entry in INDEX["pictures"].items() if "parts" in entry}
     built = {name: draw() for name, draw in DRAWINGS.items()}

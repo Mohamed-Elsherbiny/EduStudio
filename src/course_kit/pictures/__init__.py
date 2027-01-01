@@ -99,7 +99,8 @@ def command(args) -> int:
         if any(query in text.casefold() for text in (name, *words)):
             line = f"{name:16} {', '.join(entry.get('en', ['course picture']))}"
             if drawn(name, root):
-                line += f"  [Manim drawing, parts: {', '.join(entry['parts']) or 'none'}]"
+                views = f"; views: {', '.join(entry['views'])}" if entry.get("views") else ""
+                line += f"  [Manim drawing, parts: {', '.join(entry['parts']) or 'none'}{views}]"
             rows.append(line)
     print("\n".join(rows) or f"No picture for {args.word!r}. Add {COURSE_FOLDER / 'NAME.svg'} to the course.")
     return int(not rows)
