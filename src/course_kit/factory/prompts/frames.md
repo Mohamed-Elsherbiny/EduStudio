@@ -8,7 +8,8 @@ $frames
 View every frame (they are images; open them with your file viewing tool). Look for: text or
 formulas overlapping each other or the plot, content cut off at the frame edges, content in the
 bottom caption band (below `CAPTION_SAFE_Y`), text too small to read at 854x480, leftovers from a
-previous beat, empty or nearly empty frames, labels missing from curves, colors used without a
+previous beat, empty or nearly empty frames, frames with only text although the narration names a real object, a dot,
+circle or box standing in for one (draw it from Manim shapes or with `self.picture(...)`, see `uv run course-kit pictures`), labels missing from curves, colors used without a
 label, and text not in $language_name.
 
 If you find problems, fix `animations/$part_id.py` (and the narration only when a beat must

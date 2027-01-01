@@ -22,6 +22,20 @@ Build, in this order:
    outline, for example `sources/md/notes.md.md`).
 3. The scene class in `animations/$part_id.py` (a `NarratedScene` with `part_id`/`chapter_id`,
    one `with self.cue(...)` block per cue, content above `CAPTION_SAFE_Y`).
+   Draw the real things. Whenever the narration names an object, vehicle, place, device, animal or
+   person, draw it and animate what the narration says: the ship sails along its path and rolls with
+   its axes, the wheels turn, the satellite sends a line to the receiver. Never use a dot, circle or
+   plain box as a stand-in for a real object. Choose in this order:
+   a. `self.picture("car", height=1.8, label="...")` when `uv run course-kit pictures` marks it as a
+      `Manim drawing`. Its movable pieces are in `car[0].parts["wheels"]`; `travel(car, RIGHT * 3)`
+      from `course_kit.video.drawings` drives it with rolling wheels.
+   b. Your own drawing from Manim shapes, as a function in `animations/common.py` that returns a
+      `VGroup` with named pieces. Do this for the chapter's main objects, and whenever a part moves
+      or the geometry matters. Use several shapes, so that a learner recognises it without the label.
+   c. The ready-made pictures in the same list, only for secondary or background things.
+   Bring drawings in with `Create` or `DrawBorderThenFill`. Keep equations, axes and plots where they
+   carry the idea, attached to the object they describe. This replaces any older rule that allows
+   basic shapes only.
 4. The activity in `src/$package/ui/` registered in `render_lab`, with an AppTest test.
 5. The chapter's coding `exercises` as the guide below says, checked with
    `uv run course-kit exercises check --part $part_id`.

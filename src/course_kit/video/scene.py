@@ -22,6 +22,7 @@ from contextlib import ExitStack, contextmanager
 import numpy as np
 from manim import DOWN, LEFT, RIGHT, UP, Axes, Dot, MathTex, Scene, Text, VGroup, VMobject, config
 
+from course_kit import pictures
 from course_kit.narration.tts import cue_audio_info
 from course_kit.registry import CUE_PAD, WORDS_PER_SECOND, load_part, project_root
 from course_kit.storyboard import load_storyboard, placement
@@ -190,6 +191,32 @@ class NarratedScene(Scene):
         if fades:
             self.play(*fades, run_time=0.4)
         return minimum
+
+    def picture(self, name: str, height: float = 1.8, width: float | None = None, label: str = "") -> VGroup:
+        """A drawing of a real object, such as ``self.picture("ship", label="vessel")``, to place and
+        animate like any other mobject. ``course-kit pictures`` lists the names. Item 0 is the drawing and
+        fits inside ``height`` and ``width``; item 1 is the label below it. Vehicles face right.
+
+        Objects built from Manim shapes come first and name their movable pieces, for example
+        ``car[0].parts["wheels"]``. The others are ready-made artwork without parts."""
+        from manim import SVGMobject
+
+        from course_kit.video.drawings import DRAWINGS
+
+        root = project_root()
+        source = pictures.path(name, root)
+        if pictures.drawn(name, root):
+            art = DRAWINGS[name]()
+        else:
+            self.record_input(source)
+            art = SVGMobject(str(source), use_svg_cache=False)
+        art.scale_to_fit_height(height)
+        if width and art.width > width:
+            art.scale_to_fit_width(width)
+        group = VGroup(art)
+        if label:
+            group.add(prose(label, 24, FG).next_to(art, DOWN, buff=0.2))
+        return group
 
     def record_input(self, path) -> None:
         """Record a data file the scene reads (for example a generated dataset): editing it makes the

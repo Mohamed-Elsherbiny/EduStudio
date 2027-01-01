@@ -15,6 +15,7 @@ Author and publish (run inside a course, or set COURSE_ROOT):
     edustudio narrate setup|status|lexicon|preview|generate ...
     edustudio render|package|probe|frames ...             Manim rendering and video packaging
     edustudio media plan|update ...                       incremental media builds
+    edustudio pictures [WORD]                             objects a scene can draw (car, ship, person)
     edustudio tools list|describe|run ...                 educational tool registry
     edustudio jobs list|show|log|cancel|resume ...        approved background jobs
     edustudio deploy|static-site|handouts|editions|distribution ...   packaging and publishing
@@ -63,6 +64,7 @@ def build_parser(
         media_cli,
         migrate,
         narrate_cli,
+        pictures,
         quality,
         recovery,
         render_cli,
@@ -85,6 +87,7 @@ def build_parser(
     visuals.add_parsers(sub)
     canva_sync.add_parsers(sub)
     storyboard.add_parsers(sub)
+    pictures.add_parsers(sub)
     benchmark.add_parsers(sub)
     quality.add_parsers(sub)
     recovery.add_parsers(sub)

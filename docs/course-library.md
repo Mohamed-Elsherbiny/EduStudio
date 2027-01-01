@@ -20,7 +20,7 @@ Then choose what to make.
 
 | | Animated course | Quick lessons |
 | --- | --- | --- |
-| Videos | Manim animations made for each topic, with narration | Narrated slides of the lesson text |
+| Videos | Manim animations made for each topic, with narration | Narrated lesson text with pictures of the things it names |
 | Practice | Interactive activities, questions and coding exercises | A question and coding exercises |
 | Changes | Describe them to Copilot | Edit the text yourself |
 | Written by | GitHub Copilot | GitHub Copilot or a model on your computer |
@@ -81,7 +81,7 @@ You can keep editing while it works. A lesson you change meanwhile is left alone
 4. Choose **Make video for this lesson** or make all missing videos. You can keep editing, but keep Studio running.
 5. Watch the video in the panel or the student preview. Download the MP4, the captions or a lesson website as a ZIP.
 
-Each scene becomes a narrated, captioned Manim slide that shows its text. For drawings and animations make an [animated course](#animated-course). Editing a lesson hides its video until you make it again. The offline HTML guide does not include videos.
+Each scene becomes a narrated, captioned Manim slide that shows its text. When a scene names things such as a car, an airplane or a person, up to three pictures are drawn as the words are spoken, so concrete examples make better videos. A scene that names nothing keeps the previous pictures. Videos made before this feature stay as they are until you choose **Make this video again**. For animations of the idea itself make an [animated course](#animated-course). Editing a lesson hides its video until you make it again. The offline HTML guide does not include videos.
 
 ## Interactive coding exercises and Streamlit app
 

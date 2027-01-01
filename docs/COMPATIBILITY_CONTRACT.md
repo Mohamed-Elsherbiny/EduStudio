@@ -28,7 +28,7 @@ change meaning. Protected by `tests/test_compat_contract.py::test_public_names_s
 | `course_kit.ui.code_runner` | `code_runner` (the browser code editor component, ADR 0010) |
 | `course_kit.narration.tts` | settings (`TTSSettings`), lexicon (`Lexicon`, `PronunciationRule`), segments (`SpeechSegment`, `chapter_segments`, `segment_key`), cache (`AudioCache`, `ensure_cached`), manifests (`MANIFEST_NAME`, `KEY_FORMAT`, `manifest_path`, `load_manifest`, `save_manifest`, `segment_status`, `generate_segments`, `prune_manifest`, `SyncResult`), audio helpers (`read_wav`, `write_wav`, `wav_duration`, `audio_metrics`, `finish_audio`, `trim_silence`, `limit_peaks`, `split_for_synthesis`, `render_segment`, `ChunkAudio`, `SpeechEngine`), `cue_audio_info` |
 | `course_kit.narration.kokoro_engine` | `KokoroEngine`, `MODEL_DIR_ENV`, `model_dir`, `shared_model_dir`, `asset_files`, `verify_assets`, `download_assets`, `check_package_versions`, `select_device` |
-| `course_kit.video.scene` | `NarratedScene` (`part_id`, `chapter_id`, `cue()`, `record_experiment()`, `record_input()`, `chapter_title()`, `now()`), `prose`, `named_tex`, `staircase`, `curve`, `step_curve`, `markers`, `axes_box`, `legend`, palette `BG FG MUTED PANEL SKY_BLUE ORANGE BLUISH_GREEN REDDISH_PURPLE YELLOW VERMILLION BLUE`, `FONT`, `CAPTION_SAFE_Y` |
+| `course_kit.video.scene` | `NarratedScene` (`part_id`, `chapter_id`, `cue()`, `record_experiment()`, `record_input()`, `picture()`, `chapter_title()`, `now()`), `prose`, `named_tex`, `staircase`, `curve`, `step_curve`, `markers`, `axes_box`, `legend`, palette `BG FG MUTED PANEL SKY_BLUE ORANGE BLUISH_GREEN REDDISH_PURPLE YELLOW VERMILLION BLUE`, `FONT`, `CAPTION_SAFE_Y` |
 | `course_kit.video.package` | `QUALITIES`, `manim_output`, `timing_file`, `probe`, `transcode`, `build_vtt`, `package_chapter`, `extract_frames` |
 | `course_kit.ui.app` | `run(render_lab)`, `progress_markdown`, `nav_key`, `media_timing`, `video_seconds`, `OVERVIEW`, `CHECK`, `INSTRUCTOR`, `PROJECT`, `ROLES`, `has_project` |
 | `course_kit.ui.steps` | `RENDERERS`, `ICONS`, `visible`, `heading`, `choice_question`, `written_response`, `mastered_key` (chapter steps beyond the default shell, ADR 0009) |
@@ -90,6 +90,7 @@ course-kit narrate generate [--part ID] (--chapter ID ... | --all) [--cue ID ...
 course-kit render [--part ID] (--chapter ID ... | --all) [--quality draft|final] [--no-package]
 course-kit package [--part ID] [--chapter ID ...] [--quality draft|final]
 course-kit probe FILE | course-kit frames FILE T1 T2 ...
+course-kit pictures [WORD]
 course-kit new MATERIALS [COURSE_DIR] [--title T] [--lang en|fr] [--parts-hint H] [--strategy S|auto] [--no-open] [common]
 course-kit revise ["feedback"] [--file F] [--course DIR] [--no-open] [common]
 course-kit build [--course DIR] [--limit N] [--quality draft|final] [--open] [common]

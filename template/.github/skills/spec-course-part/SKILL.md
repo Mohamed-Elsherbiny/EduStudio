@@ -22,7 +22,7 @@ are not clear.
    not be made (for example "evaluations, not iterations", "not R²"). These become instruction
    rules in `.github/instructions/<part>.instructions.md` with an `applyTo` glob for the part's files.
 5. **Chapters** (about nine): id, title, scene class, objective, target duration (90–150 s),
-   beat outline (one line per cue), paired activity, and the content of each step of the part's
+   beat outline (one line per cue, naming the objects drawn and how they move), paired activity, and the content of each step of the part's
    pedagogical strategy (`docs/pedagogical_strategies.md`): by default a prediction question and
    a reflection question with the answer; otherwise for example the worked example and practice
    questions, the problem and model solution, the milestone, or the mastery questions and

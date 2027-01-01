@@ -36,7 +36,7 @@ POLICIES = {
     "exercises check": ("course_code",), "exercises notebooks": _WRITE,
     "narrate setup": ("network", "synthesize"), "narrate status": (), "narrate lexicon": (),
     "narrate preview": ("synthesize", "write:build"), "narrate generate": (*_MEDIA, "synthesize"),
-    "render": (*_MEDIA, "render"), "package": _MEDIA, "probe": (), "frames": ("write:build",),
+    "render": (*_MEDIA, "render"), "package": _MEDIA, "probe": (), "pictures": (), "frames": ("write:build",),
     "tools list": (), "tools describe": (), "tools run": _JOB,
     "jobs list": (), "jobs show": (), "jobs log": (), "jobs cancel": _JOB, "jobs resume": _JOB,
     "media plan": (), "media update": _JOB, "media host": _PUBLISH,
