@@ -123,6 +123,13 @@ def test_build_streamlit_course_includes_exercises_and_videos(tmp_path: Path):
     assert lesson["chapters"][0]["exercises"][0]["id"] == "dist_calc"
     assert "exercises" not in lesson["chapters"][1]
 
+    # Reuse the same cached video in another part and check playback metadata.
+    moved = {**SAMPLE_COURSE["lessons"][0], "chapter": "Later"}
+    first = {**SAMPLE_COURSE["lessons"][1], "chapter": "Earlier"}
+    streamlit_export.build_streamlit_course({**SAMPLE_COURSE, "lessons": [first, moved]}, dest, video_root=video_root)
+    timing = json.loads((dest / "assets/video/part02/S02_timing.json").read_text(encoding="utf-8"))
+    assert (timing["part_id"], timing["chapter_id"], timing["scene_class"]) == ("part02", "S02", "GuidedLessonS02")
+
 
 def test_dashboard_exercise_check_and_streamlit_export(tmp_path: Path, studio):
     from urllib.request import Request, urlopen

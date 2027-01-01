@@ -244,7 +244,7 @@ def _copy_video(video_root: Path | None, lesson: dict, dest: Path, part_id: str,
     shutil.copy2(src_mp4, vid_dir / f"{ch_id}.mp4")
     shutil.copy2(src_vtt, cap_dir / f"{ch_id}.vtt")
     timing = json.loads(src_timing.read_text(encoding="utf-8"))
-    timing["chapter_id"] = ch_id
+    timing.update(chapter_id=ch_id, part_id=part_id, scene_class=f"GuidedLesson{ch_id}")
     (vid_dir / f"{ch_id}_timing.json").write_text(json.dumps(timing, indent=2) + "\n", encoding="utf-8")
     return True
 
