@@ -166,7 +166,6 @@ def test_import_notes_and_lesson_handoff(studio):
         assert page.get_by_label("Lesson title").input_value() == "New draft"
         page.get_by_text("Undo", exact=True).click()
         page.get_by_text("Narrate this lesson").click()
-        page.locator("#title").wait_for()
-        assert page.locator("#title").input_value() == "Speed"
-        assert page.locator("#scenes textarea").first.input_value() == "One"
+        playwright.expect(page.locator("#title")).to_have_value("Speed")
+        playwright.expect(page.locator("#scenes textarea").first).to_have_value("One")
         browser.close()
