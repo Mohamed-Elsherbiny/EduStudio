@@ -1,5 +1,34 @@
 # Changelog
 
+## 3.0.0rc1 · Instructor preview
+
+Back up the course workspace before switching. In a separate checkout with Python 3.12, run
+`uv run --locked --no-dev --extra factory --extra classroom edustudio studio --edit`.
+Use My courses in place of the old authoring launchers. To roll back, reopen the backup with the previous installation.
+Keep existing hosted classrooms on their current revision until staging and recovery checks pass.
+
+- Lesson review checks explicit calculations in answers as well as narration, prompts and explanations.
+  Review the mathematics before publication. Symbolic expressions and general proofs require instructor review.
+
+- EduStudio is one React and FastAPI app. The Streamlit authoring workspace, `studio --full`, `studio --legacy` and
+  the **Full Course Studio** launchers are gone, with `studio_command`, `studio_environment`, `COURSES_ENV`,
+  `EDIT_ENV` and `APP` of `course_kit.studio.launch`. Course folders and learner apps are unchanged.
+- **My courses** builds animated courses with the course factory: plan, first chapter, change requests, remaining
+  chapters and 1080p videos, without a terminal ([guide](docs/course-library.md#animated-course)).
+- New courses install PyTorch below 2.16, which removed a function that Kokoro's dependencies need. In an existing
+  course set `"torch>=2.6,<2.16"` in `pyproject.toml` and run `uv lock`.
+- `revise` no longer fails its checks when narration changes: the template's media test skips a video that is out of
+  date until the factory renders it again. Copy `tests/test_content.py` to existing courses with `copier update`.
+- After `revise`, `build --quality final` renders the changed parts in 1080p again. A stopped revision or visual review
+  no longer leaves an outdated video marked as done.
+- Guided publishing is replaced by `deploy package`, which now accepts complete multi-chapter courses and portals.
+- **My courses** writes practice and coding exercises, sets a course language (English or French) with a French
+  voice, and previews and exports a Streamlit app that is ready to host.
+- The new `studio` extra installs Studio with document conversion. `factory` includes it.
+- `studio --library DIR` or `COURSE_KIT_STUDIO_LIBRARY` selects the library folder. Without `--edit`, Studio lists
+  the supplied courses.
+- A busy port no longer stops Studio. Closing one Studio leaves the previews and videos of another running.
+
 ## 2.0.1 · Streamlit deployment
 
 - Download a ready-to-extract Quick lesson app in Studio or combine several courses with `course-kit deploy package`.

@@ -1,20 +1,24 @@
 """Quick course onboarding and data boundaries. No network or speech packages required."""
 
 import json
-from pathlib import Path
-from zipfile import ZipFile
 
 import pytest
-from streamlit.testing.v1 import AppTest
 
 from course_kit import lesson_builder, quick_course
 from course_kit.narration.tts import TTSSettings
-from course_kit.studio.launch import EDIT_ENV
-from course_kit.studio.start import EXAMPLE
+
+EXAMPLE = {
+    "title": "Steady speed",
+    "goal": "Find distance from a steady speed and travel time.",
+    "question": "How far does a train travel at 2 m/s for 3 s?",
+    "answer": "6 m",
+    "alternative": "5 m",
+    "feedback": "Multiply speed by time: 2 m/s for 3 s gives 6 m.",
+}
 
 
 def reviewed():
-    return dict(EXAMPLE, alternative="14 m", cues=[{"text": "The estimate is eleven metres.", "pause": 0.5}])
+    return dict(EXAMPLE, cues=[{"text": "The train travels six metres.", "pause": 0.5}])
 
 
 def test_quick_draft(monkeypatch):
@@ -75,33 +79,3 @@ def test_failed_build_keeps_project(tmp_path, monkeypatch):
     assert [a for _, a in seen] == ["Narration", "Video rendering"]
     assert TTSSettings.load(root).voice == "af_bella"
     assert (root / "content/course.json").exists() and not (root / "site.zip").exists()
-
-
-def test_quick_interface(tmp_path, monkeypatch):
-    monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    monkeypatch.setenv(EDIT_ENV, "1")
-    monkeypatch.setattr(lesson_builder, "local_models", lambda: {})
-    monkeypatch.setattr(quick_course, "preview", lambda *a, **kw: b"RIFFtest")
-    at = AppTest.from_string("from course_kit.studio.start import home\nhome()", default_timeout=12).run()
-
-    def click(label):
-        next(b for b in at.button if b.label == label).click().run()
-        assert not at.exception and not at.error
-
-    assert at.radio[0].value == "Quick course"
-    click("Try a sensor estimation example")
-    assert at.selectbox(key="quick_voice").value == "Heart"
-    click("Preview narration")
-    assert any(b.label == "Generate course" for b in at.button)
-    at.selectbox(key="quick_voice").select("Michael").run()
-    assert not any(b.label == "Generate course" for b in at.button)
-    click("Preview narration")
-    next(f for f in at.text_area if f.label.startswith("Narration")).input("A new line.").run()
-    assert not any(b.label == "Generate course" for b in at.button)
-    at.toggle(key="quick_video").set_value(False).run()
-    click("Generate course")
-    root = Path(at.session_state["quick_saved"])
-    with ZipFile(root / "site.zip") as z:
-        assert z.namelist() == ["index.html"] and b"A new line." in z.read("index.html")
-    click("Return to draft")
-    assert next(f for f in at.text_area if f.label.startswith("Narration")).value == "A new line."

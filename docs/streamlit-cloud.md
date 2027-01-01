@@ -7,11 +7,7 @@
 
 Streamlit sharing controls who can open the site. Classroom sign-in identifies learners inside it. A private site can require both steps. Choose visibility according to your course policy.
 
-## Start in Course Studio
-
-Run `course-kit studio --edit`, choose your course and open **Publish**. Personal mode shows the local preview command. For Guest course or Classroom, enable editing in the sidebar. Enter the planned app URL for Classroom. Select **Preview cloud files**, review the proposed files and approve **Write files**. If the underlying export changes, preview again. Review the Git warnings and settings before continuing to step 2. Run the preview again after committing to refresh the checks.
-
-Studio prepares the local profile only. You control the push, visibility and secrets. The following command-line path performs the same preparation.
+To export a reviewed ZIP for a new repository instead of connecting the course repository, see [complete courses](full-course-studio.md#package-and-publish). A course from **My courses** has its own [Streamlit export](course-library.md#publish-the-streamlit-app).
 
 ## 1. Prepare the course
 

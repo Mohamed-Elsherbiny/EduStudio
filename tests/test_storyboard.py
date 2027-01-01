@@ -104,24 +104,6 @@ def test_placement_and_fallback_appearance(course_root):
     assert render_inputs_changed(chapter, timing) == ["assets/visuals/local/opener.png"]
 
 
-def test_studio_review(tmp_path, monkeypatch):
-    from test_studio import _click, _enable_editing, _studio
-
-    root = _course(tmp_path)
-    chapter = load_part("demo", root).chapter("D01")
-    sb.write_text_atomic(root / sb.STYLE, json.dumps(sb.DEFAULT_STYLE))
-    sb.write_text_atomic(root / sb.board_path(chapter), json.dumps(hybrid(chapter)))
-    app = _studio(monkeypatch, root, edit=True)
-    assert not any(b.key.startswith("approve_story_") for b in app.button)
-    _enable_editing(app)
-    key = next(b.key for b in app.button if b.key.startswith("approve_story_"))
-    _click(app, key)
-    assert any("Storyboard approved" in s.value for s in app.success)
-    sb.write_text_atomic(root / sb.STYLE, json.dumps(sb.DEFAULT_STYLE, indent=2))
-    app.run()
-    assert any(b.key.startswith("approve_story_") and b.key != key for b in app.button)
-
-
 def test_local_svg(course_root):
     chapter = load_part("demo").chapter("D01")
     board = hybrid(chapter)

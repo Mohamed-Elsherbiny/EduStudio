@@ -8,9 +8,9 @@ if errorlevel 1 (
   exit /b 1
 )
 echo Preparing EduStudio. The first launch downloads Python dependencies.
-uv run --locked --no-dev --extra factory --extra classroom course-kit studio --edit
+uv run --locked --no-dev --extra factory --extra classroom edustudio studio --edit
 if errorlevel 1 (
-  echo Studio could not start. Check the message above.
+  echo EduStudio could not start. Check the message above.
   pause
   exit /b 1
 )

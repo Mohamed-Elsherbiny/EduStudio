@@ -15,8 +15,16 @@ from course_kit.hosting import MANIFEST
 from course_kit.lesson_builder import PLAYER, create
 from course_kit.registry import course_context, load_part
 from course_kit.studio.delivery import package
-from course_kit.studio.start import EXAMPLE
 from course_kit.ui.app import media_timing
+
+EXAMPLE = {
+    "title": "Steady speed",
+    "goal": "Find distance from a steady speed and travel time.",
+    "question": "How far does a train travel at 2 m/s for 3 s?",
+    "answer": "6 m",
+    "alternative": "5 m",
+    "feedback": "Multiply speed by time: 2 m/s for 3 s gives 6 m.",
+}
 
 
 @pytest.fixture

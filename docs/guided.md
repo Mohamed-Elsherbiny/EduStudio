@@ -1,5 +1,7 @@
 # Create a guided lesson
 
+> **Release 2.0.1.** These screens belong to the editor of [release 2.0.1](https://github.com/Mohamed-Elsherbiny/EduStudio/releases/tag/v2.0.1). In the development version use [My courses](course-library.md) for lessons and [complete courses](full-course-studio.md) for publishing.
+
 [**Open the live MkDocs guide**](https://manim-course-kit-guide.mose-05.chatgpt.site/) · [Watch the full render and playback](https://manim-course-kit-guide.mose-05.chatgpt.site/render.html)
 
 From a trusted checkout, launch **Course Studio.command** on macOS or **Course Studio.cmd**
@@ -137,4 +139,4 @@ unverified. In a separate test the build planner requested one render after one 
 The rerender cleared the stale status and the other course's video modification time did not change.
 
 
-Try the [motor and robot lesson scripts](../examples/learning_cards/README.md) with the offline practice notebook. For a cached manual or connected Canva export, [copy its credit and rights into Studio](canva.md#reuse-a-cached-design-in-studio) before choosing the illustration.
+Try the [motor and robot lesson scripts](../examples/learning_cards/README.md) with the offline practice notebook. For a cached manual or connected Canva export, [copy its credit and rights into Studio](canva.md#reuse-a-cached-design) before choosing the illustration.

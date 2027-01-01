@@ -1,103 +1,75 @@
-# EduStudio · Full Course Studio · from teaching material to a hosted course
+# Complete courses · from teaching material to a hosted course
 
-Use Full Course Studio when you want students to open a course link and work through chapters. For a single lesson or an offline reading guide, [try the sample in Course Studio](../README.md#try-your-first-lesson).
+Use this workflow for a course folder with interactive labs, custom animations, sign-in, submissions or grades. For lessons with practice, coding exercises and narrated videos, [My courses](course-library.md) is quicker and its [Streamlit export](course-library.md#publish-the-streamlit-app) can also be hosted.
 
-**Start with one chapter.** Pick one learning objective and one question that shows whether students met it. Preview both locally before setting up hosting. You can stop at the preview and return to publishing later.
-
-### Choose how students will access the course
+**Start with one chapter.** Pick one learning objective and one question that shows whether students met it. Preview it locally before setting up hosting. You can stop at the preview and return to publishing later.
 
 | Access | Prepare before publishing |
 | --- | --- |
-| **Guest course** for open practice | A new empty private GitHub repository and a Streamlit Community Cloud account. Skip the database and classroom settings. |
-| **Classroom** for individual submissions and results | The same hosting setup, plus an isolated Supabase project, sign-in settings and test accounts for each role. |
+| `guest` for open practice | A new empty private GitHub repository and a Streamlit Community Cloud account. Skip the database and classroom settings. |
+| `signed_in` or `enrolled` for submissions and results | The same hosting setup, plus an isolated Supabase or PostgreSQL project, sign-in settings and test accounts for each role. |
 
-Studio prepares the files and guides the checks. You create provider accounts, approve a new isolated project and private repository, enter secrets privately and launch the app in Community Cloud.
+You create the provider accounts, enter secrets privately and launch the app in Community Cloud. Keep the teaching source checkout separate from the learner deployment repository. Never point a pilot at a production database.
 
-This workflow is for standard factory-generated, single-course repositories with one or
-more parts and chapters. Keep your teaching source checkout separate from the learner
-deployment repository. Never point a pilot at the existing EKF production database.
+## Build and preview
 
-## Start
+Prefer a browser? [My courses](course-library.md#animated-course) creates, revises and builds the same kind of course without a terminal. Continue below at **Package and publish**.
 
-From [My courses](course-library.md), choose **Cloud publishing** then **Open advanced tools**. This opens the Streamlit workspace. To reuse a guide, select **Download course material** in the library and add the resulting Markdown to the new project’s materials. This starts a new build. Check the generated questions and answer keys separately. For a direct launch, follow the steps below.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and extract the [development ZIP](https://github.com/Mohamed-Elsherbiny/EduStudio/archive/refs/heads/main.zip). The factory needs the GitHub Copilot CLI (`copilot login`).
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and extract the [development ZIP](https://github.com/Mohamed-Elsherbiny/EduStudio/archive/refs/heads/main.zip). Keep the launcher window open during your session.
+1. In the extracted folder create the course and its first chapter. To continue from **My courses**, choose **Download course material** there and put the Markdown file in the materials folder.
 
-Open `Full Course Studio.command` on macOS, `Full Course Studio.cmd` on Windows, or run the following command from the extracted folder.
+   ```bash
+   uv run --extra factory edustudio new /path/to/materials ../my-course
+   ```
 
-```bash
-uv run --locked --no-dev --extra factory --extra classroom course-kit studio --full --edit
-```
+2. Open the course folder. Check the outline, the questions and the answer keys, ask for changes, then build the rest. Commit before `revise` and `build`: they edit the course directly.
 
-### Build and preview
+   ```bash
+   cd ../my-course
+   uv run edustudio revise "Use shorter scenes in chapter 1"
+   uv run edustudio build
+   uv run edustudio progress
+   ```
 
-1. Select the course workspace or create a course from PDFs, slides, notebooks and data
-   using the factory workflow. Confirm the course settings, learning objectives and outline.
-2. In Build, choose **Prepare full course build**, review the plan, and approve.
-   This runs the standard factory build; use Jobs to inspect results or resume failures.
-   Review the generated content, labs, quizzes and media before publishing.
-3. Preview the course locally. Build media if required; text-only chapters are permitted
-   but partially generated video/caption sets are not.
-### Publish and verify
+3. Check the content and preview the learner app. Videos are optional, but a chapter needs its video, captions and timing together.
 
-4. Open **Publish my course**. Select Guest course (no database) or Classroom.
-   For Classroom, choose a new isolated Supabase project and planned Streamlit URL.
-   Follow the sign-in configuration, create test identities, copy secrets privately,
-   preview migrations and confirm the exact isolated database target before applying.
-   Use the rollback-only storage check. Never include a database URI in the package.
-5. For classroom access, choose Enrolled (default) or Signed in; set reviewer and
-   student identities in the private settings. Expand **Configure grades and completion records** to select actual submit-enabled
-   work, adjust weights, set the passing grade and edition, and copy the private policy.
-   See [classroom configuration](classroom.md) for additional options.
-   External graders still need their own trusted worker and private grading plan.
-6. Preview the managed cloud profile from the course's `uv.lock`. If it refers to a local
-   editable dependency, change it to a released package or accessible Git revision,
-   refresh the lock and preview again.
-7. Enter a new, empty, private GitHub repository. Review the exact runtime file list
-   and snapshot fingerprint. Export the ZIP or publish the reviewed bytes via Git.
-   Direct upload requires working Git credentials and authenticated [GitHub CLI](https://cli.github.com/).
-   Studio checks the repository's private visibility and refuses a nonempty destination.
-8. In Community Cloud, create an app from `main`, with main file
-   `cloud/streamlit_app.py` and Python 3.12. Copy classroom secrets into its private
-   Secrets settings. Provider account creation and cloud deployment remain owner actions.
-9. Confirm the deployed revision and all guest or classroom checks using synthetic
-   accounts. Download the redacted verification receipt before inviting real students.
-   The receipt is owner attestation, not automatic remote verification.
+   ```bash
+   uv run edustudio validate
+   uv run edustudio media plan
+   uv run streamlit run streamlit_app.py
+   ```
 
-## Teacher-first publishing preview
+You can also run these commands from **Tools** in Studio. Start it with `--edit --course ../my-course`.
 
-The development version extends the existing Publish flow. Offline and guest courses do not need Supabase.
-In Classroom mode, use **Connect Supabase and create a classroom project** to check a scoped Management
-API token, select your organization and approve creation of a fresh project. Review region and pricing
-before approval; Studio sends one creation request and verifies the returned project reference, but does
-not wait for readiness or configure SMTP. If the request fails, inspect the dashboard before retrying.
-Use a dedicated staging project, never a production course. The session token is reused across course
-workspaces until disconnected or the local Studio session ends; it is not saved to disk. A configured
-`SUPABASE_ACCESS_TOKEN` environment variable is an optional advanced alternative.
+## Package and publish
 
-For email-code classrooms, enter the isolated project ref and use **Prepare private classroom settings
-without editing files**: provide the session pooler URI, publishable key and verified Auth user IDs.
-Studio creates the ignored local secrets file only after explicit approval and refuses to replace an
-existing file. On POSIX it uses owner-only file permissions. Use the existing database readiness and
-migration panel next. Email delivery, account creation and enrollment verification still require the
-provider/teacher; no hosted checks are implied. Google OAuth and advanced grading policies still use
-the existing advanced setup.
+4. For a classroom, configure sign-in, reviewers, enrollment and grading in private settings first. Follow [classroom setup](classroom.md), then preview and apply the database migrations.
 
-Enter the desired owner/repository, then **Connect GitHub or create a private repository**. Studio
-reuses the official GitHub CLI connection (initial sign-in is external). Check the active account and
-approve private empty repository creation. If creation cannot be verified, inspect GitHub before
-retrying. The reviewed first-upload path checks privacy, verifies the remote commit, and carries the
-expected revision into the owner verification form. No provider operation is performed just by opening
-the wizard. Community Cloud still requires the owner's documented Create app and Secrets handoff.
+   ```bash
+   uv run edustudio deploy guide --classroom https://my-course.streamlit.app
+   uv run edustudio deploy database --classroom https://my-course.streamlit.app
+   ```
 
-To create a new shared portal, choose **Create a new shared portal with another generated course** in
-the full-course publisher. Both course folders must use distinct IDs and exactly matching locked
-runtime requirements; the package uses distinct module namespaces, and supports standard trusted
-labs using relative imports. Preview the two courses and approve the runtime-only ZIP or first upload.
-Select root `streamlit_app.py` instead of `cloud/streamlit_app.py` on Community Cloud. Configure
-course-scoped private grants for both courses, and verify both before sharing. The new shared portal
-option does not modify an existing portal or perform any database migration. Existing catalog updates
-continue through the advanced catalog publisher; one-click existing portal updates remain open.
+5. Export the locked runtime requirements. If `uv.lock` refers to a local editable dependency, change it to a released package or an accessible Git revision first.
+
+   ```bash
+   uv run edustudio deploy prepare
+   ```
+
+6. Create the deployment ZIP. The command validates the course and lists every included file. Use `--access guest`, `signed_in` or `enrolled`.
+
+   ```bash
+   uv run edustudio deploy package --access guest --output ../my-course.zip
+   ```
+
+   To publish several courses as one portal, repeat `--lesson FOLDER`. They need distinct course IDs and the same locked requirements.
+
+7. Review the list. Extract the ZIP at the root of a new, empty, **private** GitHub repository and push it.
+8. In [Community Cloud](https://share.streamlit.io/) create an app from that repository with Python 3.12 and the main file printed by the command: `cloud/streamlit_app.py`, or `streamlit_app.py` for a portal. Copy classroom settings into its private Secrets.
+9. Check the hosted app in a signed-out window. For a classroom also test one reviewer and two synthetic learners before inviting students.
+
+To publish later changes from a connected course repository, use the [reviewed update workflow](streamlit-cloud.md).
 
 ## Runtime publication boundary
 
@@ -118,7 +90,7 @@ Only public media is supported by the existing external hosting workflow.
 - [ ] Provision isolated storage; test submissions, persistence, grading, feedback and certificates
   with one instructor and two synthetic learners, including denial of cross-learner access.
 - [ ] Publish to a new private repository; Community Cloud starts on the verified revision.
-- [ ] Verify caption playback, revision mismatch, restart, backup and rollback, then save the receipt.
+- [ ] Verify caption playback, restart, backup and rollback.
 
 See [deployment pilot](deployment-wizard-pilot.md) for the staging checklist and
 [roadmap](../ROADMAP.md) for release priorities. A passing package unit test is not a hosted pilot.

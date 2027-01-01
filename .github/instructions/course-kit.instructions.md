@@ -8,9 +8,9 @@ description: "Rules for the shared course engine (course-kit), its Copier templa
   data. Course-specific text belongs in `content/course.json`, behavior in hooks passed by the
   course (for example `run(render_lab)`).
 - Keep optional stacks lazy: `registry`, `content_schema`, `scripts_md` and `narration.tts` need only the standard
-  library, NumPy and SciPy; Streamlit only in `ui/` and `studio/` (not `studio/launch.py`), Manim only in `video/scene.py`, PyAV only
+  library, NumPy and SciPy; Streamlit only in `ui/`, FastAPI only in `studio/` (not `studio/launch.py`), Manim only in `video/scene.py`, PyAV only
   inside functions of `video/package.py`, torch/Kokoro only in `narration/kokoro_engine.py`,
-  Copier and markitdown only inside `factory/` functions (extra `factory`).
+  Copier (extra `factory`) and markitdown (extra `studio`) only inside `factory/` functions.
 - Coding exercises (ADR 0010): learner code runs only in the learner's browser (Pyodide in
   `ui/code_runner/`, a static component without a build step); the server never executes it.
   `exercises.py` is standard library on import and runs only course content (solutions and
@@ -35,10 +35,11 @@ description: "Rules for the shared course engine (course-kit), its Copier templa
 - The content schema (`course.json`, `lesson.json`, narration JSON), the CLI and the media paths
   are a contract with every course: change them backward-compatibly, and update `README.md` and
   the Copier template (`template/`, `copier.yml`) in the same change.
-- `studio/` (Course Studio) reads through the authoring services with explicit roots, never imports
-  course code, writes nothing on open or rerun, and shows write controls only with `--edit` and the
-  per-course toggle; every write is a previewed proposal, change set or job approved by its digest
-  (ADR 0008). It listens on localhost only.
+- `studio/` (EduStudio) is a FastAPI server for the React app in the repository's `ui/` folder; rebuild and commit
+  `studio.js` and `studio.css` after changing it. It listens on localhost only, never imports course
+  code and refuses every action without `--edit`. My courses writes only inside its library folder;
+  work in a course folder is a job approved by its digest (ADR 0008). Another Studio may share the
+  library, so stop only processes this one started.
 - Every learner-facing string of the app shell lives in `ui/i18n.py` with the same keys for every
   language.
 - Pedagogical strategies are data (`content_schema.STRATEGY_SPECS`, ADR 0009): a part's

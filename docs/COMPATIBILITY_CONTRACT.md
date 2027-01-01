@@ -41,7 +41,7 @@ change meaning. Protected by `tests/test_compat_contract.py::test_public_names_s
 | `course_kit.tools_cli` | `cmd_tools_list`, `cmd_tools_describe`, `cmd_tools_run`, `add_parsers` |
 | `course_kit.orchestration` | `plan_tools`, `plan_operation`, `check_plan`, `content_basis`, `submit_job`, `job_status`, `job_plan`, `list_jobs`, `active_job`, `read_log`, `cancel_job`, `resume_job`, `wait_job`, `prune_jobs`; types `ExecutionPlan`, `PlanStep`, `Limits`, `Job`, `StepRecord`; `APPROVALS`, `JOBS_DIR`, `LOCK_FILE`, `STUDIO_DIR`; errors `PlanError`, `ApprovalError`, `JobError`; `changes`: `ChangeSet`, `FileChange`, `AppliedChangeSet`, `ChangeSetWriteError`, `collect_changes`, `apply_changeset`, `load_changeset`, `PROTECTED`; `assistant`: `apply_job_changes`, `discard_job_changes`, `job_changeset`, `review_decision` (ADR 0005, 0006) |
 | `course_kit.video.inputs` | `INPUTS_FORMAT`, `render_inputs`, `changed_inputs` |
-| `course_kit.studio.launch` | `cmd_studio`, `add_parsers`, `studio_command`, `studio_environment`, `COURSES_ENV` (`COURSE_KIT_STUDIO_COURSES`), `EDIT_ENV` (`COURSE_KIT_STUDIO_EDIT`), `DEFAULT_PORT` (8601), `APP` (ADR 0008) |
+| `course_kit.studio.launch` | `cmd_studio`, `add_parsers`, `default_library`, `LIBRARY_ENV` (`COURSE_KIT_STUDIO_LIBRARY`), `DEFAULT_PORT` (8601). Removed with the Streamlit workspace after 2.0.1: `studio_command`, `studio_environment`, `COURSES_ENV`, `EDIT_ENV`, `APP`, `--full` and `--legacy` (ADR 0008) |
 | `course_kit.media_cli` | `cmd_media_plan`, `cmd_media_update`, `add_parsers` |
 | `course_kit.jobs_cli` | `cmd_list`, `cmd_show`, `cmd_log`, `cmd_cancel`, `cmd_resume`, `add_parsers`, `follow` |
 
@@ -62,7 +62,7 @@ Names used by `sysID_course` today: `registry.{load_part, available_parts, proje
 - `course_kit.tools` follows the same rule (and does not load `course_kit.narrate_cli`); invoking a
   tool loads the engine modules it wraps.
 - `course_kit.cli` does not import Streamlit for `course-kit studio` (the launcher is standard library
-  only); Streamlit is imported only by `course_kit.ui` and the Studio views.
+  only); Streamlit is imported only by `course_kit.ui`.
 - `course_kit.orchestration` follows the same rule; the factory, the tool implementations and the
   speech stack are loaded only when a job step runs.
 - `course_kit.exercises` imports only the standard library and `content_schema`/`registry`; it
@@ -98,7 +98,7 @@ course-kit tools list [--json] | tools describe NAME [--json] | tools run NAME [
 course-kit jobs list | show ID | log ID [STEP] | cancel ID | resume ID --approve DIGEST [--detach]   [--course DIR]
 course-kit media plan [--part ID ...] [--chapter ID ...] [--quality draft|final] [--include-unverified] [--json]
 course-kit media update [same options] [--approve DIGEST] [--detach]
-course-kit studio [--course DIR ...] [--port 8601] [--edit] [--no-browser]
+course-kit studio [--course DIR ...] [--port 8601] [--edit] [--library DIR] [--no-browser]
 common: --agent copilot|command --agent-command "PROGRAM ARGS {prompt} ..." --model M --agent-timeout MIN --[no-]media --[no-]narration --[no-]review-frames --max-fix-rounds N --exercises auto|always|never
 ```
 

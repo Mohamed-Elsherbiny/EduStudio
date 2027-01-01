@@ -12,13 +12,13 @@ This walkthrough uses the development version on GitHub. You can try the sample 
 
 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) once. [Download the project ZIP](https://github.com/Mohamed-Elsherbiny/EduStudio/archive/refs/heads/main.zip) and extract it.
 2. Open **Course Studio.cmd** on Windows or **Course Studio.command** on macOS. Leave the launcher open while it downloads dependencies and starts the browser editor.
-3. In **My courses**, choose **Try a sample**. Open **Student preview** and answer the robot question.
-4. Choose **Edit lesson**, change the explanation and select **Save changes**. Return to **My courses** to reopen your work.
-5. Choose **Review & export HTML** and **Download student guide (.html)**. Open the file offline and check the answers before sharing.
+3. In **My courses**, choose **Try a sample**. Open **Student preview** and answer the motion question.
+4. Choose **Edit lesson**, change the explanation and wait for **Saved locally**. On a wide window the preview stays beside the editor. Return to **My courses** to reopen your work.
+5. Choose **Download student guide (.html)**. Open the file offline and check the answers before sharing.
 
 [Course library guide](docs/course-library.md) · [Hosted classroom setup](docs/full-course-studio.md)
 
-The local library uses React and FastAPI. No Node installation or external database is needed. **Lesson studio** opens the single-lesson editor. For a hosted course, choose **Download course material** and use that Markdown file in a new build. **Cloud publishing** leads to the optional Streamlit tools for separate hosted course projects.
+EduStudio runs locally on React and FastAPI. No Node installation or external database is needed. The `studio` extra contains everything for this app, and `factory` adds the command-line course factory. From any open project you can export an offline HTML student guide, download course material, or preview and export a multi-chapter Streamlit course app.
 
 On Linux or if you prefer a terminal, run this from the extracted folder for step 2.
 
@@ -30,48 +30,24 @@ uv run --locked --no-dev --extra factory --extra classroom edustudio studio --ed
 
 | Goal | Where to start | What students get |
 | --- | --- | --- |
-| Explain one idea from your slides or notes | [Course Studio](#course-studio-authoring-app) → **Start from notes or a PDF** | A lesson website with practice and optional narrated video |
-| Combine several lessons for revision | [Add to course](#build-a-multi-lesson-guide-without-streamlit) | One offline HTML guide with answers for self-checks |
-| Offer interactive chapters online | [Full Course Studio](docs/full-course-studio.md) → **Guest course** | A hosted Streamlit course without a classroom database |
-| Collect work and track results | [Full Course Studio](docs/full-course-studio.md) → **Classroom** | Signed-in access with configured assessments and completion records |
+| Turn existing slides, notebooks and documents into a course | [My courses](docs/course-library.md#create-a-course-from-your-material) → **Create from my material** (GitHub Copilot or an open-source model on your computer) | A course plan and lessons you review, with optional narrated videos |
+| Make a course with real Manim animations | [My courses](docs/course-library.md#animated-course) → **Create from my material** → **Animated course** (GitHub Copilot and LaTeX) | Narrated animations, interactive activities and questions. You check the first chapter before the rest is built |
+| Explain one idea from your slides or notes | [My courses](docs/course-library.md#build-a-guide) → **New blank course** → **Start from notes or a PDF** | A lesson with practice, an optional narrated video and a lesson website |
+| Combine several lessons for revision | [My courses](docs/course-library.md#build-a-guide) → **Add lesson** → **Download student guide (.html)** | One offline HTML guide with answers for self-checks |
+| Offer interactive chapters online | [My courses](docs/course-library.md#publish-the-streamlit-app) → **Export Streamlit app (.zip)** | A hosted Streamlit course without accounts or a database |
+| Collect work and track results | [Complete course](docs/full-course-studio.md) → `edustudio deploy` | Signed-in access with configured assessments and completion records |
 
 For example, ask students to predict what happens when a sensor becomes noisier. Show two measurements, let them revise their prediction and explain the answer. Start with that single lesson. Add an interactive lab in a full course when students are ready to experiment.
 
-## Build a multi-lesson guide without Streamlit
-
-Use [My courses](docs/course-library.md) for local saving and drag-and-drop ordering. The following steps describe the alternate **Lesson studio** workflow.
-
-1. Finish a lesson and choose **Add to course**. Studio takes you to any missing step.
-2. Name the course. Choose **New lesson** to start another or **Import lesson drafts** to add saved lessons.
-3. Use **Edit lesson** and then **Update lesson in course** to revise or rename a lesson in place.
-   Choose **Copy as draft** to reuse a lesson’s goal, scenes and practice. Enter a new
-   title and choose **Add to course**. The original stays in place. Save any private
-   draft first, as the copy replaces the editor contents.
-   In the student preview, use **Jump to a lesson**, **Previous** or **Next** to review
-   a multi-lesson course. **Show in lesson list** takes you to the selected card.
-   Use **Move up** and **Move down** to set the order.
-   For optional chapters, enter a **Chapter title** on the first lesson of each chapter.
-   Leave the other fields blank. Moving that lesson moves its heading. Clear the title
-   to remove the heading and keep the lesson. Choose **Preview full guide**
-   to follow the contents links and reveal answers in student view. Only lessons already
-   added or updated in the course appear here.
-4. Choose **Save course** after changes. **Open course** restores the downloaded JSON.
-   Use **Save draft** separately for private notes before replacing the current draft.
-5. Share **Download student guide (.html)** for offline reading and self-checks. It includes
-   answers and omits notes, video and audio. For a narrated single lesson, use **Export** in
-   the lesson editor. For hosted factory projects, **Advanced** opens the optional Streamlit tools.
-
 ## Guides and releases
 
-These videos show the legacy editor. Use the walkthrough above for the current editor.
+[EduStudio user guide](docs/studio/index.md) · [Make your first lesson](docs/studio/quick.md) · [Use your own materials](docs/studio/create.md) · [Make a narrated video](docs/studio/render.md) · [Share your lesson](docs/studio/publish.md)
 
-[![Open the MkDocs video guide](docs/studio/sample/guide.svg)](https://manim-course-kit-guide.mose-05.chatgpt.site/)
-
-[Quick course · PDF to narrated video](https://manim-course-kit-guide.mose-05.chatgpt.site/quick.html) · [Create a lesson](https://manim-course-kit-guide.mose-05.chatgpt.site/create.html) · **[Watch Studio generate a video](https://manim-course-kit-guide.mose-05.chatgpt.site/render.html)** · [Publish with captions](https://manim-course-kit-guide.mose-05.chatgpt.site/publish.html)
+The guide in this checkout follows **My courses**. The [older hosted video guide](https://manim-course-kit-guide.mose-05.chatgpt.site/) shows the 2.0.1 editor.
 
 [Development roadmap](ROADMAP.md) · [Current checkpoint](docs/progress.md) · [Upgrade and release guide](docs/release.md)
 
-**Full Course Studio (development)** · [Build and deploy a complete multi-chapter course](docs/full-course-studio.md). Use the dedicated Windows/macOS launcher for the guided factory and classroom workflow.
+**Complete courses (development)** · [Build and deploy a multi-chapter course with labs or a classroom](docs/full-course-studio.md) with the `edustudio` commands.
 
 **Classroom edition 2.0.1** · [GitHub download](https://github.com/Mohamed-Elsherbiny/EduStudio/releases/tag/v2.0.1) · [Install, deploy and upgrade](docs/v2.md). Includes signed-in navigation, optional drafts, weighted results and completion records. See the release guide for the experimental importer, grading worker and external media workflow.
 
@@ -826,95 +802,73 @@ The app never imports Manim, PyAV or the speech stack, and never renders or synt
 
 ## Course Studio (authoring app)
 
-### Try a lesson in the development version
+### Use course-kit commands in the browser
 
-Install [uv](https://docs.astral.sh/uv/) once. In a trusted checkout, double-click
-**Course Studio.command** on macOS or **Course Studio.cmd** on Windows. The launcher
-downloads dependencies on first use and starts a local editing session. Keep its window open.
-You can also run `uv run --locked --no-dev --extra factory course-kit studio --edit`.
+In **My courses**, open **Tools**. It lists the `course-kit` commands and their options, using the
+same parser as the terminal. Tools work on full course folders, not dashboard drafts. Start Studio
+from a trusted course folder or register one or more folders explicitly:
 
-Choose **Lesson studio** in the top bar.
-
-1. **Lesson** — write a title and goal, or expand **Start from notes or a PDF**. Import up to 20 pages (25 MB, 24,000 characters). Select one line per scene or draft with a downloaded Ollama model.
-2. **Scenes** — edit, move and preview up to twelve narration passages.
-3. **Practice** — write two answer choices and an explanation. Test the question in the preview.
-4. **Export** — select **Preview complete lesson** to step through the text and try the practice question. Use the review rows to edit any step. Then create a website ZIP or preview a voice and include a narrated video and captions. Extract the ZIP and open `index.html`. Each export creates a new project under `~/Course Kit`.
-
-Use **Save draft** to download a JSON file with your notes and lesson text. **Open draft** restores it. Keep the notes private. Drafts are not automatically saved. Studio serves only this computer at http://127.0.0.1:8601. Without `--edit`, Studio only shows summaries of courses supplied with `--course DIR` or found in the current directory.
-
-### Courses and publishing in Studio
-
-In **Lesson studio**, select **Offline exercise** to download a standalone practice page, or **Courses & publishing**
-to open existing folders, create multi-part courses, illustrate lessons, run builds and publish.
-Switch workspaces without closing the tab to keep your draft. Save before closing.
-The course panel runs locally using Streamlit on demand. For classroom tools launch with
-`uv run --locked --extra factory --extra classroom course-kit studio --edit`.
-The following instructions apply to the course panel. The separate `--legacy` launcher remains available.
-
-- **[Guided course](docs/guided.md)** creates a lesson from your own notes or a local model. Edit scenes,
-  choose artwork and download a static website. Full course generation remains available below.
-- **Offline exercise** works without a provider. Try the sensor example or enter your own notes,
-  question and worked answer. Download the HTML and open it in a browser. The answer is included
-  for practice. No response is collected. Save the download before leaving the session.
-- **Course with Copilot** uses the existing first-chapter factory. Sign in with `copilot login`
-  and use the factory prerequisites below. Add notes or trusted PDFs, slides, documents or text
-  files (25 MB combined). Choose the audience, language, teaching approach and optional video.
-  Review what will be sent before approving. The factory can run generated code and use paid quota.
-  The reviewed request guides generation. The generated outline is available after the first build.
-- Keep the tab open for progress. New builds use separate folders under `~/Course Kit`.
-  After a reload, open the generated `course` folder in the sidebar. Check `build.log` in its
-  parent for failures. **Guided workspace** shows one task at a time. Turn it off for all panels.
-  Existing courses keep their original layout and editing permissions.
-
-
-```powershell
-uv run course-kit studio --legacy                                     # the current course, read-only, http://localhost:8601
-uv run course-kit studio --legacy --course ..\course_a --course ..\course_b --edit
+```sh
+uv run --locked --extra factory course-kit studio --edit --course /path/to/course
 ```
 
-A separate local app (it never replaces or changes the course's own `streamlit_app.py`, which keeps
-running on its port):
+Choose a folder, fill in the command options, and select **Review command**. Review the arguments
+and effects before approving. The command runs as a local job; **Command history** shows its output
+and exit code, including after a reload. Relative paths are resolved from the selected course.
+Commands with their own approval digest (such as `media update` and mutating `tools run` commands)
+first print their plan; review it and fill in `--approve` to submit the reviewed operation. Use
+`jobs show`, `jobs log`, `jobs cancel`, and `jobs resume` for existing jobs.
 
-- **left**, the course explorer: every lesson with the status of its generated files (🟢 current,
-  🟡 freshness unknown, 🔴 stale, ⚪ missing) and its validation problems;
-- **center**, the lesson: content, narration with cue audio, the video with captions and teacher
-  slides, the activity and a preview of the course's app, instructor material, the scene source and
-  the validation results;
-- **right**: the Assistant (ask the Copilot agent to revise a lesson, rewrite a cue, explain
-  problems or convert a part to another pedagogical strategy; build the next outline chapter), Build
-  (what is stale and the plan that rebuilds it) and Jobs (progress, logs, cancel, resume).
+When an action needs a terminal, Tools gives you a copyable command instead. This includes opening
+another Studio, creating a new full folder, editing directly with the factory's `revise` command,
+and options that target files outside the selected folder. For course comparisons and multi-course
+deployment packages, you can select other registered folders as inputs. `revise` and `build` edit
+the course directly, so commit first and review the Git diff. Configure provider credentials separately;
+arguments and command output are saved locally in job logs.
 
-The Content tab shows the part's strategy, the chapter's steps and every strategy field (with an
-editor and a warning for missing ones); the Instructor tab changes the part's strategy and its
-`driving_problem` / `project`.
+### Start EduStudio
 
-The Assistant's "Agent and model" section chooses the agent (Copilot, or another agent program by
-command template) and the model for each request; it is prefilled with the course's factory settings.
+Install [uv](https://docs.astral.sh/uv/) once. In a trusted checkout, double-click
+**Course Studio.command** on macOS or **Course Studio.cmd** on Windows, or run:
 
-Studio opens courses read-only and writes nothing until you act. With `--edit` and "Enable editing"
-in the sidebar, every change is previewed first, with its diff, the validation problems it would
-add or resolve, and the generated files it makes stale. It is applied only when you approve its
-digest. AI changes are prepared in a Git worktree outside the course and reviewed as a diff; builds
-and agents run as approved jobs (ADR 0005 to 0008). Studio listens on `localhost` only.
+```bash
+uv run --locked --no-dev --extra factory --extra classroom edustudio studio --edit
+```
+
+| Option | Effect |
+| --- | --- |
+| `--edit` | Opens **My courses** and **Tools**. Without it you only see the outline of the supplied course folders. |
+| `--course DIR` | Adds an existing course folder to **Tools** (repeatable). The default is the course in the current directory. |
+| `--library DIR` | Keeps **My courses** in another folder. The default is `$COURSE_KIT_STUDIO_LIBRARY` or `~/Course Kit`. |
+| `--port N` | The default is 8601. Studio uses another free port and prints it when this one is taken. |
+| `--no-browser` | Prints the address without opening a browser. |
+
+- **My courses** builds animated courses with the course factory, creates quick lessons from your material, writes and edits lessons, adds practice and
+  coding exercises, makes narrated videos, and exports a student guide or a Streamlit app.
+  See the [course library guide](docs/course-library.md).
+- **Tools** reviews and runs `edustudio` commands in existing course folders as local jobs.
+- [Complete courses](docs/full-course-studio.md) with labs, sign-in or grading are built and
+  published with commands.
+
+Studio serves only this computer. Several Studio windows can share a library: a course saved in
+another window is never overwritten, and closing one leaves the previews and videos of the others running.
 
 ## Future improvements
 
 Not implemented yet; listed so the extension points are clear.
 
-- **Open-source and Hugging Face models as agents.** Today, `--agent command` (and the Studio
-  Assistant) can already drive any agent program that edits files and runs commands. That includes
+- **Open-source and Hugging Face models as agents.** Today, `--agent command` can already drive any agent program that edits files and runs commands. That includes
   programs that call an open-source model served locally (for example by Ollama, llama.cpp or a
   Hugging Face inference server), which also keeps your material on your machine. Planned: tested
   presets for one or two such agents, a backend that talks to an OpenAI-compatible endpoint
   directly, and usage reporting for them. A bare model is not enough: the agent loop (reading files,
   editing, running `course-kit validate`/`pytest`) is what makes a model usable here.
-- **Changing the voice from Course Studio.** Today the voice is set in the course's
-  `content/narration_tts.json` (`voice.name`, its `sha256` and `lang_code`, `speech.speed`; another
-  pinned Kokoro revision through `model.repo_id`/`revision` and the file hashes), then
-  `course-kit narrate setup` downloads and verifies it. Every cue's audio then becomes stale (the
-  cache key includes the settings), so `course-kit media plan` lists new audio and a re-render for
-  each chapter. Planned: a voice picker with a preview of one cue in Studio, and a proposal that
-  writes the settings with the right hashes.
+- **Changing the voice of an existing course folder.** **My courses** has a voice picker. In a course
+  folder the voice is set in `content/narration_tts.json` (`voice.name`, its `sha256` and `lang_code`,
+  `speech.speed`; another pinned Kokoro revision through `model.repo_id`/`revision` and the file
+  hashes), then `course-kit narrate setup` downloads and verifies it. Every cue's audio then becomes
+  stale (the cache key includes the settings), so `course-kit media plan` lists new audio and a
+  re-render for each chapter. Planned: a command that writes the settings with the right hashes.
 - **Other speech models.** Only Kokoro-82M is supported: the narration commands always create
   `KokoroEngine`. The rest of the pipeline is engine-independent (the `SpeechEngine` interface
   `synthesize(text)`, the per-cue cache, manifests, levelling and staleness tracking), so adding
@@ -929,8 +883,9 @@ Not implemented yet; listed so the extension points are clear.
   `dvisvgm` on `PATH`.
 - `manim-course-kit[narration]`: Kokoro 0.9.4, misaki, PyTorch (pin the versions recorded in
   `content/narration_tts.json`). French uses the espeak-ng library bundled with misaki.
-- `manim-course-kit[factory]`: Copier (scaffolding) and markitdown (PowerPoint, Word, Excel, PDF, HTML and
-  notebook conversion) for `course-kit new|revise|build`.
+- `manim-course-kit[studio]`: FastAPI, Uvicorn, Jinja and markitdown (PowerPoint, Word, Excel, PDF and
+  HTML conversion) for `edustudio studio`.
+- `manim-course-kit[factory]`: the `studio` extra and Copier (scaffolding) for `course-kit new|revise|build`.
 
 ## Developing course-kit
 

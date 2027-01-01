@@ -56,6 +56,5 @@ The skill `build-exercise` has the rules.
               "correct": 0, "explanation": "K = 6 / 2.", "hint": "Use the first step."}]
 ```
 
-Switching a part's strategy: add the new fields to every chapter first (Course Studio's
-"Convert this part to a strategy" prepares them as a reviewable change), then change `strategy`.
+Switching a part's strategy: add the new fields to every chapter first, then change `strategy`.
 `course-kit validate` lists what is still missing.

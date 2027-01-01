@@ -1,11 +1,16 @@
-from pathlib import Path
-
 import pytest
-from streamlit.testing.v1 import AppTest
 
 from course_kit.lesson_builder import create
 from course_kit.studio import class_setup as setup
-from course_kit.studio.start import EXAMPLE
+
+EXAMPLE = {
+    "title": "Steady speed",
+    "goal": "Find distance from a steady speed and travel time.",
+    "question": "How far does a train travel at 2 m/s for 3 s?",
+    "answer": "6 m",
+    "alternative": "5 m",
+    "feedback": "Multiply speed by time: 2 m/s for 3 s gives 6 m.",
+}
 
 
 def lesson(tmp_path):
@@ -27,23 +32,6 @@ def test_upgrade(tmp_path, monkeypatch):
     assert "classroom_hooks" in (root / "streamlit_app.py").read_text()
     with pytest.raises(ValueError):
         setup.apply(root, plan)
-
-
-def test_rehearsal(tmp_path, monkeypatch):
-    root = lesson(tmp_path)
-    monkeypatch.setattr(Path, "home", lambda: tmp_path)
-    app = AppTest.from_string(
-        f"from pathlib import Path\nfrom course_kit.studio.class_setup import practice\npractice(Path({str(root)!r}))"
-    ).run()
-    app.text_area[0].input("11 m").run()
-    app.button[0].click().run()
-    app.radio[0].set_value("Student B").run()
-    assert not app.text
-    app.radio[0].set_value("Teacher").run()
-    app.text_input[0].input("Well done").run()
-    app.button[0].click().run()
-    app.radio[0].set_value("Student A").run()
-    assert not app.exception and "Well done" in app.text[-1].value
 
 
 def test_lock_failure(tmp_path, monkeypatch):

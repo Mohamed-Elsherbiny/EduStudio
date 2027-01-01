@@ -10,7 +10,15 @@ from course_kit.classroom.service import Database
 from course_kit.deploy_cli import ENTRY
 from course_kit.registry import load_course
 from course_kit.studio.class_setup import proposal
-from course_kit.studio.start import EXAMPLE
+
+EXAMPLE = {
+    "title": "Steady speed",
+    "goal": "Find distance from a steady speed and travel time.",
+    "question": "How far does a train travel at 2 m/s for 3 s?",
+    "answer": "6 m",
+    "alternative": "5 m",
+    "feedback": "Multiply speed by time: 2 m/s for 3 s gives 6 m.",
+}
 
 
 def test_quick_classroom(monkeypatch):

@@ -56,7 +56,7 @@ with self.cue("c01"):
         self.add(Text("A Kalman filter in one update"))
 ```
 
-Remove any native objects yourself when transitioning to the next cue. A required layer fails early when missing. In Course Studio open **Video → Storyboard review** to inspect the script and source art. Enable editing to approve the displayed inputs. Approval saves a local digest under storyboards/approvals. Changing the board, script, style or artwork invalidates that approval. Approval is a review record and does not block draft rendering.
+Remove any native objects yourself when transitioning to the next cue. A required layer fails early when missing. Before rendering, run `course-kit storyboard check --part PART --chapter ID` and compare the script with the source art.
 
 ```sh
 course-kit render --part part01 --chapter S01 --quality draft

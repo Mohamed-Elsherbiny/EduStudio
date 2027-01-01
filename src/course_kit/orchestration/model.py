@@ -20,6 +20,9 @@ APPROVALS = {
     "or the agent program you configured)",
     "git_commits": "creates commits in the course's Git repository",
     "destructive": "deletes or overwrites instructor recordings",
+    "write_outputs": "writes or replaces the selected local files",
+    "publish_data": "may contact a provider or publish content using your configured credentials",
+    "manage_jobs": "may start, stop or resume another course job",
 }
 EFFECT_APPROVALS = {
     "write:content": "write_content",
@@ -33,6 +36,10 @@ EFFECT_APPROVALS = {
     "agent": "send_to_agent",
     "git": "git_commits",
     "course_code": "run_course_code",
+    "write:outputs": "write_outputs",
+    "publish": "publish_data",
+    "overwrite_recordings": "destructive",
+    "job:control": "manage_jobs",
 }
 
 # Job and step statuses.

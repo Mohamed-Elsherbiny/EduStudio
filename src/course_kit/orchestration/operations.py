@@ -20,6 +20,7 @@ class Operation:
     effects: tuple[str, ...]
     implementation: str  # module:function (run), inside course_kit
     checker: str  # module:function (check)
+    effect_resolver: str = ""
 
     def _load(self, path: str) -> Callable:
         module, _, function = path.partition(":")
@@ -31,8 +32,13 @@ class Operation:
     def run(self, ctx) -> dict:
         return self._load(self.implementation)(ctx)
 
+    def plan_effects(self, arguments: dict) -> tuple[str, ...]:
+        return self._load(self.effect_resolver)(arguments) if self.effect_resolver else self.effects
+
 
 _A = "course_kit.orchestration.assistant"
+_C = "course_kit.orchestration.cli_commands"
+_F = "course_kit.orchestration.factory_runs"
 _AGENT = ("agent", "network", "subprocess")
 OPERATIONS: dict[str, Operation] = {
     op.name: op
@@ -48,5 +54,11 @@ OPERATIONS: dict[str, Operation] = {
         Operation("factory_next_chapter", "Build the next outline chapter with the factory",
                   ("agent", "network", "subprocess", "write:content", "render", "write:artifacts", "git"),
                   f"{_A}:run_next_chapter", f"{_A}:check_next_chapter"),
+        Operation("factory_run", "Create, revise or build the course with the factory",
+                  ("agent", "network", "subprocess", "write:content", "write:docs", "write:artifacts", "render",
+                   "synthesize", "git"),
+                  f"{_F}:run", f"{_F}:check"),
+        Operation("cli_command", "Run a course-kit command", (),
+                  f"{_C}:run", f"{_C}:check", f"{_C}:effects_for"),
     )
 }  # fmt: skip

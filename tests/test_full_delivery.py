@@ -202,3 +202,41 @@ def test_packaged_streamlit_entry(course_root, tmp_path, monkeypatch):
         else:
             assert "catalog_open_demo" not in buttons
             assert any("requires sign-in" in message.value for message in app.info)
+
+
+def test_deploy_package_accepts_complete_courses(course_root, tmp_path, monkeypatch, capsys):
+    import shutil
+
+    from course_kit import deploy_cli
+    from course_kit.cli import main
+
+    shutil.rmtree(course_root / "assets", ignore_errors=True)
+    write(
+        course_root,
+        "streamlit_app.py",
+        "from course_kit.ui.app import run\nfrom full_delivery_fixture.ui.labs import render_lab\nrun(render_lab)\n",
+    )
+    write(course_root, "src/full_delivery_fixture/ui/labs.py", "def render_lab(activity): pass\n")
+    write(
+        course_root, "animations/demo.py", "class FirstChapter(object): pass\n\n\nclass SecondChapter(object): pass\n"
+    )
+    write(course_root, ".streamlit/secrets.toml", "private = 'NEVER-PUBLISH'\n")
+    requirements = deploy_cli.HEADER + "manim-course-kit==2.0.1\n"
+    write(course_root, "cloud/requirements.txt", requirements)
+    write(course_root, "cloud/streamlit_app.py", deploy_cli.ENTRY)
+    write(course_root, "uv.lock", "")
+    monkeypatch.setattr(deploy_cli, "_requirements", lambda root: requirements)
+
+    archive = tmp_path / "course.zip"
+    args = ["deploy", "package", "--lesson", str(course_root), "--output", str(archive)]
+    assert main(args) == 0
+    out = capsys.readouterr().out
+    assert "content/course.json" in out and "cloud/streamlit_app.py" in out
+    with ZipFile(archive) as z:
+        assert "src/full_delivery_fixture/ui/labs.py" in z.namelist()
+        assert not any(name.startswith(".streamlit/") for name in z.namelist())
+
+    archive.unlink()
+    (course_root / "cloud/requirements.txt").unlink()
+    assert main(args) == 1
+    assert "deploy prepare" in capsys.readouterr().out and not archive.exists()

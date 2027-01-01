@@ -1,5 +1,15 @@
 # EduStudio development roadmap
 
+## January integration and instructor pilot
+
+Track radar parity in #70 and #35, and Studio integration in #71. Before tagging, verify the integrated revision under #31. The #18 pilot has three separate checks.
+
+- [ ] PILOT.1 Import a real lecture and review the plan.
+- [ ] PILOT.2 Correct generated solutions and recover interrupted work. Arithmetic warnings cannot certify a lesson.
+- [ ] PILOT.3 Render, export and launch the course without editing files.
+
+Record independent instructor results in #18. Hosted sign-in and recovery still require separate staging evidence under #11 and #17.
+
 [Resume work](docs/progress.md) · [Reference course](https://github.com/Mohamed-Elsherbiny/rls-to-kalman-course) · [Current capabilities](README.md)
 
 [Stable core 1.0.0](https://github.com/Mohamed-Elsherbiny/EduStudio/releases/tag/v1.0.0) covers local production, playback, classroom tools and exports. The owner deferred hosted and live provider verification to 1.1 on 2026-12-17. [Release evidence](docs/progress.md)
@@ -322,16 +332,36 @@ The tutoring runtime is independent of the course-generation/authoring agent (#1
 
 ## Studio migration · React and FastAPI
 
-The [course library](docs/course-library.md) covers local authoring, practice, ordering, persistence and handoff to the browser editor. Keep the existing Streamlit player and Full Course Studio available.
+The [course library](docs/course-library.md) covers local authoring, practice, ordering, persistence and Streamlit export. The Streamlit authoring workspace was removed on 31 December. The Streamlit player stays. Its guided classroom setup, provider connections and first upload have no screen in the React app yet; `course-kit deploy` covers packaging and publishing.
 
-The merged local FastAPI job-controller increment ([#66](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/66), [CI](https://github.com/Mohamed-Elsherbiny/EduStudio/actions/runs/52320043942)) exposes status, cancellation and digest-bound review, submission and resume for validation and draft factory builds in explicitly supplied course folders. It reuses the detached worker; custom agent plans and detailed logs stay in the advanced tools. Next, connect these actions to the React library and verify interrupted builds and recovery in real instructor sessions before migrating classroom settings, credential connections and publishing. Preserve explicit approvals and test rollback with isolated fixtures. Evaluate desktop packaging after the browser workflow passes instructor trials. Retire the Streamlit authoring UI only after feature parity and migration tests.
+The merged local FastAPI job-controller increment ([#66](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/66), [CI](https://github.com/Mohamed-Elsherbiny/EduStudio/actions/runs/52320043942)) exposes status, cancellation and digest-bound review, submission and resume for validation and draft factory builds in explicitly supplied course folders. It reuses the detached worker; custom agent plans and detailed logs stay in the `course-kit jobs` commands. Next, verify interrupted builds and recovery in real instructor sessions, then add classroom settings, credential connections and publishing to the React app. Preserve explicit approvals and test rollback with isolated fixtures. Evaluate desktop packaging after the browser workflow passes instructor trials.
+
+### Create a course from material
+
+This comes before the remaining usability work. Teachers should correct a draft built from their own files, not fill in every field. See [ADR 0011](docs/adr/0011-course-plans-from-material.md).
+
+- [x] GEN.1 Accept slides, documents, notebooks, data, code and ZIP files in **My courses**. Convert them locally, send only an approved set to Copilot with read-only tools, and show an editable plan with sources that becomes a course.
+- [ ] GEN.2 Carry equations, code and figures from the material into lessons and videos. Do this with UI.3. Written lessons are plain text until then.
+- [x] GEN.3 Write each planned lesson with explanations, worked examples and practice questions. Show progress per lesson, keep finished lessons after a stop or failure, and let teachers rewrite one lesson. Report source passages and mark content that has none.
+- [x] GEN.4 Let teachers choose Copilot, Ollama or another server on their computer for planning and writing, with no fallback between them. Recalculate simple sums, ask for one correction and show remaining doubts until the lesson is fixed.
+- [x] GEN.5 Make narrated, captioned Manim videos for one or all lessons from **My courses** with the offline voice. Allow a stop and retire a video when its lesson changes.
+- [ ] GEN.6 Replace text-only video scenes with drawings, plots and equation animations that fit each scene. Prefer checked templates over generated code. Offer interactive labs by passing the reviewed plan to the course factory.
+- [ ] GEN.7 Compare Copilot and several open models on real lectures. Record wrong answers, missed content, time and memory. Choose a recommended local model from the results.
+
+### Course library usability
+
+A walkthrough on 28 December found problems that would distract from the instructor comparison in #18. Work in this order.
+
+- [x] UI.1 Repair undo, refresh, the export page header and early answer reveal. Add autosave, a link to each unfinished field, a preview beside the editor, and duplicate and delete in **My courses**.
+- [x] UI.2 Export the full guide inside **My courses** and retire the separate single-lesson editor.
+- [ ] UI.3 Support equations, images and code in scenes, then more than two choices and more than one question per lesson. Version the saved format, keep existing projects and JSON files readable, and carry the content through the HTML guide, Markdown and narration.
 
 ### Instructor comparison
 
-The [local prototype and browser measurements](experiments/studio/README.md) cover scene editing,
-export and an automated accessibility check. Keep Streamlit until instructor testing is complete.
+The [local prototype and browser measurements](https://github.com/Mohamed-Elsherbiny/EduStudio/blob/75e06fd/experiments/studio/README.md) cover scene editing,
+export and an automated accessibility check. The React app replaced the Streamlit editor on 31 December, before instructor testing.
 
-- [ ] 20.1 Compare the Streamlit editor with a React and FastAPI prototype using the same editing and publishing tasks. Measure teacher task completion, timeline responsiveness, accessibility and maintenance cost. Proceed with migration only if the results justify it. Keep the Python core, CLI, existing course files and Streamlit player usable independently.
+- [ ] 20.1 Compare the React editor with release 2.0.1 using the same editing and publishing tasks. Measure teacher task completion, timeline responsiveness, accessibility and maintenance cost. Keep the Python core, CLI, existing course files and Streamlit player usable independently.
 
 ## Ticket queue and evidence
 
@@ -345,7 +375,10 @@ This index includes pending work from PRs #4–#6. CI success alone does not mea
 | [#25](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/25) | P0 | P0.3 09.1 | [PR #33](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/33) in review. Four local checks passed. Follow-up in #17. |
 | [#8](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/8) | P0 | 13.2 | PR #23 passed CI. Synthetic narration diagnostics only. |
 | [#12](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/12) | P0 | UX.3 13.1 13.2 | Needs clean Windows and macOS hosts. Verify interrupted setup, offline voice and repair after #8. |
-| [#18](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/18) | P0 | UX.2 ED.5 20.1 | React library, FastAPI and scoped job controls available for comparison. Connect job controls to the React UI, then test with five instructors. Use observed friction to prioritize provider, art, timeline and frontend work. |
+| [#72](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/72) | P0 | PILOT.1 | Import and review real lecture materials. |
+| [#73](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/73) | P0 | PILOT.2 | Check solutions and preserve reviewed work through retry. |
+| [#74](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/74) | P0 | PILOT.3 | Render and export a complete learner app. |
+| [#18](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/18) | P0 | UX.2 ED.5 20.1 UI.1 UI.2 UI.3 GEN.1 GEN.2 GEN.3 GEN.4 GEN.5 GEN.6 GEN.7 | React library, FastAPI and scoped job controls available for comparison. UI.1, GEN.1 and GEN.3 to GEN.5 passed local checks with synthetic files, one live Copilot plan, a local Qwen3 8B run and real narrated renders. Next GEN.2 with UI.3, then GEN.6. Connect job controls to the React UI, then test with five instructors. Use observed friction to prioritize provider, art, timeline and frontend work. |
 | [#17](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/17) | P0 | P0.3 09.1 10.4 08.4 | After #11 and #25, rehearse shared publishing, enrollment and rollback. Verify two courses with overlapping IDs. |
 | [#7](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/7) | P1 | 04.7 | PR #22 passed CI for frozen SQLite comparisons. |
 | [#10](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/10) | P1 | 04.7 09.1 | Needs private six-chapter rehearsal after #7 and before wider rollout. |

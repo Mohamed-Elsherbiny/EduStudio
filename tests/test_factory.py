@@ -369,6 +369,24 @@ def test_revise_rerenders_only_chapters_whose_scene_or_narration_changed(tmp_pat
     assert ("render", "S01", "draft") in media.calls and factory.state.data["revisions"] == 2
 
 
+def test_stopping_after_the_visual_review_keeps_the_video_marked_as_outdated(tmp_path):
+    course = _course(tmp_path)
+
+    class Stopped(FakeMedia):
+        def render(self, part, chapter, quality="draft"):
+            if self.calls.count(("render", chapter, quality)):
+                raise KeyboardInterrupt
+            return super().render(part, chapter, quality)
+
+    kwargs = {"gate": lambda _: [], "log": lambda _: None}
+    agent = ScriptedAgent(_script(review_changes_scene=True))
+    with pytest.raises(KeyboardInterrupt):
+        Factory(course, agent, Settings(), media=Stopped(), **kwargs).preview()
+    media = FakeMedia()
+    Factory(course, agent, Settings(), media=media, **kwargs).preview()
+    assert ("render", "S01", "draft") in media.calls
+
+
 def test_revise_prompt_lists_the_recorded_sources_of_built_chapters(tmp_path):
     course = _course(tmp_path)
     kwargs = {"gate": lambda _: [], "log": lambda _: None, "media": FakeMedia()}

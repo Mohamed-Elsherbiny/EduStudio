@@ -1,6 +1,12 @@
 # ADR 0008: Course Studio, a separate local authoring app on the services
 
-Status: accepted for Phase 6 (awaiting review) · 2026-12-07
+Status: accepted for Phase 6 (awaiting review) · 2026-12-07 · user interface replaced on 2026-12-31
+
+**Update 2026-12-31.** One React and FastAPI app replaces the Streamlit workspace described below,
+because two editors with different features confused teachers. It keeps the localhost-only server, the
+explicit course folders, the read-only default and the digest-approved jobs (**Tools**). Lesson trees,
+field editors and the Assistant are gone; existing course folders are changed with the `course-kit`
+commands, and guided publishing is replaced by `course-kit deploy package`.
 
 ## Context
 

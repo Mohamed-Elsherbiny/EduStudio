@@ -1,6 +1,6 @@
 [project]
 name = "manim-course-kit"
-version = "2.0.1"
+version = "3.0.0rc1"
 description = "EduStudio builds narrated Manim + Streamlit courses: content registry, offline narration, scene timing, video packaging, the lesson app shell and a course factory that builds courses from source material."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
@@ -40,13 +40,20 @@ render = [
 narration = [
     "kokoro==0.9.4",
     "misaki[en]==0.9.4",
-    "torch>=2.6",
+    # Kokoro's dependencies use torch.jit.script, which PyTorch 2.16 removed.
+    "torch>=2.6,<2.16",
 ]
-# Course factory (course-kit new / revise / build): scaffolding and material conversion.
-factory = [
-    "fastapi>=0.116", "uvicorn>=0.35",
-    "copier>=9.4",
+# EduStudio: the local React + FastAPI authoring app, including material conversion.
+studio = [
+    "fastapi>=0.116",
+    "uvicorn>=0.35",
+    "jinja2>=3.1",
     "markitdown[docx,pdf,pptx,xls,xlsx]>=0.1.2",
+]
+# Course factory (course-kit new / revise / build): Studio and scaffolding.
+factory = [
+    "manim-course-kit[studio]",
+    "copier>=9.4",
 ]
 
 [project.scripts]

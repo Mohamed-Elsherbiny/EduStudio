@@ -105,8 +105,9 @@ def cmd_frames(args) -> int:
     return 0
 
 
-def add_parsers(sub) -> None:
-    parts = parts_if_in_course()
+def add_parsers(sub, *, parts: list[str] | None = None) -> None:
+    if parts is None:
+        parts = parts_if_in_course()
     first = parts[0] if parts else None
     p = sub.add_parser("render", help="render Manim scenes (draft or final), then package them into assets/")
     p.add_argument("--part", default=first, choices=parts or None)

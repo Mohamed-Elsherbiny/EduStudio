@@ -27,7 +27,8 @@ dev = [
 # Offline narration synthesis (Kokoro-82M). Authoring only: never needed by the app.
 narration = [
     "manim-course-kit[narration]",
-    "torch>=2.6",
+    # Kokoro's dependencies use torch.jit.script, which PyTorch 2.16 removed.
+    "torch>=2.6,<2.16",
 ]
 
 [build-system]
