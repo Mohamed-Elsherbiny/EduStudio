@@ -18,12 +18,54 @@ def radius_for_activity(saved):
     return 0.3, "Example"
 
 
+def radar_track(altitude, q_scale, variance):
+    """Reference flight with fixed measurement noise so tuning changes only the filter."""
+    transition = np.eye(3)
+    transition[0, 1] = 0.1
+    truth = 100.0 + 9.0 * np.arange(120)
+    samples = np.hypot(truth, altitude) + np.random.default_rng(42).normal(0, 5, len(truth))
+    state = np.array([0.0, 80.0, altitude - 40.0])
+    covariance = 500 * np.eye(3)
+    process = q_scale * np.diag([1.0, 1.0, 0.1])
+    history = []
+    for sample in samples:
+        prior = transition @ state
+        predicted = transition @ covariance @ transition.T + process
+        distance = np.hypot(prior[0], prior[2])
+        jacobian = np.array([prior[0], 0, prior[2]]) / max(distance, 1e-9)
+        residual = sample - distance
+        spread = jacobian @ predicted @ jacobian + variance
+        gain = predicted @ jacobian / spread
+        state = prior + gain * residual
+        correction = np.eye(3) - np.outer(gain, jacobian)
+        covariance = correction @ predicted @ correction.T + variance * np.outer(gain, gain)
+        history.append((state, covariance, residual**2 / spread, jacobian))
+    states, covariances, nis, gradients = map(np.array, zip(*history, strict=True))
+    return truth, states, covariances, nis, gradients
+
+
 def activity(name):
     t = np.linspace(0, 10, 101)
     if name == "A01":
         h = st.slider("Altitude (m)", 10, 1000, 300)
         d = 100 * t - 500
         st.line_chart({"Horizontal distance (m)": abs(d), "Slant range (m)": np.hypot(d, h)})
+        st.subheader("Track a departing aircraft")
+        st.caption("Separate flight. Actual range noise stays at 5 m standard deviation.")
+        altitude = st.slider("Flight altitude (m)", 100, 1500, 1000)
+        q = st.slider("Process covariance multiplier (Q)", 0.0, 5.0, 1.0, 0.1)
+        r = st.slider("Assumed range variance (R, m²)", 1, 100, 25)
+        truth, states, cov, nis, gradients = radar_track(altitude, q, r)
+        error = states[:, 0] - truth
+        band = 2 * np.sqrt(cov[:, 0, 0])
+        if states[-1, 0] < 0:
+            st.warning("The estimate ended on the wrong side. Range alone cannot distinguish left from right.")
+        st.metric("Horizontal RMSE", f"{np.sqrt(np.mean(error**2)):.2f} m")
+        st.line_chart({"True position (m)": truth, "Estimated position (m)": states[:, 0]})
+        st.line_chart({"Error (m)": error, "+2σ": band, "−2σ": -band})
+        st.line_chart({"Range sensitivity to position": gradients[:, 0], "Sensitivity to altitude": gradients[:, 2]})
+        st.line_chart({"Normalized innovation squared": nis})
+        st.caption("Each step is 0.1 s. Lower R and compare the error with the uncertainty band. What happens to NIS?")
     elif name == "A02":
         steer = np.deg2rad(st.slider("Steering (degrees)", -35, 35, 10))
         theta = 2 * t * np.tan(steer) / 2.5
