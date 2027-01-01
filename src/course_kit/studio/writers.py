@@ -5,6 +5,7 @@ the material inside its prompt. Neither changes files. There is no fallback from
 """
 
 import json
+import select
 import shutil
 import socket
 import subprocess
@@ -103,6 +104,19 @@ class Copilot:
         _proc.kill_tree(self.proc.pid)
 
 
+class _ModelSocket(socket.socket):
+    """Poll during HTTP reads because shutdown may not wake a Windows socket reader."""
+
+    def recv_into(self, *args, **kwargs):
+        deadline = time.monotonic() + self.gettimeout()
+        while not self.cancelled():
+            if select.select([self], [], [], 0.1)[0]:
+                return super().recv_into(*args, **kwargs)
+            if time.monotonic() >= deadline:
+                raise TimeoutError("Local model read timed out")
+        raise WriterFailed("Stopped.")
+
+
 class LocalModel:
     def __init__(self, provider, model, endpoint, prompt, schema):
         if lesson_builder.chat_mode() == "manual":
@@ -145,7 +159,14 @@ class LocalModel:
         text = []
         try:
             self.conn.connect()
-            self.sock = self.conn.sock
+            original = self.conn.sock
+            timeout = original.gettimeout()
+            sock = _ModelSocket(original.family, original.type, original.proto, fileno=original.detach())
+            sock.settimeout(timeout)
+            sock.cancelled = lambda: self.stopped
+            self.sock = self.conn.sock = sock
+            if self.stopped:
+                raise WriterFailed("Stopped.")
             self.conn.request("POST", self.path, json.dumps(self.payload), {"Content-Type": "application/json"})
             response = self.conn.getresponse()
             if response.status != 200:
@@ -170,6 +191,8 @@ class LocalModel:
                 text.append(piece or "")
                 if reason == "length":
                     raise ValueError("The model ran out of space before finishing.")
+            if self.stopped:
+                raise WriterFailed("Stopped.")
             return "".join(text)
         except (HTTPException, OSError, json.JSONDecodeError, UnicodeDecodeError) as exc:
             name = "Ollama" if self.ollama else "the local model server"
