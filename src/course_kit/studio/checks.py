@@ -52,7 +52,7 @@ def _close(value, shown):
     """Whether ``shown`` (as written) is ``value`` after ordinary rounding."""
     number = float(shown.replace(",", ""))
     decimals = len(shown.partition(".")[2])
-    return abs(value - number) <= max(0.51 * 10**-decimals if decimals else 0.01, abs(value) * 0.005)
+    return abs(value - number) <= max(0.51 * 10**-decimals if decimals else 0.01, math.ulp(value) * 4)
 
 
 def wrong_sums(text):
@@ -76,7 +76,7 @@ def wrong_sums(text):
 
 def doubts(lesson):
     """Reasons to check a written lesson, in words a teacher can act on."""
-    texts = [*lesson["scenes"], lesson["question"], lesson["feedback"]]
+    texts = [*lesson["scenes"], lesson["question"], lesson["answer"], lesson["feedback"]]
     found = [f"Calculation: {claim}." for text in texts for claim in wrong_sums(text)]
     answer, explained = (re.findall(NUMBER, lesson[key]) for key in ("answer", "feedback"))
     if answer and explained:

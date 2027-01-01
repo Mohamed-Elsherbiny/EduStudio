@@ -1,5 +1,15 @@
 # EduStudio development roadmap
 
+## January integration and instructor pilot
+
+Track radar parity in #70 and #35, and Studio integration in #71. Before tagging, verify the integrated revision under #31. The #18 pilot has three separate checks.
+
+- [ ] #72 Import a real lecture and review the plan.
+- [ ] #73 Correct generated solutions and recover interrupted work. Arithmetic warnings cannot certify a lesson.
+- [ ] #74 Render, export and launch the course without editing files.
+
+Record independent instructor results in #18. Hosted sign-in and recovery still require separate staging evidence under #11 and #17.
+
 [Resume work](docs/progress.md) · [Reference course](https://github.com/Mohamed-Elsherbiny/rls-to-kalman-course) · [Current capabilities](README.md)
 
 [Stable core 1.0.0](https://github.com/Mohamed-Elsherbiny/EduStudio/releases/tag/v1.0.0) covers local production, playback, classroom tools and exports. The owner deferred hosted and live provider verification to 1.1 on 2026-12-17. [Release evidence](docs/progress.md)

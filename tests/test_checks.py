@@ -30,3 +30,9 @@ def test_answer_that_differs_from_its_explanation_is_reported():
     assert doubts(lesson) == ["The explanation never arrives at the answer “55 metres”."]
     assert doubts({**lesson, "answer": "57.1 metres"}) == []
     assert doubts({**lesson, "answer": "The sensor"}) == []
+
+
+def test_check_answer_calculations_without_checking_distractors():
+    lesson = dict(scenes=[], question="Add?", answer="1000 + 1 = 1002", alternative="2 + 2 = 5", feedback="")
+    assert doubts(lesson) == ["Calculation: 1000 + 1 = 1002 should be 1001."]
+    assert not doubts({**lesson, "answer": "1000 + 1 = 1001"})
