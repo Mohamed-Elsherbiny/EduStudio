@@ -44,6 +44,8 @@ You can also run these commands from **Tools** in Studio. Start it with `--edit 
 
 ## Package and publish
 
+Before enabling sign-in, follow the [Supabase security recommendations](supabase-security.md). Test the login and recovery flows on staging first.
+
 4. For a classroom, configure sign-in, reviewers, enrollment and grading in private settings first. Follow [classroom setup](classroom.md), then preview and apply the database migrations.
 
    ```bash
