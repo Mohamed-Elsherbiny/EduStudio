@@ -141,6 +141,17 @@ def _convert_markitdown(path: Path) -> str:
     try:
         from markitdown import MarkItDown
     except ImportError as exc:  # pragma: no cover - depends on the installed extra
+        if path.suffix.lower() == ".pdf" and (tool := shutil.which("pdftotext")):
+            result = subprocess.run(
+                [tool, "-layout", "-enc", "UTF-8", str(path.resolve()), "-"],
+                capture_output=True,
+                timeout=60,
+                check=True,
+            )
+            text = result.stdout.decode("utf-8")
+            if not text.strip():
+                raise RuntimeError("No readable PDF text. Run OCR or provide a text copy.") from exc
+            return text
         raise RuntimeError("markitdown is missing: install course-kit with the 'factory' extra") from exc
     return MarkItDown(enable_plugins=False).convert(str(path)).text_content or ""
 

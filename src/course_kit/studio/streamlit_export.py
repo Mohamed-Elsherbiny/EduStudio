@@ -311,7 +311,7 @@ def build_streamlit_course(
             glossary = {}
             scene_code = [SCENE_HEADER]
 
-            for l_idx, lesson in enumerate(part_lessons, 1):
+            for l_idx, lesson in enumerate(part_lessons, total_chapters + 1):
                 draft = videos.draft(lesson)
                 ch_id = f"S{l_idx:02d}"
                 act_id = f"A{l_idx:02d}"

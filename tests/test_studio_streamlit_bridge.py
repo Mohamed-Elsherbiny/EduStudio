@@ -236,3 +236,32 @@ def test_dashboard_bind_port_at_the_end_of_the_range():
         except OSError:
             pass  # Already in use, which is what this test needs.
         assert 0 < dashboard._bind_port(contender, 65535) < 65535
+
+
+def test_multi_part_export_launches_with_unique_chapters(tmp_path, monkeypatch):
+    from streamlit.testing.v1 import AppTest
+
+    second = {**SAMPLE_COURSE["lessons"][1], "chapter": "Part two"}
+    course = {**SAMPLE_COURSE, "lessons": [SAMPLE_COURSE["lessons"][0], second]}
+    dest = tmp_path / "course"
+    streamlit_export.build_streamlit_course(course, dest)
+    assert validate_course(dest) == []
+    assert (dest / "content/part02/narration/S02.json").is_file()
+    monkeypatch.setenv("COURSE_ROOT", str(dest))
+    app = AppTest.from_file(str(dest / "streamlit_app.py")).run(timeout=30)
+    assert not app.exception
+
+
+def test_pdf_fallback_without_markitdown(tmp_path, monkeypatch):
+    from course_kit.factory import ingest
+
+    monkeypatch.setitem(sys.modules, "markitdown", None)
+    monkeypatch.setattr(ingest.shutil, "which", lambda tool: "pdftotext")
+
+    def convert(command, **kwargs):
+        assert command[-2:] == [str(tmp_path / "lecture.pdf"), "-"]
+        assert kwargs["check"] and kwargs["timeout"] == 60
+        return ingest.subprocess.CompletedProcess(command, 0, stdout="Lesson 1 · مقدمة".encode())
+
+    monkeypatch.setattr(ingest.subprocess, "run", convert)
+    assert ingest._convert_markitdown(tmp_path / "lecture.pdf") == "Lesson 1 · مقدمة"
