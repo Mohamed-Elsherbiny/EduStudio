@@ -1,8 +1,14 @@
 # Changelog
 
-## Unreleased
+## 3.0.0rc1 · Instructor preview
 
-This removes public names and options, so release it as a new major version.
+Back up the course workspace before switching. In a separate checkout with Python 3.12, run
+`uv run --locked --no-dev --extra factory --extra classroom edustudio studio --edit`.
+Use My courses in place of the old authoring launchers. To roll back, reopen the backup with the previous installation.
+Keep existing hosted classrooms on their current revision until staging and recovery checks pass.
+
+- Lesson review checks explicit calculations in answers as well as narration, prompts and explanations.
+  Review the mathematics before publication. Symbolic expressions and general proofs require instructor review.
 
 - EduStudio is one React and FastAPI app. The Streamlit authoring workspace, `studio --full`, `studio --legacy` and
   the **Full Course Studio** launchers are gone, with `studio_command`, `studio_environment`, `COURSES_ENV`,

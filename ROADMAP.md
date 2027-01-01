@@ -4,9 +4,9 @@
 
 Track radar parity in #70 and #35, and Studio integration in #71. Before tagging, verify the integrated revision under #31. The #18 pilot has three separate checks.
 
-- [ ] #72 Import a real lecture and review the plan.
-- [ ] #73 Correct generated solutions and recover interrupted work. Arithmetic warnings cannot certify a lesson.
-- [ ] #74 Render, export and launch the course without editing files.
+- [ ] PILOT.1 Import a real lecture and review the plan.
+- [ ] PILOT.2 Correct generated solutions and recover interrupted work. Arithmetic warnings cannot certify a lesson.
+- [ ] PILOT.3 Render, export and launch the course without editing files.
 
 Record independent instructor results in #18. Hosted sign-in and recovery still require separate staging evidence under #11 and #17.
 
@@ -375,6 +375,9 @@ This index includes pending work from PRs #4–#6. CI success alone does not mea
 | [#25](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/25) | P0 | P0.3 09.1 | [PR #33](https://github.com/Mohamed-Elsherbiny/EduStudio/pull/33) in review. Four local checks passed. Follow-up in #17. |
 | [#8](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/8) | P0 | 13.2 | PR #23 passed CI. Synthetic narration diagnostics only. |
 | [#12](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/12) | P0 | UX.3 13.1 13.2 | Needs clean Windows and macOS hosts. Verify interrupted setup, offline voice and repair after #8. |
+| [#72](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/72) | P0 | PILOT.1 | Import and review real lecture materials. |
+| [#73](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/73) | P0 | PILOT.2 | Check solutions and preserve reviewed work through retry. |
+| [#74](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/74) | P0 | PILOT.3 | Render and export a complete learner app. |
 | [#18](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/18) | P0 | UX.2 ED.5 20.1 UI.1 UI.2 UI.3 GEN.1 GEN.2 GEN.3 GEN.4 GEN.5 GEN.6 GEN.7 | React library, FastAPI and scoped job controls available for comparison. UI.1, GEN.1 and GEN.3 to GEN.5 passed local checks with synthetic files, one live Copilot plan, a local Qwen3 8B run and real narrated renders. Next GEN.2 with UI.3, then GEN.6. Connect job controls to the React UI, then test with five instructors. Use observed friction to prioritize provider, art, timeline and frontend work. |
 | [#17](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/17) | P0 | P0.3 09.1 10.4 08.4 | After #11 and #25, rehearse shared publishing, enrollment and rollback. Verify two courses with overlapping IDs. |
 | [#7](https://github.com/Mohamed-Elsherbiny/EduStudio/issues/7) | P1 | 04.7 | PR #22 passed CI for frozen SQLite comparisons. |
