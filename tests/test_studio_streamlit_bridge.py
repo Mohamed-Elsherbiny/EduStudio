@@ -7,12 +7,11 @@ import sys
 import zipfile
 from pathlib import Path
 
-from fastapi.testclient import TestClient
-
 from course_kit import quick_course
 from course_kit.studio import dashboard, planner, streamlit_export, videos
-from course_kit.studio.dashboard import Workspace
 from course_kit.validate import validate_course
+
+pytest_plugins = ("test_dashboard",)
 
 SAMPLE_EXERCISE = {
     "id": "dist_calc",
@@ -125,27 +124,32 @@ def test_build_streamlit_course_includes_exercises_and_videos(tmp_path: Path):
     assert "exercises" not in lesson["chapters"][1]
 
 
-def test_dashboard_exercise_check_and_streamlit_export(tmp_path: Path):
-    ws = Workspace([], True, tmp_path)
-    app = dashboard.create_app(ws, 8601)
-    client = TestClient(app, base_url="http://127.0.0.1:8601")
-    headers = {"origin": "http://127.0.0.1:8601", "x-studio": ws.token}
+def test_dashboard_exercise_check_and_streamlit_export(tmp_path: Path, studio):
+    from urllib.request import Request, urlopen
 
-    created = client.post("/create", json={"course": {**SAMPLE_COURSE, "language": "fr"}}, headers=headers).json()
+    url, ws = studio
+    headers = {"origin": url, "x-studio": ws.token, "content-type": "application/json"}
+
+    def post(path, payload):
+        request = Request(url + path, data=json.dumps(payload).encode(), headers=headers)
+        with urlopen(request, timeout=30) as response:
+            return json.load(response)
+
+    created = post("/create", {"course": {**SAMPLE_COURSE, "language": "fr"}})
     course_id = created["id"]
 
-    checked = client.post("/exercise-check", json={"exercise": SAMPLE_EXERCISE}, headers=headers).json()
+    checked = post("/exercise-check", {"exercise": SAMPLE_EXERCISE})
     assert checked["ok"] is True
 
-    exported = client.post("/streamlit-export", json={"id": course_id}, headers=headers).json()
+    exported = post("/streamlit-export", {"id": course_id})
     assert exported["chapters"] == 2
     assert exported["exercises"] == 1
     assert exported["download"].startswith("/download/")
 
-    resp = client.get(exported["download"])
-    assert resp.status_code == 200
     archive = tmp_path / "downloaded.zip"
-    archive.write_bytes(resp.content)
+    with urlopen(url + exported["download"], timeout=30) as resp:
+        assert resp.status == 200
+        archive.write_bytes(resp.read())
     with zipfile.ZipFile(archive) as zf:
         names = set(zf.namelist())
         assert "streamlit_app.py" in names
