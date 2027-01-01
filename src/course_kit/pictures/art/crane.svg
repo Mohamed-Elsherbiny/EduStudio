@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+<rect x="9" y="8" width="4" height="20" rx="0" fill="#F9C23C"/>
+<path d="M9.09 10.25L12.29 14.25L12.91 13.75L9.71 9.75z" fill="#D67D00"/>
+<path d="M9.09 15.25L12.29 19.25L12.91 18.75L9.71 14.75z" fill="#D67D00"/>
+<path d="M9.09 20.25L12.29 24.25L12.91 23.75L9.71 19.75z" fill="#D67D00"/>
+<rect x="5" y="27.5" width="12" height="2.5" rx="0.6" fill="#636363"/>
+<rect x="2" y="7" width="28" height="2.6" rx="0" fill="#FCD53F"/>
+<path d="M9 7L13 7L11 2z" fill="#F9C23C"/>
+<path d="M10.92 2.89L27.92 7.69L28.08 7.11L11.08 2.31z" fill="#9B9B9B"/>
+<path d="M10.85 2.34L2.85 7.14L3.15 7.66L11.15 2.86z" fill="#9B9B9B"/>
+<rect x="2" y="9" width="5" height="4.5" rx="0.5" fill="#636363"/>
+<rect x="24.7" y="9.6" width="0.7" height="8" rx="0" fill="#9B9B9B"/>
+<rect x="21.5" y="17.4" width="7" height="5.5" rx="0.5" fill="#F8312F"/>
+<rect x="9" y="9.6" width="6" height="4" rx="0.6" fill="#00A6ED"/>
+</svg>

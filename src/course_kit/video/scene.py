@@ -22,6 +22,7 @@ from contextlib import ExitStack, contextmanager
 import numpy as np
 from manim import DOWN, LEFT, RIGHT, UP, Axes, Dot, MathTex, Scene, Text, VGroup, VMobject, config
 
+from course_kit import pictures
 from course_kit.narration.tts import cue_audio_info
 from course_kit.registry import CUE_PAD, WORDS_PER_SECOND, load_part, project_root
 from course_kit.storyboard import load_storyboard, placement
@@ -191,6 +192,42 @@ class NarratedScene(Scene):
             self.play(*fades, run_time=0.4)
         return minimum
 
+    def picture(
+        self, name: str, height: float = 1.8, width: float | None = None, label: str = "", view: str = ""
+    ) -> VGroup:
+        """A drawing of a real object, such as ``self.picture("ship", label="vessel")``, to place and
+        animate like any other mobject. ``course-kit pictures`` lists the names. Item 0 is the drawing and
+        fits inside ``height`` and ``width``; item 1 is the label below it. Vehicles face right.
+
+        Objects built from Manim shapes come first and name their movable pieces, for example
+        ``car[0].parts["wheels"]``. The others are ready-made artwork without parts. Some also have a
+        ``view`` from ``"above"`` or from ``"behind"``, for a heading or a roll angle."""
+        from manim import SVGMobject
+
+        from course_kit.video.drawings import DRAWINGS, VIEWS
+
+        root = project_root()
+        source = pictures.path(name, root)
+        if view:
+            if view not in VIEWS.get(name, {}):
+                known = ", ".join(f"{n} ({' or '.join(views)})" for n, views in VIEWS.items())
+                raise ValueError(f"No view {view!r} of {name!r}. Available: {known}")
+            art = VIEWS[name][view]()
+        elif pictures.drawn(name, root):
+            art = DRAWINGS[name]()
+        else:
+            self.record_input(source)
+            art = SVGMobject(str(source), use_svg_cache=False)
+        art.scale_to_fit_height(height)
+        if width and art.width > width:
+            art.scale_to_fit_width(width)
+        group = VGroup(art)
+        art.picture_id = self._pictures = getattr(self, "_pictures", 0) + 1  # the layout check reads this
+        if label:
+            group.add(prose(label, 24, FG).next_to(art, DOWN, buff=0.2))
+            group[1].picture_label = art.picture_id
+        return group
+
     def record_input(self, path) -> None:
         """Record a data file the scene reads (for example a generated dataset): editing it makes the
         chapter's video stale. Python modules under the course root are recorded automatically."""
@@ -209,13 +246,15 @@ class NarratedScene(Scene):
     def _measure(self):
         from manim import ManimColor
 
-        from course_kit.quality import caption_bounds, capture
+        from course_kit.quality import caption_bounds, capture, outlines, strokes
 
         captions = caption_bounds(self.storyboard.style if self.storyboard else None)
         self._layout.append(
             dict(
                 time=round(self.now(), 3),
                 objects=capture(self),
+                strokes=strokes(self),
+                pictures=outlines(self),
                 background=ManimColor(self.camera.background_color).to_hex(),
                 captions=captions,
             )

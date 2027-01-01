@@ -13,6 +13,10 @@ summary: Turn finished scenes into narrated slides and check the voice, captions
 3. Click **Make video for this lesson**. You can keep editing other lessons, but leave Studio running.
 4. When the player appears, play the video. Check that each caption matches the narration, that the slides are readable, and that the pacing gives students time to think.
 
+## Add pictures
+
+Name real things in your scenes. "A car passes a person" draws a car and a person as the words are spoken. "The object passes the observer" draws nothing. Each scene shows up to three pictures.
+
 ## Revise and export
 
 - **Change the lesson:** Editing its content hides the old video until you make it again. Play the new version before sharing.

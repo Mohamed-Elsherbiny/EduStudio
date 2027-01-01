@@ -16,6 +16,7 @@ FIELDS = ("title", "goal", "question", "answer", "alternative", "feedback")
 SCENE = """from textwrap import fill
 
 from manim import LEFT, FadeIn, FadeOut, Line, Text
+from course_kit.video.pictures import PictureStage
 from course_kit.video.scene import NarratedScene
 from course_kit.narration.tts import cue_audio_info
 
@@ -25,12 +26,17 @@ class GuidedLesson(NarratedScene):
 
     def construct(self):
         total = len(self.chapter.narration)
+        pictures = PictureStage(self)
         for index, segment in enumerate(self.chapter.narration, 1):
             audio = cue_audio_info(self.chapter, segment.cue)
             spoken = audio.get("duration_s") or segment.words / 2.15 + .6
             with self.cue(segment.cue):
-                width = 5.85 if self.story_art else 11.6
-                label = Text(fill(segment.text, 27 if self.story_art else 40), font="DejaVu Sans",
+                start = self.now()
+                named = [] if self.story_art else pictures.plan(segment.text)
+                leaving = pictures.clear() if named or self.story_art else []
+                half = self.story_art or named or pictures
+                width = 5.85 if half else 11.6
+                label = Text(fill(segment.text, 27 if half else 40), font="DejaVu Sans",
                              font_size=35, line_spacing=1.15).set_color("#E8EDF3")
                 label.scale(min(1, width / max(label.width, .01), 4.25 / max(label.height, .01)))
                 label.move_to([0, .1, 0]).to_edge(LEFT, buff=.82)
@@ -40,8 +46,10 @@ class GuidedLesson(NarratedScene):
                 progress = Line([-6.29, 2.64, 0], [-6.29 + width * index / total, 2.64, 0],
                                 stroke_width=4, color="#68D9C3")
                 self.add(heading, progress)
-                self.play(FadeIn(label), run_time=.35)
-                self.wait(max(float(segment.beat), spoken - .6))
+                self.play(FadeIn(label), *leaving, run_time=.35)
+                pictures.play(named, segment.text, start, spoken)
+                end = start + .35 + max(float(segment.beat), spoken - .6)
+                self.wait(max(.3, end - self.now()))
                 self.play(FadeOut(label), run_time=.25)
                 self.remove(heading, progress)
 """

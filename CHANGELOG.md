@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Videos draw the things the narration names. A lesson video shows up to three pictures per scene, each when its word is
+  spoken. Animated courses use `self.picture("ship")` from a library of 268 pictures (`course-kit pictures`), and a course
+  can add its own in `assets/pictures`. Common objects such as a car, a ship or a person are drawn from Manim shapes
+  with parts that move. The rest use ready-made artwork. Make a lesson video again, or use `revise` on a course, to get them.
+
+- The factory measures each rendered scene and sends overlapping labels, arrows through text and clipped content back to
+  Copilot before the chapter is finished. What remains is listed in the factory report. `quality` reports lines through
+  text as `crossed` and text on a picture as `covered`. A visual review starts from new notes and must describe every frame.
+- `self.picture("ship", view="above")` and `view="behind"` show a ship, and an airplane, for heading and roll.
+
 ## 3.0.0rc1 · Instructor preview
 
 Back up the course workspace before switching. In a separate checkout with Python 3.12, run

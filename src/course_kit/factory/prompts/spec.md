@@ -3,7 +3,7 @@
 Use the skill `spec-course-part` to write `docs/${part_id}_specification.md` for the chapters of
 `$part_id` listed in `docs/course_outline.json`, using the sources mapped to each chapter. Include
 the numerical core and data contracts the chapters need, the activities, the media design per
-chapter (beats), the knowledge check, and the acceptance checks.
+chapter (beats, naming the real objects each beat draws and how they move), the knowledge check, and the acceptance checks.
 
 If the specification changes a chapter title, objective or activity, update
 `docs/course_outline.json` and `docs/course_outline.md` to match (keep the ids).

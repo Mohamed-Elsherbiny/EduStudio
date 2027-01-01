@@ -23,6 +23,7 @@ How to write it:
 2. Write four to eight scenes. A scene is one to three short spoken sentences, at most 280 characters.
 3. Open with a concrete situation or question. Explain the idea. Then work through the example one step
    per scene, with its real numbers and the reason for each step. End with what to remember.
+   Name the concrete things in the example, such as a car, a ship or a person. The video draws them.
 4. Take facts, numbers, notation and code behaviour from the material. Check every calculation. If the
    material does not give a value you need, choose simple numbers and say they are an example.
 5. Say equations in words, such as "distance equals speed times time". Use no markup, code or symbols

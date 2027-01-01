@@ -73,6 +73,9 @@ which every chapter follows *Predict → Watch → Explore → Reflect*. Subject
 - Wrap each beat in `with self.cue("cNN"):`; the cue lasts as long as its audio. Keep content above
   `CAPTION_SAFE_Y`, clear updaters at the end of their beat, and compute data before animating
   (never fit or simulate per frame).
+- Draw the real objects the narration names from Manim shapes and animate them; never use a dot or
+  circle as a stand-in. `self.picture("car")` has drawings ready (`course-kit pictures`). Its
+  ready-made artwork is for background things.
 - Colors: dark background `BG` with the Okabe-Ito accents from `course_kit.video.scene`; give each
   accent one meaning per course and never rely on color alone (add labels, markers or dashes).
 

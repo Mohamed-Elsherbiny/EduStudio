@@ -72,3 +72,57 @@ def test_caption_boundary_matches_storyboard():
     text["box"][3] = 930 / 1080
     assert not list(geometry([text], "#000000"))
     assert caption_bounds({"canvas": [100, 200], "captions": [5, 150, 90, 40]}) == [0.05, 0.75, 0.95, 0.95]
+
+
+def test_layout_problems_name_what_a_viewer_sees():
+    from course_kit.quality import geometry, layout_problems
+
+    def label(text, x):
+        return dict(box=[x, 0.4, x + 0.2, 0.5], size=24, color="#ffffff", text=text)
+
+    def sample(time, objects, strokes=()):
+        return dict(time=time, objects=objects, strokes=strokes, captions=[0, 0.86, 1, 1], background="#000000")
+
+    craft = label("craft", 0.1)
+    through, beside, touching = [0.2, 0.3, 0.2, 0.6], [0.35, 0.3, 0.35, 0.6], [0.2, 0.2, 0.2, 0.405]
+    assert list(geometry([craft], "#000000", strokes=[through])) == [("crossed", "0")]
+    assert not list(geometry([craft], "#000000", strokes=[beside, touching]))
+
+    clean = sample(3, [craft])
+    fade = [sample(t, [craft, label("old", 0.15)]) for t in (1, 1.35)]
+    held = sample(9, [craft, label("ECEF", 0.15)], [through])
+    timing = {"cues": [dict(cue="c01", layout=[*fade, clean]), dict(cue="c02", layout=[clean, held])]}
+    assert layout_problems(timing) == [
+        'c02, 9.0 s: a line or arrow runs through "craft"',
+        'c02, 9.0 s: a line or arrow runs through "ECEF"',
+        'c02, 9.0 s: "craft" and "ECEF" overlap',
+    ]
+    waived = {"c02/crossed/0": "Axis label", "c02/crossed/1": "Axis label", "c02/overlap/0,1": "Intended"}
+    assert layout_problems(timing, waived) == []
+
+
+def test_text_on_a_picture_is_covered_unless_it_is_its_label():
+    from course_kit.quality import geometry
+
+    text = dict(box=[0.1, 0.4, 0.5, 0.5], size=24, color="#ffffff")
+    ship = dict(id=1, outline=[[0.4, 0.3], [0.8, 0.3], [0.9, 0.4], [0.8, 0.45], [0.4, 0.45]])
+    assert list(geometry([text], "#000000", pictures=[ship])) == [("covered", "0")]
+    assert not list(geometry([text | {"picture": 1}], "#000000", pictures=[ship]))
+    above = dict(id=2, outline=[[0.1, 0.1], [0.5, 0.1], [0.5, 0.4], [0.1, 0.4]])
+    corner = dict(id=3, outline=[[0.5, 0.2], [0.9, 0.5], [0.5, 0.9]])
+    assert not list(geometry([text], "#000000", pictures=[above, corner]))
+
+
+def test_strokes_skip_axes():
+    pytest.importorskip("manim")
+    from types import SimpleNamespace
+
+    from manim import LEFT, RIGHT, Arrow, Axes, DashedLine, VGroup
+
+    from course_kit.quality import strokes
+
+    camera = SimpleNamespace(frame_width=14, frame_height=8)
+    scene = SimpleNamespace(
+        camera=camera, mobjects=[Axes(), VGroup(Arrow(LEFT, RIGHT, buff=0), DashedLine(LEFT, RIGHT))]
+    )
+    assert strokes(scene) == [pytest.approx([6 / 14, 0.5, 8 / 14, 0.5], abs=1e-4)] * 2

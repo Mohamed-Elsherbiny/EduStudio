@@ -61,6 +61,11 @@ def phase(step_id: str) -> str:
     return step_id.split(":", 1)[0]
 
 
+def phase_target(step_id: str) -> str:
+    """What a step works on: ``layout:part01:S01`` -> ``part01/S01``."""
+    return step_id.split(":", 1)[-1].replace(":", "/")
+
+
 def strategy_guide(strategy_id: str) -> str:
     """The prompt guide of a pedagogical strategy (``factory/prompts/strategies/<id>.md``)."""
     from course_kit.content_schema import strategy
@@ -209,6 +214,17 @@ class Media:
             return []
         paths = [Path(line.strip()) for line in out.splitlines() if line.strip().lower().endswith(".png")]
         return [p.relative_to(self.course).as_posix() if p.is_absolute() else p.as_posix() for p in paths]
+
+    def layout_problems(self, part: str, chapter: str) -> list[str]:
+        """Overlaps, crossed labels and similar, measured while the scene rendered."""
+        from course_kit.quality import layout_problems
+
+        timing = self.course / "assets" / "captions" / part / f"{chapter}_timing.json"
+        accepted = self.course / "content" / part / "quality" / f"{chapter}.json"
+        if not timing.exists():
+            return []
+        exceptions = json.loads(accepted.read_text(encoding="utf-8")) if accepted.exists() else {}
+        return layout_problems(json.loads(timing.read_text(encoding="utf-8")), exceptions)
 
     def _ok(self, cmd: list[str], timeout: float) -> tuple[bool, str]:
         code, out = self.run(cmd, self.course, timeout)
@@ -592,23 +608,77 @@ class Factory:
                 self.log(f"  no frames for {cid}; visual review skipped")
                 return
             before = self.head()
+            notes = self.course / "docs" / "reviews" / f"{cid}_frames.md"
+            notes.unlink(missing_ok=True)  # old notes must not pass as a new review
+            self.state.record(f"layout:{pid}:{cid}", "pending")
             self.agent_step(
                 review,
                 f"visual review of {cid}",
                 "frames",
                 part_id=pid,
                 chapter_id=cid,
-                frames="\n".join(f"{i}. `{f}`" for i, f in enumerate(frames, start=1)),
+                frames=self._numbered(frames),
+                problems=self._problem_list(self.media.layout_problems(pid, cid)),
             )
-            changed = self.changed_since(before)
-            if any(f.startswith(("animations/", f"content/{pid}/narration/")) for f in changed):
-                self.log(f"  the review changed the scene: re-rendering {cid}")
-                self.state.reset(step)  # stopped here, the next run makes the video again
-                if self.settings.narration:
-                    self.timed(f"narration of {pid}/{cid}", lambda: self.media.narrate(pid, cid))
-                self.render_with_fixes(pid, cid)
-                self.commit(f"{step} (re-render after review)")
-                self.state.record(step, "done")
+            self._render_again(pid, cid, before)
+            text = notes.read_text(encoding="utf-8") if notes.exists() else ""
+            unseen = [f for f in frames if Path(f).name not in text]
+            self.layout_step(pid, cid, [f"the review notes do not describe {Path(f).name}" for f in unseen])
+        elif self.settings.review_frames and self.state.steps.get(f"layout:{pid}:{cid}"):
+            self.layout_step(pid, cid)
+
+    @staticmethod
+    def _numbered(frames: list[str]) -> str:
+        return "\n".join(f"{i}. `{f}`" for i, f in enumerate(frames, start=1))
+
+    @staticmethod
+    def _problem_list(problems: list[str]) -> str:
+        return "\n".join(f"- {p}" for p in problems) or "- none"
+
+    def _render_again(self, pid: str, cid: str, before: str) -> None:
+        """Make the video again when the agent changed the scene or narration since ``before``."""
+        changed = self.changed_since(before)
+        if not any(f.startswith(("animations/", f"content/{pid}/narration/")) for f in changed):
+            return
+        step = f"media:{pid}:{cid}"
+        self.log(f"  the review changed the scene: re-rendering {cid}")
+        self.state.reset(step)  # stopped here, the next run makes the video again
+        if self.settings.narration:
+            self.timed(f"narration of {pid}/{cid}", lambda: self.media.narrate(pid, cid))
+        self.render_with_fixes(pid, cid)
+        self.commit(f"{step} (re-render after review)")
+        self.state.record(step, "done")
+
+    def layout_step(self, pid: str, cid: str, unseen: list[str] | None = None) -> None:
+        """Send measured layout problems back to the agent, up to ``max_fix_rounds`` times.
+
+        What remains is reported and does not stop the build: the author may accept it."""
+        step = f"layout:{pid}:{cid}"
+        if self.state.done(step):
+            return
+        problems = [*self.media.layout_problems(pid, cid), *(unseen or [])]
+        for round_ in range(1, self.settings.max_fix_rounds + 1):
+            if not problems:
+                break
+            self.log(f"[step] {step}: {len(problems)} problem(s) in the rendered frames, fix round {round_}")
+            before = self.head()
+            prompt = self.write_prompt(
+                f"{step}:fix{round_}",
+                f"fix the layout of {cid}",
+                "layout_fix",
+                part_id=pid,
+                chapter_id=cid,
+                frames=self._numbered(self.media.frames(pid, cid)),
+                problems=self._problem_list(problems),
+            )
+            self._call(step, prompt)
+            self.checked(step)
+            self.commit(f"{step} (layout fix {round_})")
+            self._render_again(pid, cid, before)
+            problems = self.media.layout_problems(pid, cid)
+        for problem in problems:
+            self.log(f"  still open in {cid}: {problem}")
+        self.state.record(step, "done", open_problems=problems)
 
     def wrapup_step(self, part: dict) -> None:
         self.agent_step(
@@ -786,6 +856,9 @@ class Factory:
                 f"| {sid} | {e['status']} | {wall / 60:.1f} | {e.get('seconds', 0) / 60:.1f} | "
                 f"{e.get('premium_requests', 0):g} |"
             )
+        open_layout = [(sid, p) for sid, e in steps.items() for p in e.get("open_problems", [])]
+        if open_layout:
+            lines += ["", "## Layout to check by eye", "", *(f"- {phase_target(sid)}: {p}" for sid, p in open_layout)]
         failed = [(sid, e) for sid, e in steps.items() if e["status"] == "failed"]
         for sid, e in failed:
             lines += ["", f"### Last failure: {sid}", "", "```text", tail(e.get("error", ""), 2500), "```"]

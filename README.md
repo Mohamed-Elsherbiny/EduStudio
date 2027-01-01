@@ -654,6 +654,7 @@ uv run course-kit render --part part01 --chapter S01          # draft 854x480@15
 uv run course-kit render --part part01 --all --quality final  # 1920x1080@30
 uv run course-kit probe assets/video/part01/S01.mp4
 uv run course-kit frames assets/video/part01/S01.mp4 5 30     # PNG frames in build/frames
+uv run course-kit pictures ship                               # drawings for self.picture("ship") in a scene
 uv run course-kit tools list                                  # tools: read-only ones run, the others are planned
 uv run course-kit tools describe narration_status            # arguments, effects, equivalent command
 uv run course-kit tools run narration_status --arg part=part02 --json   # structured result
